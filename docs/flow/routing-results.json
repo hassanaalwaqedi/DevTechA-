@@ -1,0 +1,83 @@
+{
+  "redirects": [
+    {
+      "route": "/services",
+      "status": 308,
+      "destination": "/business?lang=ar"
+    },
+    {
+      "route": "/engineering",
+      "status": 308,
+      "destination": "/business?lang=ar"
+    },
+    {
+      "route": "/expertise",
+      "status": 308,
+      "destination": "/business?lang=ar"
+    },
+    {
+      "route": "/solutions",
+      "status": 308,
+      "destination": "/business?lang=ar"
+    },
+    {
+      "route": "/applications",
+      "status": 308,
+      "destination": "/business?lang=ar"
+    },
+    {
+      "route": "/work",
+      "status": 308,
+      "destination": "/business?lang=ar"
+    },
+    {
+      "route": "/technology",
+      "status": 308,
+      "destination": "/lab?lang=ar"
+    },
+    {
+      "route": "/ai-architect",
+      "status": 308,
+      "destination": "/lab?lang=ar"
+    },
+    {
+      "route": "/products/aegis-ai",
+      "status": 308,
+      "destination": "/lab?lang=ar"
+    },
+    {
+      "route": "/products",
+      "status": 308,
+      "destination": "/?lang=ar"
+    },
+    {
+      "route": "/partnerships",
+      "status": 308,
+      "destination": "/contact?lang=ar&category=Partnerships%20&%20Collaborations"
+    },
+    {
+      "route": "/investors",
+      "status": 308,
+      "destination": "/contact?lang=ar&category=Investors%20&%20Fundraising"
+    },
+    {
+      "route": "/billing",
+      "status": 308,
+      "destination": "/contact?lang=ar&category=Finance%20&%20Billing"
+    },
+    {
+      "route": "/orders",
+      "status": 308,
+      "destination": "/contact?lang=ar&category=Orders%20&%20Purchasing"
+    },
+    {
+      "route": "/legal",
+      "status": 308,
+      "destination": "/contact?lang=ar&category=Legal%20Matters"
+    }
+  ],
+  "publicPages": 15,
+  "internalLinks": 20,
+  "localized404": true,
+  "unauthenticatedAdminProtected": true
+}

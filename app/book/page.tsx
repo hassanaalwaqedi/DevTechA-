@@ -1,24 +1,10 @@
-import type { Metadata } from "next";
 import "./book.css";
 import { DiscoveryBookingSection } from "@/components/booking/DiscoveryBookingSection";
 import type { LeadType } from "@/lib/crm-types";
 import { getLocale } from "@/lib/locale";
-import { createPageMetadata } from "@/lib/social-metadata";
+import { flowMetadata } from "@/lib/flow-metadata";
 
-export const metadata: Metadata = createPageMetadata({
-  title: "Book a Discovery Call — Engineering Consultation",
-  description:
-    "Discuss your software or AI project with HIRZEXA's engineering team. Select an available time slot for a 30-minute Google Meet consultation.",
-  path: "/book",
-  eyebrow: "HIRZEXA / BOOK A DISCOVERY CALL",
-  badge: "30 MIN ENGINEERING CONSULTATION",
-  headline: "Book a Discovery Call with HIRZEXA.",
-  summary:
-    "Select an available time slot, receive a calendar invitation and Google Meet link, and discuss your architecture with our engineering team.",
-  chips: ["30 Minutes", "Google Meet", "Free Consultation"],
-  scene: "contact",
-  telemetry: "SYNCHRONIZED BOOKING · B2B",
-});
+export const generateMetadata = () => flowMetadata("/book");
 
 export default async function BookDiscoveryPage({
   searchParams,

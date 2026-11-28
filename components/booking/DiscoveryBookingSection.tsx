@@ -20,14 +20,19 @@ import {
   Sparkles,
   Video,
 } from "lucide-react";
-import { HirzexaLogoMark } from "@/components/navigation/SiteHeader";
+import Image from "next/image";
 import { COMPANY_EMAILS, companyMailto } from "@/lib/company-emails";
 import {
-  B2B_SERVICE_TRACKS,
   type AvailabilityResponse,
   type LeadType,
   type SynchronizedTimeSlot,
 } from "@/lib/crm-types";
+
+const FLOW_BOOKING_TOPICS = [
+  { id: "dictation", en: "Flow Dictation", ar: "الإملاء مع فلو" },
+  { id: "notetaker", en: "Flow Notetaker", ar: "تدوين الاجتماعات مع فلو" },
+  { id: "business", en: "Flow for teams", ar: "فلو للفرق" },
+] as const;
 
 const BASE_TIMEZONES = [
   "Europe/Istanbul",
@@ -171,12 +176,12 @@ export function DiscoveryBookingSection({
   const [honeypot, setHoneypot] = useState("");
   const [serviceTrack, setServiceTrack] = useState<string>(() => {
     if (initialTrack) {
-      const matched = B2B_SERVICE_TRACKS.find(
+      const matched = FLOW_BOOKING_TOPICS.find(
         (t) => t.id === initialTrack || t.en.toLowerCase() === initialTrack.toLowerCase()
       );
       if (matched) return matched.en;
     }
-    return B2B_SERVICE_TRACKS[0].en;
+    return FLOW_BOOKING_TOPICS[0].en;
   });
 
   const [submitting, setSubmitting] = useState(false);
@@ -475,8 +480,8 @@ export function DiscoveryBookingSection({
       <header className="hz-book-header">
         <div className="hz-book-header-inner">
           <Link href="/" className="hz-book-brand" aria-label="HIRZEXA Home">
-            <HirzexaLogoMark />
-            <span className="hz-book-brand-wordmark">HIRZEXA</span>
+            <Image src="/brand/flow-symbol.svg" alt="" width={32} height={32} />
+            <span className="hz-book-brand-wordmark">HIRZEXA Flow</span>
           </Link>
 
           <div className="hz-book-header-actions">
@@ -522,8 +527,8 @@ export function DiscoveryBookingSection({
               <div className="hz-book-manage-panel">
                 <p>
                   {arabic
-                    ? "لتعديل موعد جلسة الاكتشاف أو إلغائها مع الحفاظ على سجل مشروعك، اختر الإجراء المطلوب أدناه وسيتولى فريقنا التحديث فوراً."
-                    : "To reschedule or cancel your confirmed Discovery Call, select an option below and our engineering team will update your calendar invitation immediately."}
+                    ? "لطلب تعديل الموعد أو إلغائه، اختر الإجراء أدناه لمراسلة فريقنا. يبقى حجزك كما هو حتى يؤكد الفريق تنفيذ طلبك."
+                    : "To request a change or cancellation, choose an option below to email our team. Your booking stays unchanged until the team confirms your request."}
                 </p>
                 <div className="hz-book-manage-actions">
                   <a
@@ -565,25 +570,25 @@ export function DiscoveryBookingSection({
             <section className="hz-book-intro" aria-labelledby="book-hero-title">
               <span className="hz-book-eyebrow-pill">
                 <Calendar size={13} aria-hidden="true" />
-                <span>{arabic ? "جلسة اكتشاف هندسية" : "Engineering Discovery Call"}</span>
+                <span>{arabic ? "عرض هيرزيكسا فلو" : "HIRZEXA Flow demo"}</span>
               </span>
 
               <h1 id="book-hero-title" className="hz-book-headline">
                 {arabic ? (
                   <>
-                    احجز <span className="hz-book-headline-accent">جلسة اكتشاف</span>
+                    احجز <span className="hz-book-headline-accent">عرضًا لفلو</span>
                   </>
                 ) : (
                   <>
-                    Book a <span className="hz-book-headline-accent">Discovery Call</span>
+                    Book a <span className="hz-book-headline-accent">Flow demo</span>
                   </>
                 )}
               </h1>
 
               <p className="hz-book-subtitle">
                 {arabic
-                  ? "ناقش مشروعك البرمجي أو حلول الذكاء الاصطناعي مع فريقنا الهندسي."
-                  : "Discuss your software or AI project with our engineering team."}
+                  ? "اكتشف الإملاء الصوتي وتدوين الاجتماعات لفريقك مع هيرزيكسا فلو."
+                  : "Explore voice dictation and meeting notes for your team with HIRZEXA Flow."}
               </p>
 
               {/* Single compact info row (visible on mobile & desktop) */}
@@ -606,13 +611,13 @@ export function DiscoveryBookingSection({
               <ul className="hz-book-benefits">
                 {(arabic
                   ? [
-                      "فهم متطلبات مشروعك وأهدافك",
-                      "استكشاف الحلول التقنية والجدوى الهندسية",
+                      "فهم احتياجات فريقك وطريقة عمله",
+                      "استكشاف الإملاء وتدوين الاجتماعات",
                       "تحديد الخطوات التالية بوضوح",
                     ]
                   : [
                       "Understand your requirements",
-                      "Explore technical solutions",
+                      "Explore dictation and meeting notes",
                       "Define next steps",
                     ]
                 ).map((statement) => (
@@ -627,7 +632,7 @@ export function DiscoveryBookingSection({
             </section>
 
             {/* RIGHT COLUMN: Primary Scheduling Card */}
-            <section className="hz-book-card" aria-label={arabic ? "واجهة حجز الموعد" : "Discovery Call Scheduler"}>
+            <section className="hz-book-card" aria-label={arabic ? "واجهة حجز الموعد" : "Flow demo scheduler"}>
               {/* 3-Step Indicator */}
               <nav className="hz-book-stepper" aria-label={arabic ? "مراحل الحجز" : "Booking steps"}>
                 <div className={`hz-book-step-item ${step === 1 ? "is-active" : step > 1 ? "is-done" : ""}`}>
@@ -983,7 +988,7 @@ export function DiscoveryBookingSection({
                           value={serviceTrack}
                           onChange={(e) => setServiceTrack(e.target.value)}
                         >
-                          {B2B_SERVICE_TRACKS.map((track) => (
+                          {FLOW_BOOKING_TOPICS.map((track) => (
                             <option key={track.id} value={track.en}>
                               {arabic ? track.ar : track.en}
                             </option>
@@ -994,7 +999,7 @@ export function DiscoveryBookingSection({
 
                     <div className="hz-book-field">
                       <label htmlFor="book-description">
-                        {arabic ? "وصف مختصر للمشروع " : "Project Description "}
+                        {arabic ? "ما الذي تود استكشافه؟ " : "What would you like to explore? "}
                         <span>{arabic ? "(اختياري)" : "(Optional)"}</span>
                       </label>
                       <textarea
@@ -1007,8 +1012,8 @@ export function DiscoveryBookingSection({
                         onChange={(e) => setProjectSummary(e.target.value)}
                         placeholder={
                           arabic
-                            ? "نبذة سريعة عما ترغب في بنائه أو تطويره..."
-                            : "Brief context on what you're building or looking to solve..."
+                            ? "أخبرنا عن فريقك وكيف ترغب في استخدام فلو..."
+                            : "Tell us about your team and how you would like to use Flow..."
                         }
                       />
                     </div>
@@ -1246,13 +1251,13 @@ export function DiscoveryBookingSection({
 
       {/* Subtle Engineering Pillars Bar (Desktop only, inspired by reference) */}
       <div className="hz-book-desktop-pillars" aria-hidden="true">
-        <span>{arabic ? "موثوق من فرق هندسية رائدة" : "Trusted by innovative teams"}</span>
+        <span>{arabic ? "استكشف مع فريقك" : "Explore with your team"}</span>
         <div className="hz-book-pillars-list">
-          <span>{arabic ? "منصات SaaS" : "SaaS"}</span>
-          <span>{arabic ? "الأتمتة" : "Automation"}</span>
-          <span>{arabic ? "الذكاء الاصطناعي والبيانات" : "AI & Data"}</span>
-          <span>{arabic ? "السحابة والتكامل" : "Cloud & Integration"}</span>
-          <span>{arabic ? "الأنظمة المؤسسية" : "Enterprise Systems"}</span>
+          <span>{arabic ? "الإملاء" : "Dictation"}</span>
+          <span>{arabic ? "الكتابة" : "Writing"}</span>
+          <span>{arabic ? "تدوين الاجتماعات" : "Meeting notes"}</span>
+          <span>{arabic ? "العربية والإنجليزية" : "Arabic & English"}</span>
+          <span>{arabic ? "عمل الفرق" : "Team workflows"}</span>
         </div>
       </div>
 

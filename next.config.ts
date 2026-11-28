@@ -57,8 +57,24 @@ const noStoreHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Locale metadata is inexpensive; include it in the initial head for every client.
+  htmlLimitedBots: /.*/,
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
+  async redirects() {
+    return [
+      ...["/services", "/engineering", "/expertise", "/solutions", "/applications", "/work"].map(source => ({ source, destination: "/business", permanent: true })),
+      ...["/technology", "/ai-architect", "/products/aegis-ai"].map(source => ({ source, destination: "/lab", permanent: true })),
+      { source: "/products", destination: "/", permanent: true },
+      ...[
+        ["/partnerships", "Partnerships & Collaborations"],
+        ["/investors", "Investors & Fundraising"],
+        ["/billing", "Finance & Billing"],
+        ["/orders", "Orders & Purchasing"],
+        ["/legal", "Legal Matters"],
+      ].map(([source, category]) => ({ source, destination: `/contact?category=${encodeURIComponent(category)}`, permanent: true })),
+    ];
+  },
   images: {
     dangerouslyAllowSVG: false,
     contentDispositionType: "attachment",

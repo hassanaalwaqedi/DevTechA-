@@ -1,13 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
 import { VisitorTracker } from "@/components/visitor-tracker";
-import { StickyBookingBar } from "@/components/booking/StickyBookingBar";
-import { FloatingDiscoveryCallCard } from "@/components/booking/FloatingDiscoveryCallCard";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
 import type { Locale } from "@/lib/locale";
+import { FlowHeader, FlowFooter } from "@/components/flow/chrome";
 
 /**
  * Isolates public marketing navigation, booking widgets, cookie banner, visitor tracker,
@@ -35,15 +32,6 @@ export function PublicSiteChrome({
     );
   }
 
-  return (
-    <>
-      <SiteHeader />
-      <VisitorTracker />
-      {children}
-      <StickyBookingBar />
-      <FloatingDiscoveryCallCard />
-      <CookieConsentBanner />
-      <SiteFooter locale={locale} />
-    </>
-  );
+  const legal = pathname === "/privacy" || pathname === "/terms" || pathname === "/integrations/google";
+  return <div className={`flow-site${legal ? " flow-legal-shell" : ""}`}><FlowHeader /><VisitorTracker />{children}<CookieConsentBanner />{legal ? <footer className="flow-legal-footer"><span>HIRZEXA Flow · Hassan Alwaqedi</span><a href="/privacy">{locale === "ar" ? "الخصوصية" : "Privacy"}</a><a href="/terms">{locale === "ar" ? "الشروط" : "Terms"}</a><a href="mailto:support@hirzexa.com">support@hirzexa.com</a></footer> : <FlowFooter ar={locale === "ar"} />}</div>;
 }

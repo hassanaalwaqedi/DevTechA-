@@ -1,61 +1,54 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Amiri } from "next/font/google";
 import "./globals.css";
 import "./art-direction.css";
 import "./motion.css";
 import "./startup.css";
 import "./rtl.css";
 import "./corporate.css";
+import "./flow.css";
 import { LanguageProvider } from "@/components/language-provider";
 import { PublicSiteChrome } from "@/components/public-site-chrome";
 import { getLocale } from "@/lib/locale";
-import { buildPageSocialImageUrl } from "@/lib/social-metadata";
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const editorial = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--font-flow-serif", display: "swap" });
+const arabicSans = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600"], variable: "--font-flow-ar-sans", display: "swap" });
+const arabicSerif = Amiri({ subsets: ["arabic"], weight: ["400"], variable: "--font-flow-ar-serif", display: "swap" });
 
-const defaultSocialImage = buildPageSocialImageUrl({
-  path: "/",
-  title: "HIRZEXA | AI & Software Engineering",
-  eyebrow: "HIRZEXA / AI & SOFTWARE ENGINEERING",
-  badge: "WE ENGINEER INTELLIGENT SOFTWARE SYSTEMS",
-  headline: "We Engineer Intelligent Software Systems.",
-  summary: "From AI-powered automation to scalable enterprise platforms, we design, build, and deploy intelligent software that solves real business challenges.",
-  chips: ["AI Engineering & Agents", "Process Automation", "Custom Software & Cloud"],
-  scene: "technology",
-  telemetry: "AI & SOFTWARE ENGINEERING",
-});
+const defaultSocialImage = "/images/flow/og.png";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "HIRZEXA | AI & Software Engineering", template: "%s | HIRZEXA" },
-  description: "HIRZEXA is an AI and software engineering company specializing in intelligent automation, AI-powered applications, scalable software platforms, and complex system integrations.",
+  title: { default: "HIRZEXA Flow | Voice productivity", template: "%s | HIRZEXA" },
+  description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first voice productivity platform for dictation, writing, and meeting notes.",
   applicationName: "HIRZEXA",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/brand/flow-favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/brand/flow-icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/brand/flow-apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "HIRZEXA | AI & Software Engineering",
-    description: "HIRZEXA is an AI and software engineering company specializing in intelligent automation, AI-powered applications, scalable software platforms, and complex system integrations.",
+    title: "HIRZEXA Flow | Voice productivity",
+    description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first voice productivity platform for dictation, writing, and meeting notes.",
     type: "website",
     siteName: "HIRZEXA",
-    images: [{ url: defaultSocialImage, width: 1200, height: 630, type: "image/jpeg", alt: "HIRZEXA — We Engineer Intelligent Software Systems." }],
+    images: [{ url: defaultSocialImage, width: 1200, height: 630, type: "image/png", alt: "HIRZEXA — Speak naturally. Work effortlessly." }],
   },
   alternates: { canonical: "/" },
   twitter: {
     card: "summary_large_image",
-    title: "HIRZEXA | AI & Software Engineering",
-    description: "HIRZEXA is an AI and software engineering company specializing in intelligent automation, AI-powered applications, scalable software platforms, and complex system integrations.",
+    title: "HIRZEXA Flow | Voice productivity",
+    description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first voice productivity platform for dictation, writing, and meeting notes.",
     images: [defaultSocialImage],
   },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#F8F9FF" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FFF9F5" };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
-  const organization = {"@context": "https://schema.org", "@type": "Organization", name: "HIRZEXA", url: SITE_URL, logo: `${SITE_URL}/brand/hirzexa-mark.png`, email: CONTACT_EMAIL, description: "HIRZEXA is an AI and software engineering company specializing in intelligent automation, AI-powered applications, scalable software platforms, and complex system integrations."};
-  return <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}><body className={`corporate-site ${sans.variable}`}><LanguageProvider locale={locale}><PublicSiteChrome locale={locale}>{children}</PublicSiteChrome></LanguageProvider><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(organization)}} /></body></html>;
+  const organization = {"@context": "https://schema.org", "@type": "Organization", name: "HIRZEXA", url: SITE_URL, logo: `${SITE_URL}/brand/flow-symbol.svg`, email: CONTACT_EMAIL, description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first voice productivity platform for dictation, writing, and meeting notes."};
+  return <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}><body className={`corporate-site ${sans.variable} ${editorial.variable} ${arabicSans.variable} ${arabicSerif.variable}`}><LanguageProvider locale={locale}><PublicSiteChrome locale={locale}>{children}</PublicSiteChrome></LanguageProvider><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(organization)}} /></body></html>;
 }

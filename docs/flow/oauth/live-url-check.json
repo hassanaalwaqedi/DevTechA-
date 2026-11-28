@@ -1,0 +1,24 @@
+﻿[
+    {
+        "Url":  "https://hirzexa.com/",
+        "Status":  200,
+        "Title":  "HIRZEXA | AI \u0026amp; Software Engineering",
+        "RobotsHeader":  null
+    },
+    {
+        "Url":  "https://hirzexa.com/privacy",
+        "Status":  200,
+        "Title":  "Privacy — Data Protection \u0026amp; Privacy Requests | HIRZEXA",
+        "RobotsHeader":  null
+    },
+    {
+        "Url":  "https://hirzexa.com/terms",
+        "Error":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Url":  "https://hirzexa.com/robots.txt",
+        "Status":  200,
+        "Title":  "",
+        "RobotsHeader":  null
+    }
+]

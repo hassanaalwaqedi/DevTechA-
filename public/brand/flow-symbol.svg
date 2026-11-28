@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="hz-sym-bar1" gradientUnits="userSpaceOnUse" x1="41.20" y1="398.42" x2="227.60" y2="113.58">
+      <stop offset="0%" stop-color="#00E0FD"/>
+      <stop offset="50%" stop-color="#0082FE"/>
+      <stop offset="100%" stop-color="#0031FC"/>
+    </linearGradient>
+    <linearGradient id="hz-sym-bar2" gradientUnits="userSpaceOnUse" x1="162.80" y1="398.42" x2="349.20" y2="113.58">
+      <stop offset="0%" stop-color="#635BFC"/>
+      <stop offset="50%" stop-color="#6A2FFD"/>
+      <stop offset="100%" stop-color="#631AFC"/>
+    </linearGradient>
+    <linearGradient id="hz-sym-bar3" gradientUnits="userSpaceOnUse" x1="284.40" y1="398.42" x2="470.80" y2="113.58">
+      <stop offset="0%" stop-color="#DB44F9"/>
+      <stop offset="50%" stop-color="#EF43E1"/>
+      <stop offset="100%" stop-color="#FC44B2"/>
+    </linearGradient>
+  </defs>
+  <path d="M 30.22 345.81 L 174.99 124.57 A 38.00 38.00 0 0 1 238.58 166.19 L 93.81 387.43 A 38.00 38.00 0 0 1 30.22 345.81 Z" fill="url(#hz-sym-bar1)"/>
+  <path d="M 151.82 345.81 L 296.59 124.57 A 38.00 38.00 0 0 1 360.18 166.19 L 215.41 387.43 A 38.00 38.00 0 0 1 151.82 345.81 Z" fill="url(#hz-sym-bar2)"/>
+  <path d="M 273.42 345.81 L 418.19 124.57 A 38.00 38.00 0 0 1 481.78 166.19 L 337.01 387.43 A 38.00 38.00 0 0 1 273.42 345.81 Z" fill="url(#hz-sym-bar3)"/>
+</svg>
