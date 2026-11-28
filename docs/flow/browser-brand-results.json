@@ -1,0 +1,1240 @@
+{
+  "results": [
+    {
+      "route": "/",
+      "locale": "en",
+      "width": 320,
+      "scrollWidth": 320,
+      "header": {
+        "x": 10,
+        "y": 41,
+        "width": 300,
+        "height": 96,
+        "top": 41,
+        "right": 310,
+        "bottom": 137,
+        "left": 10
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Speak naturally. Work effortlessly. | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Speak naturally.Work effortlessly.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 216,
+        "cls": 0.004452562326869806
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "en",
+      "width": 375,
+      "scrollWidth": 375,
+      "header": {
+        "x": 18,
+        "y": 41,
+        "width": 339,
+        "height": 96,
+        "top": 41,
+        "right": 357,
+        "bottom": 137,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Speak naturally. Work effortlessly. | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Speak naturally.Work effortlessly.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 216,
+        "cls": 0.004452562326869806
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "en",
+      "width": 390,
+      "scrollWidth": 390,
+      "header": {
+        "x": 18,
+        "y": 41,
+        "width": 354,
+        "height": 96,
+        "top": 41,
+        "right": 372,
+        "bottom": 137,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Speak naturally. Work effortlessly. | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Speak naturally.Work effortlessly.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 216,
+        "cls": 0.004452562326869806
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "en",
+      "width": 430,
+      "scrollWidth": 430,
+      "header": {
+        "x": 18,
+        "y": 41,
+        "width": 394,
+        "height": 96,
+        "top": 41,
+        "right": 412,
+        "bottom": 137,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Speak naturally. Work effortlessly. | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Speak naturally.Work effortlessly.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 216,
+        "cls": 0.004452562326869806
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "en",
+      "width": 768,
+      "scrollWidth": 753,
+      "header": {
+        "x": 18,
+        "y": 52,
+        "width": 717,
+        "height": 68,
+        "top": 52,
+        "right": 735,
+        "bottom": 120,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Speak naturally. Work effortlessly. | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Speak naturally.Work effortlessly.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 216,
+        "cls": 0.004452562326869806
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "en",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "header": {
+        "x": 28,
+        "y": 52,
+        "width": 953,
+        "height": 68,
+        "top": 52,
+        "right": 981,
+        "bottom": 120,
+        "left": 28
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Speak naturally. Work effortlessly. | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Speak naturally.Work effortlessly.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 216,
+        "cls": 0.004452562326869806
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "en",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "header": {
+        "x": 152.5,
+        "y": 52,
+        "width": 1120,
+        "height": 68,
+        "top": 52,
+        "right": 1272.5,
+        "bottom": 120,
+        "left": 152.5
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Speak naturally. Work effortlessly. | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Speak naturally.Work effortlessly.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 216,
+        "cls": 0.004452562326869806
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "en",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "header": {
+        "x": 392.5,
+        "y": 52,
+        "width": 1120,
+        "height": 68,
+        "top": 52,
+        "right": 1512.5,
+        "bottom": 120,
+        "left": 392.5
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Speak naturally. Work effortlessly. | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Speak naturally.Work effortlessly.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 216,
+        "cls": 0.004452562326869806
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "ar",
+      "width": 320,
+      "scrollWidth": 320,
+      "header": {
+        "x": 10,
+        "y": 41,
+        "width": 300,
+        "height": 96,
+        "top": 41,
+        "right": 310,
+        "bottom": 137,
+        "left": 10
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "تحدث بطبيعتك. واكتب باحترافية. | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "تحدث بطبيعتك.واكتب باحترافية.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 204,
+        "cls": 0.0054231055324715305
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "ar",
+      "width": 375,
+      "scrollWidth": 375,
+      "header": {
+        "x": 18,
+        "y": 41,
+        "width": 339,
+        "height": 96,
+        "top": 41,
+        "right": 357,
+        "bottom": 137,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "تحدث بطبيعتك. واكتب باحترافية. | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "تحدث بطبيعتك.واكتب باحترافية.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 204,
+        "cls": 0.0054231055324715305
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "ar",
+      "width": 390,
+      "scrollWidth": 390,
+      "header": {
+        "x": 18,
+        "y": 41,
+        "width": 354,
+        "height": 96,
+        "top": 41,
+        "right": 372,
+        "bottom": 137,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "تحدث بطبيعتك. واكتب باحترافية. | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "تحدث بطبيعتك.واكتب باحترافية.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 204,
+        "cls": 0.0054231055324715305
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "ar",
+      "width": 430,
+      "scrollWidth": 430,
+      "header": {
+        "x": 18,
+        "y": 41,
+        "width": 394,
+        "height": 96,
+        "top": 41,
+        "right": 412,
+        "bottom": 137,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "تحدث بطبيعتك. واكتب باحترافية. | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "تحدث بطبيعتك.واكتب باحترافية.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 204,
+        "cls": 0.0054231055324715305
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "ar",
+      "width": 768,
+      "scrollWidth": 753,
+      "header": {
+        "x": 18,
+        "y": 52,
+        "width": 717,
+        "height": 68,
+        "top": 52,
+        "right": 735,
+        "bottom": 120,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "تحدث بطبيعتك. واكتب باحترافية. | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "تحدث بطبيعتك.واكتب باحترافية.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 204,
+        "cls": 0.0054231055324715305
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "ar",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "header": {
+        "x": 28,
+        "y": 52,
+        "width": 953,
+        "height": 68,
+        "top": 52,
+        "right": 981,
+        "bottom": 120,
+        "left": 28
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "تحدث بطبيعتك. واكتب باحترافية. | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "تحدث بطبيعتك.واكتب باحترافية.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 204,
+        "cls": 0.0054231055324715305
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "ar",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "header": {
+        "x": 152.5,
+        "y": 52,
+        "width": 1120,
+        "height": 68,
+        "top": 52,
+        "right": 1272.5,
+        "bottom": 120,
+        "left": 152.5
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "تحدث بطبيعتك. واكتب باحترافية. | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "تحدث بطبيعتك.واكتب باحترافية.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 204,
+        "cls": 0.0054231055324715305
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/",
+      "locale": "ar",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "header": {
+        "x": 392.5,
+        "y": 52,
+        "width": 1120,
+        "height": 68,
+        "top": 52,
+        "right": 1512.5,
+        "bottom": 120,
+        "left": 392.5
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "تحدث بطبيعتك. واكتب باحترافية. | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "تحدث بطبيعتك.واكتب باحترافية.",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 204,
+        "cls": 0.0054231055324715305
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "en",
+      "width": 320,
+      "scrollWidth": 320,
+      "header": {
+        "x": 10,
+        "y": 10,
+        "width": 300,
+        "height": 96,
+        "top": 10,
+        "right": 310,
+        "bottom": 106,
+        "left": 10
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Terms of Service | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "HIRZEXA Flow — Terms of Service",
+      "canonical": "https://hirzexa.com/terms",
+      "metrics": {
+        "lcp": 100,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "en",
+      "width": 375,
+      "scrollWidth": 375,
+      "header": {
+        "x": 18,
+        "y": 10,
+        "width": 339,
+        "height": 96,
+        "top": 10,
+        "right": 357,
+        "bottom": 106,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Terms of Service | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "HIRZEXA Flow — Terms of Service",
+      "canonical": "https://hirzexa.com/terms",
+      "metrics": {
+        "lcp": 100,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "en",
+      "width": 390,
+      "scrollWidth": 390,
+      "header": {
+        "x": 18,
+        "y": 10,
+        "width": 354,
+        "height": 96,
+        "top": 10,
+        "right": 372,
+        "bottom": 106,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Terms of Service | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "HIRZEXA Flow — Terms of Service",
+      "canonical": "https://hirzexa.com/terms",
+      "metrics": {
+        "lcp": 100,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "en",
+      "width": 430,
+      "scrollWidth": 430,
+      "header": {
+        "x": 18,
+        "y": 10,
+        "width": 394,
+        "height": 96,
+        "top": 10,
+        "right": 412,
+        "bottom": 106,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Terms of Service | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "HIRZEXA Flow — Terms of Service",
+      "canonical": "https://hirzexa.com/terms",
+      "metrics": {
+        "lcp": 100,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "en",
+      "width": 768,
+      "scrollWidth": 753,
+      "header": {
+        "x": 18,
+        "y": 18,
+        "width": 717,
+        "height": 68,
+        "top": 18,
+        "right": 735,
+        "bottom": 86,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Terms of Service | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "HIRZEXA Flow — Terms of Service",
+      "canonical": "https://hirzexa.com/terms",
+      "metrics": {
+        "lcp": 100,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "en",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "header": {
+        "x": 28,
+        "y": 18,
+        "width": 953,
+        "height": 68,
+        "top": 18,
+        "right": 981,
+        "bottom": 86,
+        "left": 28
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Terms of Service | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "HIRZEXA Flow — Terms of Service",
+      "canonical": "https://hirzexa.com/terms",
+      "metrics": {
+        "lcp": 100,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "en",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "header": {
+        "x": 152.5,
+        "y": 18,
+        "width": 1120,
+        "height": 68,
+        "top": 18,
+        "right": 1272.5,
+        "bottom": 86,
+        "left": 152.5
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Terms of Service | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "HIRZEXA Flow — Terms of Service",
+      "canonical": "https://hirzexa.com/terms",
+      "metrics": {
+        "lcp": 100,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "en",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "header": {
+        "x": 392.5,
+        "y": 18,
+        "width": 1120,
+        "height": 68,
+        "top": 18,
+        "right": 1512.5,
+        "bottom": 86,
+        "left": 392.5
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "Terms of Service | HIRZEXA Flow",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "HIRZEXA Flow — Terms of Service",
+      "canonical": "https://hirzexa.com/terms",
+      "metrics": {
+        "lcp": 100,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "ar",
+      "width": 320,
+      "scrollWidth": 320,
+      "header": {
+        "x": 10,
+        "y": 10,
+        "width": 300,
+        "height": 96,
+        "top": 10,
+        "right": 310,
+        "bottom": 106,
+        "left": 10
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "شروط الخدمة | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "HIRZEXA Flow — شروط الخدمة",
+      "canonical": "https://hirzexa.com/terms?lang=ar",
+      "metrics": {
+        "lcp": 92,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "ar",
+      "width": 375,
+      "scrollWidth": 375,
+      "header": {
+        "x": 18,
+        "y": 10,
+        "width": 339,
+        "height": 96,
+        "top": 10,
+        "right": 357,
+        "bottom": 106,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "شروط الخدمة | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "HIRZEXA Flow — شروط الخدمة",
+      "canonical": "https://hirzexa.com/terms?lang=ar",
+      "metrics": {
+        "lcp": 92,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "ar",
+      "width": 390,
+      "scrollWidth": 390,
+      "header": {
+        "x": 18,
+        "y": 10,
+        "width": 354,
+        "height": 96,
+        "top": 10,
+        "right": 372,
+        "bottom": 106,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "شروط الخدمة | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "HIRZEXA Flow — شروط الخدمة",
+      "canonical": "https://hirzexa.com/terms?lang=ar",
+      "metrics": {
+        "lcp": 92,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "ar",
+      "width": 430,
+      "scrollWidth": 430,
+      "header": {
+        "x": 18,
+        "y": 10,
+        "width": 394,
+        "height": 96,
+        "top": 10,
+        "right": 412,
+        "bottom": 106,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "شروط الخدمة | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "HIRZEXA Flow — شروط الخدمة",
+      "canonical": "https://hirzexa.com/terms?lang=ar",
+      "metrics": {
+        "lcp": 92,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "ar",
+      "width": 768,
+      "scrollWidth": 753,
+      "header": {
+        "x": 18,
+        "y": 18,
+        "width": 717,
+        "height": 68,
+        "top": 18,
+        "right": 735,
+        "bottom": 86,
+        "left": 18
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "شروط الخدمة | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "HIRZEXA Flow — شروط الخدمة",
+      "canonical": "https://hirzexa.com/terms?lang=ar",
+      "metrics": {
+        "lcp": 92,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "ar",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "header": {
+        "x": 28,
+        "y": 18,
+        "width": 953,
+        "height": 68,
+        "top": 18,
+        "right": 981,
+        "bottom": 86,
+        "left": 28
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "شروط الخدمة | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "HIRZEXA Flow — شروط الخدمة",
+      "canonical": "https://hirzexa.com/terms?lang=ar",
+      "metrics": {
+        "lcp": 92,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "ar",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "header": {
+        "x": 152.5,
+        "y": 18,
+        "width": 1120,
+        "height": 68,
+        "top": 18,
+        "right": 1272.5,
+        "bottom": 86,
+        "left": 152.5
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "شروط الخدمة | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "HIRZEXA Flow — شروط الخدمة",
+      "canonical": "https://hirzexa.com/terms?lang=ar",
+      "metrics": {
+        "lcp": 92,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/terms",
+      "locale": "ar",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "header": {
+        "x": 392.5,
+        "y": 18,
+        "width": 1120,
+        "height": 68,
+        "top": 18,
+        "right": 1512.5,
+        "bottom": 86,
+        "left": 392.5
+      },
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "شروط الخدمة | HIRZEXA Flow",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "HIRZEXA Flow — شروط الخدمة",
+      "canonical": "https://hirzexa.com/terms?lang=ar",
+      "metrics": {
+        "lcp": 92,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "en",
+      "width": 320,
+      "scrollWidth": 320,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 88,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "en",
+      "width": 375,
+      "scrollWidth": 375,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 88,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "en",
+      "width": 390,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 88,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "en",
+      "width": 430,
+      "scrollWidth": 430,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 88,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "en",
+      "width": 768,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 88,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "en",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 88,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "en",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 88,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "en",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 88,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "ar",
+      "width": 320,
+      "scrollWidth": 320,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 64,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "ar",
+      "width": 375,
+      "scrollWidth": 375,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 64,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "ar",
+      "width": 390,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 64,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "ar",
+      "width": 430,
+      "scrollWidth": 430,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 64,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "ar",
+      "width": 768,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 64,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "ar",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 64,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "ar",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 64,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    },
+    {
+      "route": "/admin/login",
+      "locale": "ar",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "mainCount": 1,
+      "title": "HIRZEXA Flow | Voice productivity",
+      "lang": "ar",
+      "dir": "rtl",
+      "h1": "Sign in to workspace",
+      "canonical": "https://hirzexa.com/",
+      "metrics": {
+        "lcp": 64,
+        "cls": 0
+      },
+      "fonts": "loaded",
+      "brokenImages": []
+    }
+  ],
+  "interactions": [],
+  "errors": [],
+  "measuredAt": "2026-11-28T20:45:05.598Z",
+  "environment": "http://127.0.0.1:3001; headless Chrome; unthrottled; lab measurements, not field Core Web Vitals"
+}

@@ -1,3 +1,4 @@
+import { brandEmail } from "@/lib/email/brand";
 import { COMPANY_EMAILS } from "@/lib/company-emails";
 import { buildCalendarLinks, createBookingIcsSignature } from "@/lib/crm";
 import type { CrmLeadRecord } from "@/lib/crm-types";
@@ -591,7 +592,7 @@ export function renderMeetingEmailTemplate(
     replyTo: sanitizeHeaderField(replyTo, 254),
     subject,
     text: textLines.join("\n"),
-    html,
+    html: brandEmail(html),
     editableBody,
     includeIcsAttachment,
   };

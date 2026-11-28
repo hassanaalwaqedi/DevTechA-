@@ -1,3 +1,4 @@
+import { brandEmail } from "@/lib/email/brand";
 import "server-only";
 import type { EmailMessageTemplate } from "@/lib/email-templates";
 import {
@@ -88,7 +89,7 @@ export function buildRecruitmentEmail(params: BuildRecruitmentEmailParams): {
     : "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
 
   const baseUrl = safePublicBaseUrl(params.publicBaseUrl);
-  const logoUrl = `${baseUrl}/brand/hirzexa-mark.png`;
+  const logoUrl = `${baseUrl}/brand/v2/hirzexa-mark.png`;
   const subject = params.subject.trim() || (isAr ? "رسالة من HIRZEXA" : "Message from HIRZEXA");
   const rendered = renderSafeRecruitmentRichText(params.bodyMarkdown, locale);
 
@@ -259,7 +260,7 @@ export function buildRecruitmentEmail(params: BuildRecruitmentEmailParams): {
       replyTo: getCareersReplyToAddress(),
       subject,
       text,
-      html,
+      html: brandEmail(html),
     },
     bodyHtmlSafe: rendered.safeHtml,
     bodyText: rendered.plainText,

@@ -1,3 +1,4 @@
+import { brandEmail } from "@/lib/email/brand";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { EmailMessageTemplate } from "@/lib/email-templates";
@@ -325,7 +326,7 @@ export async function sendTransactionalEmail(
         to: [template.to],
         reply_to: template.replyTo,
         subject: template.subject,
-        html: template.html,
+        html: brandEmail(template.html),
         text: template.text,
         tags: options?.tags,
         attachments:

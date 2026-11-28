@@ -1,5 +1,7 @@
 "use client";
 
+import { HIRZEXA_BRAND } from "@/lib/brand";
+
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -327,7 +329,7 @@ export function AdminShellChrome({
           <Link href="/admin" className="hz-brand-link" title="HIRZEXA Intelligence">
             <Image
               className="hz-brand-mark"
-              src="/brand/hirzexa-mark.png"
+              src={HIRZEXA_BRAND.markPng}
               alt=""
               width={28}
               height={28}

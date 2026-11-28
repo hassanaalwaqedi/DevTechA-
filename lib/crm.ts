@@ -1,3 +1,4 @@
+import { brandEmail } from "@/lib/email/brand";
 import { createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -471,7 +472,7 @@ export function buildDiscoveryBookingEmails(lead: CrmLeadRecord) {
       replyTo: lead.email,
       subject: internalSubject,
       text: internalText,
-      html: internalHtml,
+      html: brandEmail(internalHtml),
     },
     visitorConfirmation: {
       from: `HIRZEXA Engineering <${SYSTEM_NOTIFICATION_EMAIL}>`,
@@ -479,7 +480,7 @@ export function buildDiscoveryBookingEmails(lead: CrmLeadRecord) {
       replyTo: businessEmail,
       subject: visitorSubject,
       text: visitorText,
-      html: visitorHtml,
+      html: brandEmail(visitorHtml),
     },
     reminderTemplate: {
       from: `HIRZEXA Engineering <${SYSTEM_NOTIFICATION_EMAIL}>`,

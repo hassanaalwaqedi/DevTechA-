@@ -1,5 +1,8 @@
 "use client";
 
+import Image from "next/image";
+import { HIRZEXA_BRAND } from "@/lib/brand";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
@@ -99,6 +102,7 @@ export function AdminActivateClient() {
 
   return (
     <div className="hz-auth-card" style={{ width: "min(480px, 100%)" }}>
+      <Image src={HIRZEXA_BRAND.logo} alt="HIRZEXA" width={240} height={53} style={{ background: "white", padding: 8, borderRadius: 8, marginBottom: 20 }} />
       <span className="hz-badge hz-badge-blue">
         <ShieldCheck size={12} /> Account Activation
       </span>

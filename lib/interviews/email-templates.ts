@@ -1,3 +1,4 @@
+import { brandEmail } from "@/lib/email/brand";
 import type { EmailMessageTemplate } from "@/lib/email-templates";
 import {
   OFFICIAL_CAREERS_EMAIL,
@@ -366,7 +367,7 @@ export function buildInterviewInvitationEmail(
 ): EmailMessageTemplate {
   const locale = params.locale === "ar" ? "ar" : "en";
   const baseUrl = safePublicBaseUrl(params.publicBaseUrl);
-  const logoUrl = `${baseUrl}/brand/hirzexa-mark.png`;
+  const logoUrl = `${baseUrl}/brand/v2/hirzexa-mark.png`;
   const isPreview = Boolean(params.isPreview);
   const schedulingUrl = isPreview ? safeExternalUrl(params.schedulingUrl) : safeExternalUrl(params.schedulingUrl);
   if (!isPreview && !schedulingUrl) {
@@ -481,7 +482,7 @@ export function buildInterviewInvitationEmail(
     replyTo: getCareersReplyToAddress(),
     subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 
@@ -550,7 +551,7 @@ export function buildInterviewConfirmationEmail(
   const locale = params.locale === "ar" ? "ar" : "en";
   const isAr = locale === "ar";
   const baseUrl = safePublicBaseUrl(params.publicBaseUrl);
-  const logoUrl = `${baseUrl}/brand/hirzexa-mark.png`;
+  const logoUrl = `${baseUrl}/brand/v2/hirzexa-mark.png`;
   const isPreview = Boolean(params.isPreview);
   const manageUrl = isPreview
     ? safeExternalUrl(params.manageUrl)
@@ -630,7 +631,7 @@ export function buildInterviewConfirmationEmail(
     replyTo: getCareersReplyToAddress(),
     subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 
@@ -643,7 +644,7 @@ export function buildInterviewReminderEmail(
   const locale = params.locale === "ar" ? "ar" : "en";
   const isAr = locale === "ar";
   const baseUrl = safePublicBaseUrl(params.publicBaseUrl);
-  const logoUrl = `${baseUrl}/brand/hirzexa-mark.png`;
+  const logoUrl = `${baseUrl}/brand/v2/hirzexa-mark.png`;
   const isPreview = Boolean(params.isPreview);
   const manageUrl = isPreview
     ? safeExternalUrl(params.manageUrl)
@@ -729,7 +730,7 @@ export function buildInterviewReminderEmail(
     replyTo: getCareersReplyToAddress(),
     subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 
@@ -743,7 +744,7 @@ export function buildInterviewRescheduledEmail(
   const locale = params.locale === "ar" ? "ar" : "en";
   const isAr = locale === "ar";
   const baseUrl = safePublicBaseUrl(params.publicBaseUrl);
-  const logoUrl = `${baseUrl}/brand/hirzexa-mark.png`;
+  const logoUrl = `${baseUrl}/brand/v2/hirzexa-mark.png`;
   const isPreview = Boolean(params.isPreview);
   const manageUrl = isPreview
     ? safeExternalUrl(params.manageUrl)
@@ -811,7 +812,7 @@ export function buildInterviewRescheduledEmail(
     replyTo: getCareersReplyToAddress(),
     subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 
@@ -833,7 +834,7 @@ export function buildInterviewCanceledEmail(params: {
   const locale = params.locale === "ar" ? "ar" : "en";
   const isAr = locale === "ar";
   const baseUrl = safePublicBaseUrl(params.publicBaseUrl);
-  const logoUrl = `${baseUrl}/brand/hirzexa-mark.png`;
+  const logoUrl = `${baseUrl}/brand/v2/hirzexa-mark.png`;
   const typeLabel = INTERVIEW_TYPE_LABELS[params.interviewType]?.[locale] || "Interview";
   const isPreview = Boolean(params.isPreview);
   const safeReschedule = safeExternalUrl(params.rescheduleUrl);
@@ -922,7 +923,7 @@ export function buildInterviewCanceledEmail(params: {
     replyTo: getCareersReplyToAddress(),
     subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 
@@ -941,7 +942,7 @@ export function buildInterviewExpiredEmail(params: {
   const locale = params.locale === "ar" ? "ar" : "en";
   const isAr = locale === "ar";
   const baseUrl = safePublicBaseUrl(params.publicBaseUrl);
-  const logoUrl = `${baseUrl}/brand/hirzexa-mark.png`;
+  const logoUrl = `${baseUrl}/brand/v2/hirzexa-mark.png`;
   const typeLabel = INTERVIEW_TYPE_LABELS[params.interviewType]?.[locale] || "Interview";
   const isPreview = Boolean(params.isPreview);
   const previewBanner = isPreview
@@ -999,7 +1000,7 @@ export function buildInterviewExpiredEmail(params: {
     replyTo: getCareersReplyToAddress(),
     subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 
@@ -1025,7 +1026,7 @@ export function buildInterviewerNotificationEmail(params: {
   publicBaseUrl?: string;
 }): EmailMessageTemplate {
   const baseUrl = safePublicBaseUrl(params.publicBaseUrl);
-  const logoUrl = `${baseUrl}/brand/hirzexa-mark.png`;
+  const logoUrl = `${baseUrl}/brand/v2/hirzexa-mark.png`;
   const adminUrl = `${baseUrl}/admin/interviews`;
   const formatted = formatUtcInTimezone(params.scheduledStartUtc, params.interviewerTimezone, "en");
   const typeLabel = INTERVIEW_TYPE_LABELS[params.interviewType]?.en || "Interview";
@@ -1100,7 +1101,7 @@ export function buildInterviewerNotificationEmail(params: {
     replyTo: getCareersReplyToAddress(),
     subject: verbMap.subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 

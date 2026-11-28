@@ -1,5 +1,7 @@
 "use client";
 
+import { HIRZEXA_BRAND } from "@/lib/brand";
+
 import Link from "next/link";
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
@@ -22,7 +24,7 @@ const navItems = [
 export function HirzexaLogoMark() {
   return (
     <span className="dt-brand-mark" aria-hidden="true">
-      <Image src="/brand/hirzexa-mark.png" alt="" width={36} height={36} priority />
+      <Image src={HIRZEXA_BRAND.markPng} alt="" width={36} height={36} priority />
     </span>
   );
 }

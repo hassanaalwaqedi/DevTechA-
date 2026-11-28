@@ -1,5 +1,7 @@
 "use client";
 
+import { HIRZEXA_BRAND } from "@/lib/brand";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -96,7 +98,7 @@ export function AIResponseCard({
   return (
     <div className="hz-ag-turn is-assistant">
       <div className="hz-ag-avatar is-ai" aria-hidden="true">
-        <Image src="/brand/hirzexa-mark.png" alt="" width={20} height={20} />
+        <Image src={HIRZEXA_BRAND.markPng} alt="" width={20} height={20} />
       </div>
 
       <div className="hz-ag-ai-card">

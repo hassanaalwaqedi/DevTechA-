@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 
 const base = process.argv[2] || "http://127.0.0.1:3210";
 const quick = process.argv.includes("--quick");
+const brand = process.argv.includes("--brand");
 const oauth = process.argv.includes("--oauth");
 const cleanup = process.argv.includes("--cleanup");
 const output = resolve("docs/flow/screenshots");
@@ -37,6 +38,7 @@ try {
   await command("Network.setCookie", { name: "hirzexa_cookie_consent", value: "essential", url: base });
   await command("Page.addScriptToEvaluateOnNewDocument", { source: `window.__flowMetrics={lcp:0,cls:0};try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__flowMetrics.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__flowMetrics.cls+=e.value}).observe({type:'layout-shift',buffered:true});}catch{}` });
   async function navigate(path, locale, width = 1440) {
+    await command("Network.setCookie", { name: "devtech_locale", value: locale, url: base });
     lastUrl = `${base}${path}${path.includes("?") ? "&" : "?"}lang=${locale}`;
     await command("Emulation.setDeviceMetricsOverride", { width, height: width < 700 ? 844 : 1000, deviceScaleFactor: 1, mobile: width < 700 });
     await command("Page.navigate", { url: lastUrl });
@@ -58,7 +60,7 @@ try {
     const shot = await command("Page.captureScreenshot", params);
     await writeFile(join(output, `${name}.png`), Buffer.from(shot.data, "base64"));
   }
-  const routes = oauth ? ["/", "/privacy", "/terms", "/integrations/google"] : cleanup ? ["/contact", "/book", "/about", "/lab"] : quick ? ["/", "/notetaker"] : ["/", "/notetaker", "/business", "/pricing", "/lab", "/download", "/integrations", "/security", "/help", "/about", "/careers", "/privacy", "/terms", "/contact", "/book"];
+  const routes = brand ? ["/", "/terms", "/admin/login"] : oauth ? ["/", "/privacy", "/terms", "/integrations/google"] : cleanup ? ["/contact", "/book", "/about", "/lab"] : quick ? ["/", "/notetaker"] : ["/", "/notetaker", "/business", "/pricing", "/lab", "/download", "/integrations", "/security", "/help", "/about", "/careers", "/privacy", "/terms", "/contact", "/book"];
   const widths = quick ? [390, 1440] : [320, 375, 390, 430, 768, 1024, 1440, 1920];
   for (const route of routes) for (const locale of ["en", "ar"]) {
     await navigate(route, locale);
@@ -74,7 +76,7 @@ try {
     }
     console.log(`Checked ${route} ${locale}: ${widths.length} widths`);
   }
-  if (!quick && !oauth) {
+  if (!quick && !oauth && !brand) {
     await navigate("/contact?category=Legal%20Matters", "ar", 390);
     assert.equal(await evaluate("document.querySelector('#contact-topic').value"), "legal");
     interactions.push("Legacy legal inquiry preselects the correct department in Arabic");
@@ -143,7 +145,7 @@ try {
 finally {
   socket?.close(); chrome.kill(); await new Promise(r => setTimeout(r, 500));
   await rm(profile, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
-  await writeFile(`docs/flow/browser${oauth ? "-oauth" : cleanup ? "-cleanup" : quick ? "-quick" : ""}-results.json`, JSON.stringify({ results, interactions, errors, measuredAt: new Date().toISOString(), environment: `${base}; headless Chrome; unthrottled; lab measurements, not field Core Web Vitals` }, null, 2));
+  await writeFile(`docs/flow/browser${brand ? "-brand" : oauth ? "-oauth" : cleanup ? "-cleanup" : quick ? "-quick" : ""}-results.json`, JSON.stringify({ results, interactions, errors, measuredAt: new Date().toISOString(), environment: `${base}; headless Chrome; unthrottled; lab measurements, not field Core Web Vitals` }, null, 2));
   console.log(JSON.stringify({ layoutChecks: results.length, interactionChecks: interactions.length, errors }, null, 2));
   if (errors.length) process.exitCode = 1;
 }

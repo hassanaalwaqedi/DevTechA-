@@ -1,5 +1,7 @@
 "use client";
 
+import { HIRZEXA_BRAND } from "@/lib/brand";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -272,7 +274,7 @@ export function CandidateSchedulerClient({ token }: { token: string }) {
         <div className="hz-cand-header-inner">
           <div className="hz-cand-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/hirzexa-mark.png" alt="HIRZEXA" className="hz-cand-logo" />
+            <img src={HIRZEXA_BRAND.markPng} alt="HIRZEXA" className="hz-cand-logo" />
             <div>
               <div className="hz-cand-brand-name">HIRZEXA</div>
               <div className="hz-cand-brand-sub">

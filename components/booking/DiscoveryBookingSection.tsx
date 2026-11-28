@@ -1,5 +1,7 @@
 "use client";
 
+import { HIRZEXA_BRAND } from "@/lib/brand";
+
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -480,7 +482,7 @@ export function DiscoveryBookingSection({
       <header className="hz-book-header">
         <div className="hz-book-header-inner">
           <Link href="/" className="hz-book-brand" aria-label="HIRZEXA Home">
-            <Image src="/brand/flow-symbol.svg" alt="" width={32} height={32} />
+            <Image src={HIRZEXA_BRAND.mark} alt="" width={32} height={32} />
             <span className="hz-book-brand-wordmark">HIRZEXA Flow</span>
           </Link>
 

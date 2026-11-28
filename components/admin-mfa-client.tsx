@@ -1,5 +1,8 @@
 "use client";
 
+import Image from "next/image";
+import { HIRZEXA_BRAND } from "@/lib/brand";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { ArrowUpRight, CheckCircle2, Copy, KeyRound, LogOut, ShieldCheck } from "lucide-react";
 
@@ -164,6 +167,7 @@ export function AdminMfaClient({ nextPath }: { nextPath: string }) {
   return (
     <main className="hz-auth-screen">
       <div className="hz-auth-card" style={{ maxWidth: 460 }}>
+      <Image src={HIRZEXA_BRAND.logo} alt="HIRZEXA" width={240} height={53} style={{ background: "white", padding: 8, borderRadius: 8, marginBottom: 20 }} />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
           <span className="hz-badge hz-badge-blue">
             <ShieldCheck size={12} /> Multi-Factor Security (AAL2)

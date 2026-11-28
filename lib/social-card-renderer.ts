@@ -25,17 +25,17 @@ const fontsBase64Promise = (async () => {
   };
 })();
 
-const logoDataUriPromise = readFile(join(process.cwd(), "public", "brand", "hirzexa-mark.png"))
+const logoDataUriPromise = readFile(join(process.cwd(), "public", "brand", "v2", "hirzexa-mark.png"))
   .then((data) => `data:image/png;base64,${data.toString("base64")}`);
 
 const renderedCardCache = new Map<string, Buffer>();
 
 const accentPalette = {
-  lime: { primary: "#0754FF", secondary: "#35BEFF" },
-  violet: { primary: "#6D28D9", secondary: "#873BFF" },
-  copper: { primary: "#0B4BFF", secondary: "#7C3AED" },
+  lime: { primary: "#505050", secondary: "#a6a6a6" },
+  violet: { primary: "#434343", secondary: "#595959" },
+  copper: { primary: "#4a4a4a", secondary: "#555555" },
   sage: { primary: "#065F46", secondary: "#10B981" },
-  blue: { primary: "#0754FF", secondary: "#35BEFF" },
+  blue: { primary: "#505050", secondary: "#a6a6a6" },
 } as const;
 
 const arabicCategoryLabels: Partial<Record<JobVisualCategory, string>> = {
@@ -209,12 +209,12 @@ export async function renderSocialCardBuffer(input: SocialCardRenderInput): Prom
       const isPrimary = idx === 0;
       return `<g transform="translate(${x} 0)">
         <rect width="${width}" height="38" rx="19" fill="${
-          isPrimary ? "rgba(7, 84, 255, 0.1)" : "#FFFFFF"
+          isPrimary ? "rgba(80,80,80, 0.1)" : "#FFFFFF"
         }" stroke="${
-          isPrimary ? "rgba(7, 84, 255, 0.42)" : "rgba(120, 145, 225, 0.38)"
+          isPrimary ? "rgba(80,80,80, 0.42)" : "rgba(145,145,145, 0.38)"
         }" stroke-width="1.3"/>
         <text x="${width / 2}" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="${
-          isPrimary ? "#0754FF" : "#1E294B"
+          isPrimary ? "#505050" : "#292929"
         }">${xml(label)}</text>
       </g>`;
     })
@@ -225,36 +225,36 @@ export async function renderSocialCardBuffer(input: SocialCardRenderInput): Prom
   const svg = `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="bg-grad" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#F6F8FF"/>
-        <stop offset="52%" stop-color="#ECF1FF"/>
-        <stop offset="100%" stop-color="#F2ECFF"/>
+        <stop offset="0%" stop-color="#f8f8f8"/>
+        <stop offset="52%" stop-color="#f1f1f1"/>
+        <stop offset="100%" stop-color="#efefef"/>
       </linearGradient>
       <radialGradient id="orb-blue" cx="78%" cy="22%" r="48%">
         <stop offset="0%" stop-color="${palette.primary}" stop-opacity="0.18"/>
-        <stop offset="60%" stop-color="#35BEFF" stop-opacity="0.08"/>
-        <stop offset="100%" stop-color="#F6F8FF" stop-opacity="0"/>
+        <stop offset="60%" stop-color="#a6a6a6" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#f8f8f8" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="orb-violet" cx="18%" cy="84%" r="45%">
-        <stop offset="0%" stop-color="#873BFF" stop-opacity="0.14"/>
-        <stop offset="100%" stop-color="#F6F8FF" stop-opacity="0"/>
+        <stop offset="0%" stop-color="#595959" stop-opacity="0.14"/>
+        <stop offset="100%" stop-color="#f8f8f8" stop-opacity="0"/>
       </radialGradient>
       <linearGradient id="card-surface" x1="28" y1="24" x2="1172" y2="606" gradientUnits="userSpaceOnUse">
         <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-        <stop offset="60%" stop-color="#F7FAFF" stop-opacity="0.92"/>
-        <stop offset="100%" stop-color="#F3F0FF" stop-opacity="0.95"/>
+        <stop offset="60%" stop-color="#fafafa" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="#f2f2f2" stop-opacity="0.95"/>
       </linearGradient>
       <linearGradient id="brand-pill" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#0754FF"/>
-        <stop offset="52%" stop-color="#3566FF"/>
-        <stop offset="100%" stop-color="#873BFF"/>
+        <stop offset="0%" stop-color="#505050"/>
+        <stop offset="52%" stop-color="#676767"/>
+        <stop offset="100%" stop-color="#595959"/>
       </linearGradient>
       <linearGradient id="stage-dark" x1="736" y1="132" x2="1136" y2="464" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#07153E"/>
-        <stop offset="52%" stop-color="#0D2568"/>
-        <stop offset="100%" stop-color="#1E175A"/>
+        <stop offset="0%" stop-color="#151515"/>
+        <stop offset="52%" stop-color="#252525"/>
+        <stop offset="100%" stop-color="#1d1d1d"/>
       </linearGradient>
       <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
-        <path d="M44 0H0V44" fill="none" stroke="#1050FF" stroke-opacity="0.055"/>
+        <path d="M44 0H0V44" fill="none" stroke="#4f4f4f" stroke-opacity="0.055"/>
       </pattern>
       <style>
         @font-face{font-family:Almarai;src:url(data:font/ttf;base64,${regularBase64});font-weight:400}
@@ -268,32 +268,32 @@ export async function renderSocialCardBuffer(input: SocialCardRenderInput): Prom
     <rect width="1200" height="630" fill="url(#orb-violet)"/>
     <rect width="1200" height="630" fill="url(#grid)"/>
 
-    <rect x="28" y="24" width="1144" height="582" rx="28" fill="url(#card-surface)" stroke="rgba(120, 145, 225, 0.38)" stroke-width="1.5"/>
+    <rect x="28" y="24" width="1144" height="582" rx="28" fill="url(#card-surface)" stroke="rgba(145,145,145, 0.38)" stroke-width="1.5"/>
     <rect x="74" y="24" width="220" height="4" rx="2" fill="url(#brand-pill)"/>
 
     <g transform="translate(74 56)">
       <image href="${logoDataUri}" x="0" y="0" width="42" height="42"/>
-      <text x="56" y="23" font-size="22" font-weight="700" fill="#080D21">HIRZEXA</text>
-      <text x="56" y="39" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#526285">AI &amp; SOFTWARE ENGINEERING</text>
+      <text x="56" y="23" font-size="22" font-weight="700" fill="#0d0d0d">HIRZEXA</text>
+      <text x="56" y="39" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#616161">AI &amp; SOFTWARE ENGINEERING</text>
     </g>
 
     <g transform="translate(866 56)">
-      <rect width="258" height="40" rx="20" fill="#F0F5FF" stroke="rgba(16, 80, 255, 0.32)" stroke-width="1.3"/>
+      <rect width="258" height="40" rx="20" fill="#f5f5f5" stroke="rgba(79,79,79, 0.32)" stroke-width="1.3"/>
       <circle cx="22" cy="20" r="5" fill="#10B981"/>
       <circle cx="22" cy="20" r="9" fill="#10B981" fill-opacity="0.22"/>
       <text x="138" y="25" text-anchor="middle" direction="${direction}" font-size="11.5" font-weight="700" letter-spacing="${
     arabic ? 0 : 1.1
-  }" fill="#0754FF">${xml(topBadge)}</text>
+  }" fill="#505050">${xml(topBadge)}</text>
     </g>
 
     <g>
-      <rect x="${arabic ? 696 - deptWidth : 74}" y="132" width="${deptWidth}" height="28" rx="14" fill="rgba(16, 80, 255, 0.08)" stroke="rgba(16, 80, 255, 0.22)" stroke-width="1"/>
-      <circle cx="${arabic ? 680 : 90}" cy="146" r="4.5" fill="#0754FF"/>
+      <rect x="${arabic ? 696 - deptWidth : 74}" y="132" width="${deptWidth}" height="28" rx="14" fill="rgba(79,79,79, 0.08)" stroke="rgba(79,79,79, 0.22)" stroke-width="1"/>
+      <circle cx="${arabic ? 680 : 90}" cy="146" r="4.5" fill="#505050"/>
       <text x="${arabic ? 666 : 104}" y="151" text-anchor="${anchor}" direction="${direction}" font-size="11.5" font-weight="700" letter-spacing="${
     arabic ? 0 : 1.2
-  }" fill="#0754FF">${xml(input.department.toUpperCase())}</text>
+  }" fill="#505050">${xml(input.department.toUpperCase())}</text>
 
-      <text x="${textX}" y="${titleY}" text-anchor="${anchor}" direction="${direction}" unicode-bidi="embed" font-size="${titleFontSize}" font-weight="700" fill="#080D21">
+      <text x="${textX}" y="${titleY}" text-anchor="${anchor}" direction="${direction}" unicode-bidi="embed" font-size="${titleFontSize}" font-weight="700" fill="#0d0d0d">
         ${titleLines
           .map(
             (line, index) =>
@@ -307,10 +307,10 @@ export async function renderSocialCardBuffer(input: SocialCardRenderInput): Prom
   }" rx="2" fill="url(#brand-pill)"/>
       <text x="${arabic ? 680 : 90}" y="${summaryLabelY}" text-anchor="${anchor}" direction="${direction}" font-size="10.5" font-weight="700" letter-spacing="${
     arabic ? 0 : 1.2
-  }" fill="#0754FF">${xml(taskLabel)}</text>
+  }" fill="#505050">${xml(taskLabel)}</text>
       <text x="${arabic ? 680 : 90}" y="${
     summaryLabelY + 25
-  }" text-anchor="${anchor}" direction="${direction}" unicode-bidi="embed" font-size="15.5" font-weight="400" fill="#465473">
+  }" text-anchor="${anchor}" direction="${direction}" unicode-bidi="embed" font-size="15.5" font-weight="400" fill="#535353">
         ${summaryLines
           .map(
             (line, index) =>
@@ -325,45 +325,45 @@ export async function renderSocialCardBuffer(input: SocialCardRenderInput): Prom
     </g>
 
     <g>
-      <rect x="730" y="126" width="402" height="346" rx="24" fill="#E6EEFF" stroke="rgba(16, 80, 255, 0.28)" stroke-width="1.5"/>
-      <rect x="738" y="134" width="386" height="330" rx="18" fill="url(#stage-dark)" stroke="rgba(92, 225, 255, 0.45)" stroke-width="1.2"/>
+      <rect x="730" y="126" width="402" height="346" rx="24" fill="#eeeeee" stroke="rgba(79,79,79, 0.28)" stroke-width="1.5"/>
+      <rect x="738" y="134" width="386" height="330" rx="18" fill="url(#stage-dark)" stroke="rgba(199,199,199, 0.45)" stroke-width="1.2"/>
 
       <circle cx="758" cy="155" r="4" fill="#35F2A6"/>
-      <text x="770" y="159" font-size="10" font-weight="700" letter-spacing="1.1" fill="#E8F6FF">CAMERA · VISION · EDGE AI</text>
-      <text x="1044" y="159" font-size="9.5" font-weight="700" fill="#5CE1FF">SYSTEM VIEW</text>
+      <text x="770" y="159" font-size="10" font-weight="700" letter-spacing="1.1" fill="#f4f4f4">CAMERA · VISION · EDGE AI</text>
+      <text x="1044" y="159" font-size="9.5" font-weight="700" fill="#c7c7c7">SYSTEM VIEW</text>
 
-      <rect x="752" y="176" width="368" height="220" rx="14" fill="#0A1D53"/>
-      <path d="M752 232H1120M752 288H1120M752 344H1120M808 176V396M864 176V396M920 176V396M976 176V396M1032 176V396M1088 176V396" stroke="#5CE1FF" stroke-opacity="0.1"/>
-      <rect x="774" y="240" width="94" height="72" rx="12" fill="#1648A5" stroke="#5CE1FF" stroke-width="2"/>
-      <rect x="786" y="229" width="40" height="12" rx="5" fill="#35BEFF"/>
-      <circle cx="823" cy="276" r="24" fill="#0A1D53" stroke="#72E4FF" stroke-width="3"/>
-      <circle cx="823" cy="276" r="12" fill="#1354CC" stroke="#A7EBFF" stroke-width="2"/>
+      <rect x="752" y="176" width="368" height="220" rx="14" fill="#1d1d1d"/>
+      <path d="M752 232H1120M752 288H1120M752 344H1120M808 176V396M864 176V396M920 176V396M976 176V396M1032 176V396M1088 176V396" stroke="#c7c7c7" stroke-opacity="0.1"/>
+      <rect x="774" y="240" width="94" height="72" rx="12" fill="#444444" stroke="#c7c7c7" stroke-width="2"/>
+      <rect x="786" y="229" width="40" height="12" rx="5" fill="#a6a6a6"/>
+      <circle cx="823" cy="276" r="24" fill="#1d1d1d" stroke="#cecece" stroke-width="3"/>
+      <circle cx="823" cy="276" r="12" fill="#4f4f4f" stroke="#dedede" stroke-width="2"/>
       <circle cx="817" cy="270" r="3" fill="#FFFFFF"/>
-      <path d="M868 276H900M980 276H1018" stroke="#6BDBFF" stroke-width="2.5" stroke-dasharray="6 5"/>
-      <path d="M892 270L900 276L892 282M1010 270L1018 276L1010 282" fill="none" stroke="#6BDBFF" stroke-width="2"/>
-      <rect x="902" y="218" width="78" height="116" rx="8" fill="#102A72" stroke="#A579FF" stroke-width="2"/>
-      <rect x="909" y="230" width="64" height="91" rx="3" fill="none" stroke="#5CE1FF" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <circle cx="941" cy="252" r="8" fill="#A579FF"/>
-      <path d="M941 261V292M941 270L924 282M941 270L958 282M941 292L928 309M941 292L954 309" stroke="#7CE7FF" stroke-width="3" stroke-linecap="round"/>
-      <rect x="1018" y="235" width="78" height="82" rx="13" fill="#31257E" stroke="#A579FF" stroke-width="2"/>
-      <rect x="1037" y="253" width="40" height="46" rx="6" fill="#0A1D53" stroke="#72E4FF" stroke-width="1.5"/>
-      <path d="M1043 263H1071M1043 273H1071M1043 283H1071" stroke="#5CE1FF" stroke-width="2"/>
-      <text x="792" y="358" font-size="10" font-weight="700" fill="#DDEEFF">CAMERA</text>
-      <text x="914" y="358" font-size="10" font-weight="700" fill="#DDEEFF">DETECT</text>
-      <text x="1034" y="358" font-size="10" font-weight="700" fill="#DDEEFF">EDGE AI</text>
+      <path d="M868 276H900M980 276H1018" stroke="#c6c6c6" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <path d="M892 270L900 276L892 282M1010 270L1018 276L1010 282" fill="none" stroke="#c6c6c6" stroke-width="2"/>
+      <rect x="902" y="218" width="78" height="116" rx="8" fill="#2a2a2a" stroke="#8c8c8c" stroke-width="2"/>
+      <rect x="909" y="230" width="64" height="91" rx="3" fill="none" stroke="#c7c7c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <circle cx="941" cy="252" r="8" fill="#8c8c8c"/>
+      <path d="M941 261V292M941 270L924 282M941 270L958 282M941 292L928 309M941 292L954 309" stroke="#d2d2d2" stroke-width="3" stroke-linecap="round"/>
+      <rect x="1018" y="235" width="78" height="82" rx="13" fill="#2e2e2e" stroke="#8c8c8c" stroke-width="2"/>
+      <rect x="1037" y="253" width="40" height="46" rx="6" fill="#1d1d1d" stroke="#cecece" stroke-width="1.5"/>
+      <path d="M1043 263H1071M1043 273H1071M1043 283H1071" stroke="#c7c7c7" stroke-width="2"/>
+      <text x="792" y="358" font-size="10" font-weight="700" fill="#ececec">CAMERA</text>
+      <text x="914" y="358" font-size="10" font-weight="700" fill="#ececec">DETECT</text>
+      <text x="1034" y="358" font-size="10" font-weight="700" fill="#ececec">EDGE AI</text>
 
-      <rect x="752" y="176" width="368" height="220" rx="14" fill="none" stroke="rgba(92, 225, 255, 0.55)" stroke-width="1.4"/>
-      <path d="M766 202V188H780M1106 202V188H1092M766 370V384H780M1106 370V384H1092" fill="none" stroke="#5CE1FF" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="752" y="176" width="368" height="220" rx="14" fill="none" stroke="rgba(199,199,199, 0.55)" stroke-width="1.4"/>
+      <path d="M766 202V188H780M1106 202V188H1092M766 370V384H780M1106 370V384H1092" fill="none" stroke="#c7c7c7" stroke-width="2.2" stroke-linecap="round"/>
 
-      <rect x="752" y="408" width="368" height="42" rx="11" fill="rgba(7, 18, 54, 0.86)" stroke="rgba(92, 225, 255, 0.38)" stroke-width="1"/>
-      <circle cx="772" cy="429" r="4.5" fill="#35BEFF"/>
+      <rect x="752" y="408" width="368" height="42" rx="11" fill="rgba(18,18,18, 0.86)" stroke="rgba(199,199,199, 0.38)" stroke-width="1"/>
+      <circle cx="772" cy="429" r="4.5" fill="#a6a6a6"/>
       <text x="786" y="433" font-size="11.5" font-weight="700" fill="#FFFFFF">${xml(categoryLabel)}</text>
       <text x="1046" y="433" font-size="10" font-weight="700" fill="#35F2A6">EDGE NPU</text>
     </g>
 
-    <line x1="74" y1="498" x2="1126" y2="498" stroke="rgba(120, 145, 225, 0.28)" stroke-width="1.2"/>
-    <text x="74" y="552" font-size="14.5" font-weight="700" fill="#080D21">
-      We Engineer Intelligent Software Systems. <tspan font-weight="400" fill="#526285">· AI Engineering, Automation &amp; Custom Software</tspan>
+    <line x1="74" y1="498" x2="1126" y2="498" stroke="rgba(145,145,145, 0.28)" stroke-width="1.2"/>
+    <text x="74" y="552" font-size="14.5" font-weight="700" fill="#0d0d0d">
+      We Engineer Intelligent Software Systems. <tspan font-weight="400" fill="#616161">· AI Engineering, Automation &amp; Custom Software</tspan>
     </text>
 
     <g transform="translate(888 520)">

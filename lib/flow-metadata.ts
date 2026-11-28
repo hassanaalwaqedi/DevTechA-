@@ -33,7 +33,7 @@ export async function flowMetadata(path: string): Promise<Metadata> {
   const canonical = `${SITE_URL}${path}${ar ? "?lang=ar" : ""}`;
   return { title: { absolute: title }, description,
     alternates: { canonical, languages: { en: `${SITE_URL}${path}?lang=en`, ar: `${SITE_URL}${path}?lang=ar`, "x-default": `${SITE_URL}${path}` } },
-    openGraph: { title, description, url: canonical, siteName: "HIRZEXA Flow", locale: ar ? "ar_SA" : "en_US", alternateLocale: ar ? "en_US" : "ar_SA", type: "website", images: [{ url: "/images/flow/og.png", width: 1200, height: 630, alt: "HIRZEXA Flow" }] },
-    twitter: { card: "summary_large_image", title, description, images: ["/images/flow/og.png"] },
+    openGraph: { title, description, url: canonical, siteName: "HIRZEXA Flow", locale: ar ? "ar_SA" : "en_US", alternateLocale: ar ? "en_US" : "ar_SA", type: "website", images: [{ url: "/brand/v2/social-card.png", width: 1200, height: 630, alt: "HIRZEXA Flow" }] },
+    twitter: { card: "summary_large_image", title, description, images: ["/brand/v2/social-card.png"] },
   };
 }

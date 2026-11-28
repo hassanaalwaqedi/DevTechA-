@@ -1,3 +1,5 @@
+
+import { HIRZEXA_BRAND } from "@/lib/brand";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
@@ -7,7 +9,7 @@ export function Waveform() {
 }
 
 export function VoiceCapsule({ ar = false }: { ar?: boolean }) {
-  return <div className="flow-capsule"><Image src="/brand/flow-symbol.svg" alt="" width={27} height={27} /><span dir="ltr">Flow</span><Waveform /><span className="flow-capsule-key" aria-hidden="true">{ar ? "صوتك" : "voice"}</span></div>;
+  return <div className="flow-capsule"><Image src={HIRZEXA_BRAND.mark} alt="" width={27} height={27} /><span dir="ltr">Flow</span><Waveform /><span className="flow-capsule-key" aria-hidden="true">{ar ? "صوتك" : "voice"}</span></div>;
 }
 
 export function FlowButton({ children, href = "/download", light = false }: { children: ReactNode; href?: string; light?: boolean }) {

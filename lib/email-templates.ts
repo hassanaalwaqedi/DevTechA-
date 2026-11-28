@@ -1,3 +1,4 @@
+import { brandEmail } from "@/lib/email/brand";
 import {
   COMPANY_EMAILS,
   DEPARTMENT_METADATA,
@@ -87,7 +88,7 @@ export function buildInternalContactNotificationEmail(
     replyTo: submission.email,
     subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 
@@ -137,7 +138,7 @@ export function buildDepartmentalAcknowledgmentEmail(
       replyTo: replyChannel,
       subject,
       text,
-      html,
+      html: brandEmail(html),
     };
   }
 
@@ -179,7 +180,7 @@ export function buildDepartmentalAcknowledgmentEmail(
     replyTo: replyChannel,
     subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 
@@ -212,7 +213,7 @@ export function buildRecruitmentAcknowledgmentEmail(params: {
         "HIRZEXA — AI & Software Engineering",
         "https://hirzexa.com",
       ].join("\n"),
-      html: `<div dir="rtl" lang="ar" style="font-family:Tahoma,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8f9ff;color:#080d21;"><div style="background:#fff;border:1px solid #d9e0f5;border-radius:14px;padding:26px;"><p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#1050ff;">HIRZEXA · التوظيف</p><h1 style="margin:0 0 12px;font-size:20px;">تم استلام طلبك بنجاح</h1><p style="font-size:15px;line-height:1.7;color:#34415e;">مرحباً ${escapeHtml(params.candidateName)}، استلمنا طلبك لوظيفة <strong>${escapeHtml(params.jobTitle)}</strong>. الرقم المرجعي: <strong dir="ltr">${escapeHtml(params.reference)}</strong>.</p><p style="font-size:13px;color:#5c6b8e;">لأي استفسار حول طلبك، يمكنك الرد مباشرة ليصل إلى <a dir="ltr" href="mailto:${careersEmail}">${careersEmail}</a>.</p><p style="margin:14px 0 0;padding-top:12px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">HIRZEXA — AI &amp; Software Engineering · <a dir="ltr" href="mailto:${COMPANY_EMAILS.support}" style="color:#1050ff;">${COMPANY_EMAILS.support}</a> · <a dir="ltr" href="https://hirzexa.com" style="color:#1050ff;">hirzexa.com</a></p></div></div>`,
+      html: brandEmail(`<div dir="rtl" lang="ar" style="font-family:Tahoma,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8f9ff;color:#080d21;"><div style="background:#fff;border:1px solid #d9e0f5;border-radius:14px;padding:26px;"><p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#1050ff;">HIRZEXA · التوظيف</p><h1 style="margin:0 0 12px;font-size:20px;">تم استلام طلبك بنجاح</h1><p style="font-size:15px;line-height:1.7;color:#34415e;">مرحباً ${escapeHtml(params.candidateName)}، استلمنا طلبك لوظيفة <strong>${escapeHtml(params.jobTitle)}</strong>. الرقم المرجعي: <strong dir="ltr">${escapeHtml(params.reference)}</strong>.</p><p style="font-size:13px;color:#5c6b8e;">لأي استفسار حول طلبك، يمكنك الرد مباشرة ليصل إلى <a dir="ltr" href="mailto:${careersEmail}">${careersEmail}</a>.</p><p style="margin:14px 0 0;padding-top:12px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">HIRZEXA — AI &amp; Software Engineering · <a dir="ltr" href="mailto:${COMPANY_EMAILS.support}" style="color:#1050ff;">${COMPANY_EMAILS.support}</a> · <a dir="ltr" href="https://hirzexa.com" style="color:#1050ff;">hirzexa.com</a></p></div></div>`),
     };
   }
 
@@ -234,7 +235,7 @@ export function buildRecruitmentAcknowledgmentEmail(params: {
       "HIRZEXA — AI & Software Engineering",
       "https://hirzexa.com",
     ].join("\n"),
-    html: `<div dir="ltr" lang="en" style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8f9ff;color:#080d21;"><div style="background:#fff;border:1px solid #d9e0f5;border-radius:14px;padding:26px;"><p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#1050ff;">HIRZEXA · CAREERS</p><h1 style="margin:0 0 12px;font-size:20px;">Application received</h1><p style="font-size:15px;line-height:1.65;color:#34415e;">Hello ${escapeHtml(params.candidateName)}, thank you for applying for <strong>${escapeHtml(params.jobTitle)}</strong>. Keep reference <strong>${escapeHtml(params.reference)}</strong> for your records.</p><p style="font-size:13px;color:#5c6b8e;">Questions regarding this role can be sent to <a href="mailto:${careersEmail}">${careersEmail}</a>.</p><p style="margin:14px 0 0;padding-top:12px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">HIRZEXA — AI &amp; Software Engineering · Support: <a href="mailto:${COMPANY_EMAILS.support}" style="color:#1050ff;">${COMPANY_EMAILS.support}</a> · <a href="https://hirzexa.com" style="color:#1050ff;">hirzexa.com</a></p></div></div>`,
+    html: brandEmail(`<div dir="ltr" lang="en" style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8f9ff;color:#080d21;"><div style="background:#fff;border:1px solid #d9e0f5;border-radius:14px;padding:26px;"><p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#1050ff;">HIRZEXA · CAREERS</p><h1 style="margin:0 0 12px;font-size:20px;">Application received</h1><p style="font-size:15px;line-height:1.65;color:#34415e;">Hello ${escapeHtml(params.candidateName)}, thank you for applying for <strong>${escapeHtml(params.jobTitle)}</strong>. Keep reference <strong>${escapeHtml(params.reference)}</strong> for your records.</p><p style="font-size:13px;color:#5c6b8e;">Questions regarding this role can be sent to <a href="mailto:${careersEmail}">${careersEmail}</a>.</p><p style="margin:14px 0 0;padding-top:12px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">HIRZEXA — AI &amp; Software Engineering · Support: <a href="mailto:${COMPANY_EMAILS.support}" style="color:#1050ff;">${COMPANY_EMAILS.support}</a> · <a href="https://hirzexa.com" style="color:#1050ff;">hirzexa.com</a></p></div></div>`),
   };
 }
 
@@ -261,7 +262,7 @@ export function buildEmployeeInvitationEmail(params: {
     /https?:\/\/[a-z0-9-]+\.onrender\.com/gi,
     canonicalWebsite
   );
-  const logoUrl = `${safeBaseUrl}/brand/hirzexa-mark.png`;
+  const logoUrl = `${safeBaseUrl}/brand/v2/hirzexa-mark.png`;
   const expiresFormatted = new Intl.DateTimeFormat("en-US", {
     weekday: "short",
     month: "short",
@@ -412,7 +413,7 @@ export function buildEmployeeInvitationEmail(params: {
     replyTo,
     subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 
@@ -432,7 +433,7 @@ export function buildAccountActivatedEmail(params: {
     .replace(/https?:\/\/[a-z0-9-]+\.onrender\.com/gi, canonicalWebsite)
     .replace(/\/$/, "");
   const loginUrl = `${safeBaseUrl}/admin/login`;
-  const logoUrl = `${safeBaseUrl}/brand/hirzexa-mark.png`;
+  const logoUrl = `${safeBaseUrl}/brand/v2/hirzexa-mark.png`;
   const subject = "Your HIRZEXA Intelligence account is active";
 
   const text = [
@@ -518,7 +519,7 @@ export function buildAccountActivatedEmail(params: {
     replyTo,
     subject,
     text,
-    html,
+    html: brandEmail(html),
   };
 }
 

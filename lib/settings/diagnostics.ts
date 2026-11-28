@@ -1,3 +1,4 @@
+import { brandEmail } from "@/lib/email/brand";
 import "server-only";
 import { resolveMx, resolveTxt } from "node:dns/promises";
 import { GoogleGenAI } from "@google/genai";
@@ -976,7 +977,7 @@ export async function sendSettingsDiagnosticEmail(
         "",
         `HIRZEXA — AI & Software Engineering (${OFFICIAL_WEBSITE_URL})`,
       ].join("\n"),
-      html: `<!doctype html>
+      html: brandEmail(`<!doctype html>
 <html lang="en">
 <body style="margin:0;padding:24px;background:#F6F8FC;font-family:Inter,Arial,sans-serif;color:#182230;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E5EAF2;border-radius:12px;overflow:hidden;">
@@ -1001,7 +1002,7 @@ export async function sendSettingsDiagnosticEmail(
     </tr>
   </table>
 </body>
-</html>`,
+</html>`),
     },
     {
       tags: [{ name: "category", value: "settings_diagnostic_test" }],

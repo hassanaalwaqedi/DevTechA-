@@ -1,0 +1,6 @@
+{
+  "previewChecks": 29,
+  "idempotency": true,
+  "bodyTextAndLinksPreserved": true,
+  "noEmailsSent": true
+}

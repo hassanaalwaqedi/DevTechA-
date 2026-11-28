@@ -2,6 +2,8 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { HIRZEXA_BRAND } from "@/lib/brand";
 
 export default function AdminLoginPage() {
   const [nextPath, setNextPath] = useState("/admin");
@@ -52,6 +54,7 @@ export default function AdminLoginPage() {
   return (
     <main className="hz-auth-screen">
       <div className="hz-auth-card">
+        <Image src={HIRZEXA_BRAND.logo} alt="HIRZEXA" width={240} height={53} style={{ background: "white", padding: 8, borderRadius: 8, marginBottom: 20 }} />
         <span className="hz-badge hz-badge-blue">
           <ShieldCheck size={12} /> HIRZEXA Intelligence
         </span>

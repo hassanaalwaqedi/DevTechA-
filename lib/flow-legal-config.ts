@@ -9,7 +9,7 @@ export const FLOW_LEGAL = {
   governingLaw: null as string | null,
   jurisdiction: null as string | null,
   effectiveDate: "2026-11-27",
-  updatedDate: "2026-11-27",
+  updatedDate: "2026-11-28",
   privacyEmail: "privacy@hirzexa.com",
   supportEmail: "support@hirzexa.com",
   privacyRequestPath: "/contact?category=Privacy%20%26%20Data%20Protection",

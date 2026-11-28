@@ -17,7 +17,7 @@ const editorial = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500"
 const arabicSans = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600"], variable: "--font-flow-ar-sans", display: "swap" });
 const arabicSerif = Amiri({ subsets: ["arabic"], weight: ["400"], variable: "--font-flow-ar-serif", display: "swap" });
 
-const defaultSocialImage = "/images/flow/og.png";
+const defaultSocialImage = "/brand/v2/social-card.png";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
   applicationName: "HIRZEXA",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/brand/flow-favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/brand/flow-icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/brand/flow-apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/brand/v2/icon-32.png", sizes: "32x32", type: "image/png" }, { url: "/brand/v2/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/brand/v2/icon-180.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     title: "HIRZEXA Flow | Voice productivity",
@@ -49,6 +49,6 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
-  const organization = {"@context": "https://schema.org", "@type": "Organization", name: "HIRZEXA", url: SITE_URL, logo: `${SITE_URL}/brand/flow-symbol.svg`, email: CONTACT_EMAIL, description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first voice productivity platform for dictation, writing, and meeting notes."};
+  const organization = {"@context": "https://schema.org", "@type": "Organization", name: "HIRZEXA", url: SITE_URL, logo: `${SITE_URL}/brand/v2/hirzexa-mark.svg`, email: CONTACT_EMAIL, description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first voice productivity platform for dictation, writing, and meeting notes."};
   return <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}><body className={`corporate-site ${sans.variable} ${editorial.variable} ${arabicSans.variable} ${arabicSerif.variable}`}><LanguageProvider locale={locale}><PublicSiteChrome locale={locale}>{children}</PublicSiteChrome></LanguageProvider><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(organization)}} /></body></html>;
 }
