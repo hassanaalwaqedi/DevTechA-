@@ -27,6 +27,7 @@ import {
   UserRound,
   LockKeyhole,
 } from "lucide-react";
+import type { FlowIdentity } from "@/lib/integration/types";
 import {
   defaultPortalIntegration,
   PortalContext,
@@ -53,10 +54,12 @@ export function PortalShell({
   children,
   locale,
   initialTheme,
+  initialIdentity = null,
 }: {
   children: ReactNode;
   locale: Locale;
   initialTheme: "light" | "dark";
+  initialIdentity?: FlowIdentity | null;
 }) {
   const [theme, setTheme] = useState(initialTheme);
   const [collapsed, setCollapsed] = useState(false);
@@ -72,6 +75,7 @@ export function PortalShell({
   const [activeOrgId, setActiveOrgId] = useState<string | null>(null);
   const integration: PortalIntegrationState = {
     ...defaultPortalIntegration,
+    identity: initialIdentity,
     activeOrganization:
       defaultPortalIntegration.organizations.find((org) => org.id === activeOrgId) ||
       defaultPortalIntegration.organizations[0] ||
@@ -373,7 +377,9 @@ export function PortalShell({
             <div className="topbar-actions">
               <span className="connection-label">
                 <span />
-                {t("Not connected", "غير متصل")}
+                {integration.identity
+                  ? t("Signed in", "تم تسجيل الدخول")
+                  : t("Not connected", "غير متصل")}
               </span>
               <button
                 className="icon-button"
@@ -415,12 +421,17 @@ export function PortalShell({
                 </button>
                 {popover === "account" ? (
                   <div className="popover account-popover" id="account-popover">
-                    <strong>{t("Flow account", "حساب فلو")}</strong>
+                    <strong>
+                      {integration.identity?.displayName ||
+                        t("Flow account", "حساب فلو")}
+                    </strong>
                     <p>
-                      {t(
-                        "No Flow account is connected. Sign-in will be available when authentication is connected.",
-                        "لم يتم ربط حساب فلو. سيتاح تسجيل الدخول عند ربط المصادقة.",
-                      )}
+                      {integration.identity
+                        ? integration.identity.email
+                        : t(
+                            "No Flow account is connected. Sign in with your Flow account to access organizations.",
+                            "لم يتم ربط حساب فلو. سجّل الدخول بحساب فلو للوصول إلى المؤسسات.",
+                          )}
                     </p>
                     <Link
                       href="/access"

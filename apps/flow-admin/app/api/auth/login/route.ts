@@ -28,6 +28,7 @@ export async function GET(request: Request) {
 
   const configResult = await flowApiRequest<PortalAuthConfig>(
     "/api/v1/auth/portal/config",
+    { timeoutMs: 45000 },
   );
   const config = configResult.data;
   const authorizeBase = config?.supabase_google_authorize_url;
@@ -49,12 +50,15 @@ export async function GET(request: Request) {
   const state = generateRandomToken(24);
   const nonce = generateRandomToken(16);
 
+  // Supabase GoTrue uses its own internal top-level `state` with Google, so carry our
+  // portal CSRF state on `redirect_to` while keeping exact `redirectUri` for exchange.
+  const callbackWithState = new URL(redirectUri);
+  callbackWithState.searchParams.set("state", state);
+
   const authorizeUrl = new URL(authorizeBase);
-  authorizeUrl.searchParams.set("redirect_to", redirectUri);
-  authorizeUrl.searchParams.set("redirect_uri", redirectUri);
+  authorizeUrl.searchParams.set("redirect_to", callbackWithState.toString());
   authorizeUrl.searchParams.set("code_challenge", codeChallenge);
   authorizeUrl.searchParams.set("code_challenge_method", "S256");
-  authorizeUrl.searchParams.set("state", state);
 
   const preAuth: SealedOAuthState = {
     state,

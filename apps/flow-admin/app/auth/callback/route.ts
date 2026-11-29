@@ -78,6 +78,7 @@ export async function GET(request: Request) {
     user: PortalSessionUser;
   }>("/api/v1/auth/portal/session/exchange", {
     method: "POST",
+    timeoutMs: 45000,
     body: {
       provider: "supabase",
       authorization_code: code,

@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Inter, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { PORTAL_SESSION_COOKIE } from "@/lib/bff/config";
+import { unsealPayload } from "@/lib/bff/crypto";
+import type { SealedPortalSession } from "@/lib/bff/client";
+import type { FlowIdentity } from "@/lib/integration/types";
 import { getPreferences } from "@/lib/preferences";
 import { PortalShell } from "@/components/shell";
 import "./portal.css";
@@ -28,7 +33,21 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  const { locale, theme } = await getPreferences();
+  const [{ locale, theme }, store] = await Promise.all([
+    getPreferences(),
+    cookies(),
+  ]);
+  const sealed = unsealPayload<SealedPortalSession>(
+    store.get(PORTAL_SESSION_COOKIE)?.value,
+  );
+  const initialIdentity: FlowIdentity | null = sealed?.user
+    ? {
+        userId: sealed.user.id,
+        email: sealed.user.email,
+        emailVerified: true,
+        displayName: sealed.user.display_name,
+      }
+    : null;
   return (
     <html
       lang={locale}
@@ -36,7 +55,11 @@ export default async function Layout({
       data-theme={theme}
     >
       <body className={`${inter.variable} ${arabic.variable}`}>
-        <PortalShell locale={locale} initialTheme={theme}>
+        <PortalShell
+          locale={locale}
+          initialTheme={theme}
+          initialIdentity={initialIdentity}
+        >
           {children}
         </PortalShell>
       </body>
