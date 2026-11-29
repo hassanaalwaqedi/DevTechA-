@@ -1,0 +1,377 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  AudioLines,
+  Building2,
+  ChevronDown,
+  ChevronsUpDown,
+  CircleHelp,
+  CreditCard,
+  House,
+  Languages,
+  Menu,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings2,
+  ShieldCheck,
+  Sun,
+  Users,
+  X,
+  ChartNoAxesCombined,
+  ScrollText,
+  UserRound,
+  LockKeyhole,
+} from "lucide-react";
+import { PortalContext, type Locale } from "./context";
+
+const navigation = [
+  { path: "/", en: "Home", ar: "الرئيسية", icon: House },
+  { path: "/usage", en: "Usage", ar: "الاستخدام", icon: ChartNoAxesCombined },
+  { path: "/team", en: "Team", ar: "الفريق", icon: Users },
+  {
+    path: "/audit-logs",
+    en: "Audit Logs",
+    ar: "سجلات التدقيق",
+    icon: ScrollText,
+  },
+  { path: "/settings", en: "Settings", ar: "الإعدادات", icon: Settings2 },
+  { path: "/billing", en: "Billing", ar: "الفوترة", icon: CreditCard },
+  { path: "/privacy", en: "Privacy", ar: "الخصوصية", icon: ShieldCheck },
+];
+
+export function PortalShell({
+  children,
+  locale,
+  initialTheme,
+}: {
+  children: ReactNode;
+  locale: Locale;
+  initialTheme: "light" | "dark";
+}) {
+  const [theme, setTheme] = useState(initialTheme);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [popover, setPopover] = useState<"organization" | "account" | null>(
+    null,
+  );
+  const pathname = usePathname();
+  const router = useRouter();
+  const sidebar = useRef<HTMLElement>(null);
+  const mobileTrigger = useRef<HTMLButtonElement>(null);
+  const t = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const current = navigation.find((n) => n.path === pathname) || navigation[0];
+
+  useEffect(() => {
+    if (!popover) return;
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPopover(null);
+        document
+          .querySelector<HTMLButtonElement>(`[data-popover="${popover}"]`)
+          ?.focus();
+      }
+    };
+    const outside = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest(".popover-host")) setPopover(null);
+    };
+    document.addEventListener("keydown", close);
+    document.addEventListener("click", outside);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("click", outside);
+    };
+  }, [popover]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const returnFocus = mobileTrigger.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusable = () =>
+      Array.from(
+        sidebar.current?.querySelectorAll<HTMLElement>(
+          "button:not([disabled]), a[href]",
+        ) || [],
+      ).filter((n) => n.getClientRects().length);
+    focusable()[0]?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key === "Tab") {
+        const nodes = focusable();
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    const resize = () => {
+      if (window.innerWidth > 900) setMobileOpen(false);
+    };
+    document.addEventListener("keydown", key);
+    window.addEventListener("resize", resize);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", key);
+      window.removeEventListener("resize", resize);
+      returnFocus?.focus();
+    };
+  }, [mobileOpen]);
+
+  function setPreference(name: string, value: string) {
+    document.cookie = `${name}=${value}; Path=/admin.flow; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+  }
+  function toggleTheme() {
+    const next = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    setPreference("hirzexa_flow_theme", next);
+  }
+  function toggleLanguage() {
+    const next = locale === "en" ? "ar" : "en";
+    setPreference("hirzexa_flow_locale", next);
+    setPopover(null);
+    router.refresh();
+  }
+
+  return (
+    <PortalContext.Provider value={{ locale, t }}>
+      <div
+        className={`portal${collapsed ? " is-collapsed" : ""}${mobileOpen ? " is-mobile-open" : ""}`}
+        dir={locale === "ar" ? "rtl" : "ltr"}
+      >
+        <a className="skip-link" href="#portal-content">
+          {t("Skip to content", "انتقل إلى المحتوى")}
+        </a>
+        {mobileOpen ? (
+          <div
+            className="sidebar-backdrop"
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+          />
+        ) : null}
+        <aside
+          ref={sidebar}
+          className="sidebar"
+          aria-label={t("Workspace navigation", "التنقل في مساحة العمل")}
+          role={mobileOpen ? "dialog" : undefined}
+          aria-modal={mobileOpen || undefined}
+        >
+          <div className="brand-row">
+            <Link href="/" className="brand" aria-label="HIRZEXA Flow">
+              <Image
+                src="/admin.flow/brand/hirzexa-mark.svg"
+                width={30}
+                height={30}
+                alt=""
+                priority
+              />
+              <span>
+                HIRZEXA <span className="brand-flow">Flow</span>
+              </span>
+            </Link>
+            <button
+              className="icon-button mobile-close"
+              onClick={() => setMobileOpen(false)}
+              aria-label={t("Close navigation", "إغلاق التنقل")}
+            >
+              <X size={20} />
+            </button>
+          </div>
+          <div className="popover-host organization-host">
+            <button
+              className="organization-button"
+              data-popover="organization"
+              aria-expanded={popover === "organization"}
+              aria-controls="organization-popover"
+              onClick={() =>
+                setPopover(popover === "organization" ? null : "organization")
+              }
+              title={t("Select organization", "اختيار المؤسسة")}
+            >
+              <span className="organization-icon">
+                <Building2 size={20} />
+              </span>
+              <span className="sidebar-label">
+                <strong>{t("Your organization", "مؤسستك")}</strong>
+                <small>{t("Not connected", "غير متصلة")}</small>
+              </span>
+              <ChevronsUpDown size={15} className="sidebar-label" />
+            </button>
+            {popover === "organization" ? (
+              <div className="popover" id="organization-popover">
+                <strong>{t("Organizations", "المؤسسات")}</strong>
+                <p>
+                  {t(
+                    "Connect your Flow account to see organizations you belong to. Organization selection is not available yet.",
+                    "اربط حساب فلو لعرض المؤسسات التي تنتمي إليها. اختيار المؤسسة غير متاح بعد.",
+                  )}
+                </p>
+                <span className="badge">
+                  {t("Connection pending", "بانتظار الاتصال")}
+                </span>
+              </div>
+            ) : null}
+          </div>
+          <div className="nav-caption sidebar-label">
+            {t("WORKSPACE", "مساحة العمل")}
+          </div>
+          <nav>
+            {navigation.map(({ path, en, ar, icon: Icon }) => (
+              <Link
+                key={path}
+                href={path}
+                prefetch={false}
+                aria-current={pathname === path ? "page" : undefined}
+                title={t(en, ar)}
+                onClick={() => {
+                  setMobileOpen(false);
+                  setPopover(null);
+                }}
+              >
+                <Icon size={19} strokeWidth={1.7} />
+                <span className="sidebar-label">{t(en, ar)}</span>
+              </Link>
+            ))}
+          </nav>
+          <div className="sidebar-bottom">
+            <a className="support-link" href="mailto:support@hirzexa.com">
+              <CircleHelp size={19} />
+              <span className="sidebar-label">
+                {t("Help & support", "المساعدة والدعم")}
+              </span>
+            </a>
+            <div className="sidebar-note sidebar-label">
+              <AudioLines size={17} />
+              <span>
+                {t(
+                  "One workspace. A clearer flow.",
+                  "مساحة واحدة. عمل أكثر سلاسة.",
+                )}
+              </span>
+            </div>
+          </div>
+        </aside>
+        <div className="workspace" inert={mobileOpen || undefined}>
+          <header className="topbar">
+            <div className="topbar-start">
+              <button
+                className="icon-button desktop-collapse"
+                onClick={() => setCollapsed(!collapsed)}
+                aria-expanded={!collapsed}
+                aria-label={t(
+                  collapsed ? "Expand sidebar" : "Collapse sidebar",
+                  collapsed ? "توسيع الشريط الجانبي" : "طي الشريط الجانبي",
+                )}
+              >
+                {collapsed ? (
+                  <PanelLeftOpen size={20} />
+                ) : (
+                  <PanelLeftClose size={20} />
+                )}
+              </button>
+              <button
+                ref={mobileTrigger}
+                className="icon-button mobile-trigger"
+                aria-label={t("Open navigation", "فتح التنقل")}
+                aria-expanded={mobileOpen}
+                onClick={() => setMobileOpen(true)}
+              >
+                <Menu size={21} />
+              </button>
+              <div className="breadcrumb">
+                <span>{t("Workspace", "مساحة العمل")}</span>
+                <span className="breadcrumb-divider">/</span>
+                <strong>
+                  {pathname === "/access"
+                    ? t("Account", "الحساب")
+                    : t(current.en, current.ar)}
+                </strong>
+              </div>
+            </div>
+            <div className="topbar-actions">
+              <span className="connection-label">
+                <span />
+                {t("Not connected", "غير متصل")}
+              </span>
+              <button
+                className="icon-button"
+                onClick={toggleTheme}
+                aria-label={t(
+                  theme === "light"
+                    ? "Switch to dark theme"
+                    : "Switch to light theme",
+                  theme === "light"
+                    ? "التبديل إلى المظهر الداكن"
+                    : "التبديل إلى المظهر الفاتح",
+                )}
+              >
+                {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+              </button>
+              <button
+                className="language-button"
+                onClick={toggleLanguage}
+                aria-label={
+                  locale === "en" ? "التبديل إلى العربية" : "Switch to English"
+                }
+              >
+                <Languages size={18} />
+                <span>{locale === "en" ? "العربية" : "EN"}</span>
+              </button>
+              <div className="popover-host">
+                <button
+                  className="account-button"
+                  data-popover="account"
+                  aria-label={t("Account menu", "قائمة الحساب")}
+                  aria-expanded={popover === "account"}
+                  aria-controls="account-popover"
+                  onClick={() =>
+                    setPopover(popover === "account" ? null : "account")
+                  }
+                >
+                  <UserRound size={18} />
+                  <ChevronDown size={13} />
+                </button>
+                {popover === "account" ? (
+                  <div className="popover account-popover" id="account-popover">
+                    <strong>{t("Flow account", "حساب فلو")}</strong>
+                    <p>
+                      {t(
+                        "No Flow account is connected. Sign-in will be available when authentication is connected.",
+                        "لم يتم ربط حساب فلو. سيتاح تسجيل الدخول عند ربط المصادقة.",
+                      )}
+                    </p>
+                    <Link
+                      href="/access"
+                      className="button"
+                      onClick={() => setPopover(null)}
+                    >
+                      <LockKeyhole size={15} />
+                      {t("Account access", "الوصول إلى الحساب")}
+                    </Link>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </header>
+          <main id="portal-content" className="content" tabIndex={-1}>
+            {children}
+          </main>
+          <footer className="workspace-footer">
+            <span>HIRZEXA Flow</span>
+            <span>{t("Customer administration", "إدارة العملاء")}</span>
+          </footer>
+        </div>
+      </div>
+    </PortalContext.Provider>
+  );
+}

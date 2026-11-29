@@ -61,6 +61,10 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
+  async rewrites() {
+    // Separate Next application. Never proxy customer requests into /admin.
+    return { beforeFiles: isProd ? [] : [{ source: "/admin.flow/:path*", destination: "http://127.0.0.1:3002/admin.flow/:path*" }], afterFiles: [], fallback: [] };
+  },
   async redirects() {
     return [
       ...["/services", "/engineering", "/expertise", "/solutions", "/applications", "/work"].map(source => ({ source, destination: "/business", permanent: true })),
@@ -89,6 +93,10 @@ const nextConfig: NextConfig = {
       {
         source: "/admin/:path*",
         headers: noStoreHeaders,
+      },
+      {
+        source: "/admin.flow/:path*",
+        headers: [...noStoreHeaders, { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
       },
       {
         source: "/api/admin/:path*",

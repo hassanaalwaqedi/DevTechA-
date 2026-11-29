@@ -15,7 +15,9 @@ values ('AUTH_USER_UUID', 'admin');
 ```
 
 5. Copy `.env.example` to `.env.local` and set the project URL and anon key.
-6. Start the app with `npm run dev`.
+6. Start the website and isolated Flow customer portal with `npm run dev:website`. Open `http://localhost:3001` for the website or `http://localhost:3001/admin.flow` for the portal. The launcher binds both processes to loopback, uses separate `.next-dev` directories, and checks that ports 3001 and 3002 are free. The general `npm run dev` command starts only the website and does not guarantee port 3001.
+
+The Flow customer portal's W1 shell is implemented in [`apps/flow-admin`](apps/flow-admin/README.md), with seven EN/AR page layouts, light/dark themes and explicit disconnected states. See the [W1 delivery report](docs/flow-admin/W1_DELIVERY.md). Existing `/admin` routes belong to internal HIRZEXA operations. The customer portal does not use corporate sessions or APIs. Production routing is deliberately disabled; `https://hirzexa.com/admin.flow` has not been deployed. Functional integration awaits the approved Flow API/authentication contracts.
 
 The frontend does not contain production fallback data. Without Supabase configured, public database-driven sections are empty and protected operations return configuration/authentication errors.
 
