@@ -63,7 +63,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async rewrites() {
     // Separate Next application. Never proxy customer requests into /admin.
-    return { beforeFiles: isProd ? [] : [{ source: "/admin.flow/:path*", destination: "http://127.0.0.1:3002/admin.flow/:path*" }], afterFiles: [], fallback: [] };
+    // Render runs both applications. Serverless Vercel previews use the public shell.
+    const portalOrigin = process.env.VERCEL === "1" ? "https://hirzexa.com" : "http://127.0.0.1:3002";
+    return { beforeFiles: [{ source: "/admin.flow/:path*", destination: `${portalOrigin}/admin.flow/:path*` }], afterFiles: [], fallback: [] };
   },
   async redirects() {
     return [

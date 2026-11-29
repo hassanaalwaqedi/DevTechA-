@@ -1,6 +1,6 @@
 # HIRZEXA Flow customer administration — T0 review
 
-Updated 29 November 2026 (Europe/Istanbul). Status: **W1 approved and implemented locally; functional integration blocked on approved contracts; not deployed**. Start with the [W1 implementation delivery](W1_DELIVERY.md) for the current state. The T0 audit and proposal below remain the design record.
+Updated 29 November 2026 (Europe/Istanbul). Status: **W1 implemented; public shell access approved; Render production routing enabled in source. Functional integration awaits approved contracts.** Start with the [W1 implementation delivery](W1_DELIVERY.md) for the current state. The T0 audit and proposal below remain the design record.
 
 The confirmed customer portal entry is **`https://hirzexa.com/admin.flow`**. It must open the Flow customer administration experience and must never redirect customers to the internal HIRZEXA dashboard or its login. Maintain a separate Next.js application in this website repository with independent session handling, build configuration and deployment credentials, mounted at `/admin.flow` on the existing domain. Flow's independent backend remains authoritative for identity, organizations, memberships, permissions, policies, usage, entitlements, and subscriptions.
 
@@ -18,7 +18,7 @@ The confirmed customer portal entry is **`https://hirzexa.com/admin.flow`**. It 
 ## Confirmed URL and implementation proposal
 
 1. Implemented the independent application under `apps/flow-admin/`, with a separate local process and no corporate service imports or credentials.
-2. The owner confirmed `https://hirzexa.com/admin.flow`; a customer subdomain is not selected. The local website now mounts that exact path and its descendants at `http://localhost:3001/admin.flow`, preserving the path in the browser. `/admin` and `/admin/*` remain internal corporate routes. Production routing stays disabled.
+2. The owner confirmed `https://hirzexa.com/admin.flow` and approved public access. Both development and Render production mount that path and its descendants, preserving the path in the browser. `/admin` and `/admin/*` remain internal corporate routes. Production uses separate website and portal processes in the existing Render service.
 3. W1 approval has been acted on: the shared layout, all seven page layouts, responsive themes, translations and explicit unavailable states are implemented. No fabricated organizations, analytics, billing status, working-looking policy switches or simulated backend success messages were introduced.
 4. Wait for the approved, versioned integration package before generating an API client or implementing authentication and data operations. Live payment processing remains out of scope.
 

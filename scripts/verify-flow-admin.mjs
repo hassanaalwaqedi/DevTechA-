@@ -65,7 +65,8 @@ for (const asset of ["hirzexa-logo.svg", "hirzexa-mark.svg"])
   );
 checks.push("Portal assets match existing HIRZEXA monochrome assets");
 
-const base = "http://localhost:3001";
+const base = process.env.FLOW_ADMIN_TEST_BASE || "http://localhost:3001";
+const production = process.argv.includes("--production");
 const routes = [
   "",
   "/usage",
@@ -98,7 +99,7 @@ assert.equal(missing.status, 404);
 assert.match(await missing.text(), /portal-content/);
 const corporate = await fetch(`${base}/admin`, { redirect: "manual" });
 assert.equal(corporate.status, 307);
-assert.equal(corporate.headers.get("location"), "/admin/login");
+assert.equal(new URL(corporate.headers.get("location"), base).pathname, "/admin/login");
 const teamApi = await fetch(`${base}/api/admin/team`);
 assert.equal(teamApi.status, 401);
 checks.push(
@@ -415,11 +416,15 @@ try {
   for (let i=0;i<40;i++){await new Promise(r=>setTimeout(r,100));if(await evaluate("location.pathname==='/admin.flow/access'"))break;}
   assert.equal(await evaluate("location.pathname"), "/admin.flow/access");
   checks.push("Organization menu shows no invented memberships; account navigation stays within customer routes");
-  await navigate("/states", "en");
-  assert.equal(await evaluate("document.querySelectorAll('.panel').length"), 5);
-  checks.push(
-    "Loading, empty, error, unauthorized and unavailable review states render locally",
-  );
+  if (production) {
+    const response = await fetch(`${base}/admin.flow/states`);
+    assert.equal(response.status, 404, "Internal state review is excluded from production");
+    checks.push("Internal state-review route is excluded from production");
+  } else {
+    await navigate("/states", "en");
+    assert.equal(await evaluate("document.querySelectorAll('.panel').length"), 5);
+    checks.push("Loading, empty, error, unauthorized and unavailable review states render locally");
+  }
   assert.equal(
     forbiddenRequests.length,
     0,

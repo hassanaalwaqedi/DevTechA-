@@ -94,5 +94,5 @@ for (const child of children) {
 process.on("SIGINT", () => stop());
 process.on("SIGTERM", () => stop());
 console.log(
-  "Website: http://localhost:3001\nFlow customer portal: http://localhost:3001/admin.flow\nLocal development only; production portal routing remains disabled.",
+  "Website: http://localhost:3001\nFlow customer portal: http://localhost:3001/admin.flow",
 );

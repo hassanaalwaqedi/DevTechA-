@@ -4,8 +4,6 @@ import { isCorporateAdminPath, isFlowAdminPath } from "@/lib/admin-route-boundar
 
 export function middleware(request: NextRequest) {
   if (isFlowAdminPath(request.nextUrl.pathname)) {
-    // W1 is local-only. No customer deployment is activated by this patch.
-    if (process.env.NODE_ENV === "production") return new NextResponse(null, { status: 404, headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" } });
     const headers = new Headers(request.headers);
     // The isolated W1 shell receives presentation preferences only, never corporate credentials.
     const allowed = new Set(["hirzexa_flow_locale", "hirzexa_flow_theme"]);

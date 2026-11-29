@@ -1,10 +1,10 @@
 # W1 implementation delivery
 
-Date: 29 November 2026 (Europe/Istanbul). **Implemented locally. Not deployed. Functional backend integration remains blocked on the approved contract package.**
+Date: 29 November 2026 (Europe/Istanbul). **W1 implemented. Public shell access subsequently approved; production build, startup and routing now include the portal. Functional backend integration remains blocked on the approved contract package.**
 
 ## Actual implementation
 
-The portal is an independent Next.js application under `apps/flow-admin/`, served through the website's development-only `/admin.flow` rewrite. Open `http://localhost:3001/admin.flow` after `npm run dev:website`. The URL stays on port 3001; the portal process listens on loopback port 3002. The corporate application remains at `/admin` with its existing business logic.
+The portal is an independent Next.js application under `apps/flow-admin/`, served through the website's `/admin.flow` rewrite. Open `http://localhost:3001/admin.flow` after `npm run dev:website`. In production, `npm run build` builds both apps and `npm start` starts the loopback portal on port 3002 before the website listens on Render's public `PORT`. The corporate application remains at `/admin` with its existing business logic.
 
 | Area | Delivered behavior |
 | --- | --- |
@@ -23,10 +23,10 @@ The portal is an independent Next.js application under `apps/flow-admin/`, serve
 - Separate application root and CSS; no inheritance of corporate admin chrome, account, language wrapper or marketing tracker.
 - No imports of corporate auth/RBAC/CRM/Supabase/employee services; no API fetches or organization/membership database.
 - Corporate middleware matches exact `/admin` segments; dotted `/admin.flow` is explicitly handled separately. Corporate login and MFA return paths reject `/admin.flow`, external URLs and encoded/traversal destinations.
-- Local ingress forwards only the portal's locale/theme cookies and strips Authorization. Those cookies are preferences, not sessions.
+- Ingress forwards only the portal's locale/theme cookies and strips Authorization in development and production. Those cookies are preferences, not sessions.
 - Portal headers include private/no-store, noindex, frame denial, restrictive referrer policy, MIME protection, minimal feature permissions and a self-only connection policy. A future authenticated release must review CSP nonces and authentication protections; W1 implements no sessions or CSRF-protected writes because there are no backend operations.
 - The launcher does not inherit corporate secrets into the portal subprocess. No corporate `.env.local` is copied.
-- Production website middleware returns 404 for the portal namespace, and production rewrites do not expose the portal. No deployment occurred.
+- The original W1 production 404 gate was removed after the owner approved public access. Render runs the two apps as separate processes; portal build/start receives only allowlisted system variables. The launcher waits for portal readiness, stops both processes on shutdown and fails if either exits unexpectedly. Vercel previews proxy the public Render shell because serverless deployments cannot run the second listener; preview URLs do not preview changes to the portal itself.
 
 The shared public origin remains a browser-level trust boundary: route separation is not protection from compromised same-origin scripts. Independent backend authorization remains required before customer data is integrated.
 
@@ -41,7 +41,7 @@ The shared public origin remains a browser-level trust boundary: route separatio
 - Eight customer routes returned 200 with no-store/noindex; unknown portal route returned its own 404. Unauthenticated corporate `/admin` still redirected to corporate login, and the corporate team API returned 401.
 - Route-boundary tests reject cross-namespace, external and traversal return URLs. Source checks detect corporate service imports or guessed API calls in the portal, and brand assets match the existing source files.
 - Portal dependency lockfile audit reported zero vulnerabilities after carrying over the website's existing PostCSS override.
-- A separately started local production server on an unused loopback port returned 404 with `private, no-store` and no redirect for `/admin.flow`, `/admin.flow/team` and `/admin.flow/usage`. The temporary production server was stopped after verification.
+- The original W1 production gate was verified before public access approval. That historical 404 expectation is superseded by the production-access verification: the customer routes must return 200, while `/admin.flow/states` remains unavailable in production.
 - Final browser report: 42 layout checks, 10 check groups, zero runtime exceptions, zero failed network requests and zero corporate/analytics requests. Final local entry check returned 200.
 
 Evidence: `scripts/verify-flow-admin.mjs` and ignored `.qa/flow-admin-w1/results.json` plus screenshots. The screenshots for Home/Team light mode, Home Arabic dark mode and mobile Arabic layout were visually reviewed. This is local UI/boundary verification, not a real Flow authentication or tenant-security certification.
@@ -50,4 +50,4 @@ Evidence: `scripts/verify-flow-admin.mjs` and ignored `.qa/flow-admin-w1/results
 
 All backend capabilities in `INTEGRATION_STATUS.md` remain blocked on the approved versioned package. No API client was generated from a guessed schema. Organization/account menus, roles, seats, invitations, policies, usage, exports, subscriptions and legal-agreement records need actual backend data and authorization. Native product enforcement remains owned by the independent Flow repository, which was not modified.
 
-The Wispr reference screenshots were not available among the supplied attachments; implementation follows the approved written structure and HIRZEXA design specification. Public availability at `https://hirzexa.com/admin.flow` requires a later approved deployment phase; the live site was not changed.
+The Wispr reference screenshots were not available among the supplied attachments; implementation follows the approved written structure and HIRZEXA design specification. Public shell access at `https://hirzexa.com/admin.flow` is approved. Deployment availability must be verified against the live domain after merge; merging source alone is not evidence that Render has completed deployment.

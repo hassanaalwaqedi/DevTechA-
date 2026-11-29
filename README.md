@@ -17,13 +17,13 @@ values ('AUTH_USER_UUID', 'admin');
 5. Copy `.env.example` to `.env.local` and set the project URL and anon key.
 6. Start the website and isolated Flow customer portal with `npm run dev:website`. Open `http://localhost:3001` for the website or `http://localhost:3001/admin.flow` for the portal. The launcher binds both processes to loopback, uses separate `.next-dev` directories, and checks that ports 3001 and 3002 are free. The general `npm run dev` command starts only the website and does not guarantee port 3001.
 
-The Flow customer portal's W1 shell is implemented in [`apps/flow-admin`](apps/flow-admin/README.md), with seven EN/AR page layouts, light/dark themes and explicit disconnected states. See the [W1 delivery report](docs/flow-admin/W1_DELIVERY.md). Existing `/admin` routes belong to internal HIRZEXA operations. The customer portal does not use corporate sessions or APIs. Production routing is deliberately disabled; `https://hirzexa.com/admin.flow` has not been deployed. Functional integration awaits the approved Flow API/authentication contracts.
+The Flow customer portal's W1 shell is implemented in [`apps/flow-admin`](apps/flow-admin/README.md), with seven EN/AR page layouts, light/dark themes and explicit disconnected states. See the [W1 delivery report](docs/flow-admin/W1_DELIVERY.md). Existing `/admin` routes belong to internal HIRZEXA operations. The customer portal does not use corporate sessions or APIs. Public shell access at `https://hirzexa.com/admin.flow` is approved and enabled by the production launcher. Functional integration awaits the approved Flow API/authentication contracts.
 
 The frontend does not contain production fallback data. Without Supabase configured, public database-driven sections are empty and protected operations return configuration/authentication errors.
 
 ## Render deployment
 
-This repository includes [`render.yaml`](./render.yaml) for a single full-stack Next.js web service. Create a new Render Blueprint from the repository, then set these environment variables in Render:
+This repository includes [`render.yaml`](./render.yaml) for the existing web service. `npm run build` builds the website and isolated portal; `npm start` supervises both processes, exposing only the website on Render's `PORT`. The portal receives only system environment variables and is reached internally on loopback port 3002. A Render Blueprint uses these commands without any new service or domain. Configure the corporate variables in Render:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co

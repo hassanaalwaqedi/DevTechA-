@@ -10,7 +10,7 @@ From the website repository root, after `npm ci`:
 npm run dev:website
 ```
 
-Open **http://localhost:3001/admin.flow**. The launcher starts the corporate website on localhost:3001 and this app on 127.0.0.1:3002. A development-only rewrite preserves the public entry path. Both ports must be free. Stop the prior launcher with Ctrl+C before starting another one. The website and portal use separate development outputs, so production builds can run without overwriting the preview.
+Open **http://localhost:3001/admin.flow**. The launcher starts the corporate website on localhost:3001 and this app on 127.0.0.1:3002. A rewrite preserves the public entry path. Both ports must be free. Stop the prior launcher with Ctrl+C before starting another one. The website and portal use separate development outputs, so production builds can run without overwriting the preview.
 
 The launcher inherits only system environment variables into the portal process. It does not copy the root `.env.local`; do not add corporate secrets to this application. This checkout can reuse compatible root-installed packages for local development. The portal also has a pinned package manifest/lockfile for independent installation with `npm ci --prefix apps/flow-admin` when needed.
 
@@ -45,6 +45,12 @@ Unknown portal routes remain inside the portal's not-found experience. Preferenc
 
 The organization/account menus have no fabricated organizations or identity. All metrics are unavailable, not invented zeros. Role/department/status choices, organization settings, invitation sending, member management, exports, invoices and payments are disabled until their approved contracts exist. Filter and tab changes affect presentation only, with the disconnected state kept visible.
 
-The corporate ingress strips Authorization and all cookies other than portal presentation preferences before forwarding local portal requests. A future reviewed authentication integration must explicitly change this allowlist; do not silently forward corporate cookies. Client-side presentation checks are not security enforcement. Backend tenant authorization, session expiry, CSRF, redirect validation and revocation remain mandatory future integration work.
+The corporate ingress strips Authorization and all cookies other than portal presentation preferences before forwarding portal requests in every environment. A future reviewed authentication integration must explicitly change this allowlist; do not silently forward corporate cookies. Client-side presentation checks are not security enforcement. Backend tenant authorization, session expiry, CSRF, redirect validation and revocation remain mandatory future integration work.
 
-Production website middleware currently returns 404 for `/admin.flow` and its descendants, and the production rewrite list contains no portal target. No hosting, DNS, payment configuration or live backend integration was introduced in W1. This is a local shell ready for contract-backed development, not an authenticated production service.
+## Production access
+
+The owner approved public shell access at **https://hirzexa.com/admin.flow**. The existing Render service runs `npm run build` (both applications, sequentially) and `npm start` (both servers, supervised). The portal binds only to `127.0.0.1:3002`; the website binds to Render's `PORT`. Portal readiness is required before the public listener starts. Either process exiting unexpectedly stops the service so Render can restart it. Corporate secrets are excluded from both the portal build and its runtime environment.
+
+Vercel preview deployments proxy the public Render portal; they do not run or preview this app's own source changes. Validate portal changes locally with the production launcher before release. No DNS change or additional hosting service is needed.
+
+Run `node scripts/verify-flow-admin-production.mjs` after building, with port 3002 free, to check production startup, routes, assets, credential isolation and shutdown. The existing browser suite supports `FLOW_ADMIN_TEST_BASE=https://hirzexa.com` and `--production --browser` for live verification. The publicly accessible shell has no authenticated data or enabled backend writes; those remain pending the approved contracts.
