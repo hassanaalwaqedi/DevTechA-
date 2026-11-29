@@ -27,11 +27,41 @@ export interface FlowIdentity {
 
 export interface FlowOrganizationSummary {
   id: string;
+  slug?: string;
   name: string;
   status: string;
   membershipStatus: string;
   roleKey: string;
   roleLabel: string;
+  isActiveContext?: boolean;
+  memberCount?: number;
+  seatLimit?: number;
+  seatsAssigned?: number;
+  pendingInvitationCount?: number;
+  planCode?: string;
+  accessState?: string;
+}
+
+export interface FlowEntitlementSummary {
+  planCode: string;
+  accessState: string;
+  billingEligibility: string;
+  seatLimit: number;
+  seatsAssigned: number;
+  seatsAvailable: number;
+  trialEndsAt?: string | null;
+}
+
+export interface FlowMemberRecord {
+  membershipId: string;
+  userId: string;
+  email: string;
+  displayName: string;
+  role: string;
+  status: string;
+  seatStatus: string;
+  joinedAt: string;
+  departments: string[];
 }
 
 export interface FlowRoleOption {
@@ -39,6 +69,7 @@ export interface FlowRoleOption {
   label: string;
   description?: string | null;
   assignable: boolean;
+  invitable?: boolean;
 }
 
 /**
@@ -64,6 +95,8 @@ export type InvitationDeliveryStatus =
   | "delivered"
   | "bounced"
   | "failed"
+  | "suppressed_test"
+  | "suppressed_dev_guard"
   | "expired"
   | "revoked"
   | "accepted"
@@ -77,8 +110,11 @@ export interface FlowInvitationRecord {
   roleLabel: string;
   invitedAt: string;
   expiresAt?: string | null;
+  status?: string;
   deliveryStatus: InvitationDeliveryStatus;
   deliveryStatusLabel?: string | null;
+  deliveryAttempts?: number;
+  deliveryErrorCode?: string | null;
   canResend: boolean;
   canRevoke: boolean;
 }

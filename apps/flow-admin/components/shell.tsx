@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -13,10 +13,12 @@ import {
   CreditCard,
   House,
   Languages,
+  LogOut,
   Menu,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   Settings2,
   ShieldCheck,
   Sun,
@@ -27,13 +29,29 @@ import {
   UserRound,
   LockKeyhole,
 } from "lucide-react";
-import type { FlowIdentity } from "@/lib/integration/types";
+import { EMPTY_CAPABILITIES } from "@/lib/integration/adapter";
+import {
+  createWorkspaceOrganization,
+  fetchOrganizationContext,
+  fetchWorkspaceBootstrap,
+  logoutFlowPortal,
+  switchActiveOrganization,
+} from "@/lib/integration/bff-adapter";
+import type {
+  ContractConnectionStatus,
+  FlowCapabilities,
+  FlowEntitlementSummary,
+  FlowIdentity,
+  FlowOrganizationSummary,
+  FlowRoleOption,
+} from "@/lib/integration/types";
 import {
   defaultPortalIntegration,
   PortalContext,
   type Locale,
   type PortalIntegrationState,
 } from "./context";
+import { Button, Modal } from "./ui";
 
 const navigation = [
   { path: "/", en: "Home", ar: "الرئيسية", icon: House },
@@ -67,25 +85,44 @@ export function PortalShell({
   const [popover, setPopover] = useState<"organization" | "account" | null>(
     null,
   );
+  const [identity, setIdentity] = useState<FlowIdentity | null>(initialIdentity);
+  const [status, setStatus] = useState<ContractConnectionStatus>(
+    initialIdentity ? "loading" : "disconnected",
+  );
+  const [teamsEnabled, setTeamsEnabled] = useState(false);
+  const [emailDeliveryConfigured, setEmailDeliveryConfigured] = useState(false);
+  const [organizations, setOrganizations] = useState<FlowOrganizationSummary[]>(
+    [],
+  );
+  const [activeOrgId, setActiveOrgId] = useState<string | null>(null);
+  const [activeOrganization, setActiveOrganization] =
+    useState<FlowOrganizationSummary | null>(null);
+  const [entitlement, setEntitlement] = useState<FlowEntitlementSummary | null>(
+    null,
+  );
+  const [capabilities, setCapabilities] =
+    useState<FlowCapabilities>(EMPTY_CAPABILITIES);
+  const [roles, setRoles] = useState<FlowRoleOption[]>([]);
+  const [invitableRoles, setInvitableRoles] = useState<string[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  // Create organization modal state
+  const [createOrgOpen, setCreateOrgOpen] = useState(false);
+  const [newOrgName, setNewOrgName] = useState("");
+  const [newOrgSlug, setNewOrgSlug] = useState("");
+  const [creatingOrg, setCreatingOrg] = useState(false);
+  const [createOrgError, setCreateOrgError] = useState<string | null>(null);
+
   const pathname = usePathname();
   const router = useRouter();
   const sidebar = useRef<HTMLElement>(null);
   const mobileTrigger = useRef<HTMLButtonElement>(null);
-  const t = (en: string, ar: string) => (locale === "ar" ? ar : en);
-  const [activeOrgId, setActiveOrgId] = useState<string | null>(null);
-  const integration: PortalIntegrationState = {
-    ...defaultPortalIntegration,
-    identity: initialIdentity,
-    activeOrganization:
-      defaultPortalIntegration.organizations.find((org) => org.id === activeOrgId) ||
-      defaultPortalIntegration.organizations[0] ||
-      null,
-    selectOrganization: (organizationId: string) => {
-      if (!defaultPortalIntegration.connected) return;
-      setActiveOrgId(organizationId);
-      setPopover(null);
-    },
-  };
+  const t = useCallback(
+    (en: string, ar: string) => (locale === "ar" ? ar : en),
+    [locale],
+  );
+
   const orgMatch = pathname.match(/^\/orgs\/([^/]+)(?:\/([^/]+))?$/);
   const activeOrgSlug = orgMatch ? orgMatch[1] : null;
   const normalizedSectionPath = orgMatch
@@ -101,6 +138,200 @@ export function PortalShell({
       : pathname === "/invitations/accept" || pathname === "/invite/accept"
         ? t("Invitation", "دعوة")
         : t(current.en, current.ar);
+
+  // Sync server-provided identity changes on router.refresh()
+  useEffect(() => {
+    setIdentity(initialIdentity);
+    if (!initialIdentity) {
+      setStatus("disconnected");
+      setOrganizations([]);
+      setActiveOrgId(null);
+      setActiveOrganization(null);
+      setEntitlement(null);
+      setCapabilities(EMPTY_CAPABILITIES);
+      setRoles([]);
+      setInvitableRoles([]);
+      setErrorMessage(null);
+    }
+  }, [initialIdentity]);
+
+  // Bootstrap organizations & capabilities strictly when authenticated with Flow
+  useEffect(() => {
+    if (!identity) return;
+    const controller = new AbortController();
+    let cancelled = false;
+    setStatus("loading");
+    setErrorMessage(null);
+
+    async function loadWorkspace() {
+      const boot = await fetchWorkspaceBootstrap(controller.signal);
+      if (cancelled) return;
+      if (!boot.ok) {
+        if (boot.error.code === "UNAUTHENTICATED") {
+          setIdentity(null);
+          setStatus("disconnected");
+        } else {
+          setStatus("error");
+          setErrorMessage(boot.error.message);
+        }
+        return;
+      }
+
+      setTeamsEnabled(boot.data.teamsEnabled);
+      setEmailDeliveryConfigured(boot.data.emailDeliveryConfigured);
+      setOrganizations(boot.data.organizations);
+
+      if (!boot.data.teamsEnabled || boot.data.organizations.length === 0) {
+        setActiveOrgId(null);
+        setActiveOrganization(null);
+        setEntitlement(null);
+        setCapabilities(EMPTY_CAPABILITIES);
+        setRoles([]);
+        setInvitableRoles([]);
+        setStatus("connected");
+        return;
+      }
+
+      const bySlug = activeOrgSlug
+        ? boot.data.organizations.find((o) => o.slug === activeOrgSlug)
+        : null;
+      const byCurrent = activeOrgId
+        ? boot.data.organizations.find((o) => o.id === activeOrgId)
+        : null;
+      const byActive = boot.data.organizations.find((o) => o.isActiveContext);
+      const chosen = bySlug || byCurrent || byActive || boot.data.organizations[0];
+      setActiveOrgId(chosen.id);
+    }
+
+    void loadWorkspace();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [identity, refreshTick, activeOrgSlug]);
+
+  // Load authoritative organization context, RBAC roles, and entitlements on org switch
+  useEffect(() => {
+    if (!identity || !activeOrgId) return;
+    const controller = new AbortController();
+    let cancelled = false;
+
+    // Immediately clear prior org permissions/roles to prevent cross-tenant flash
+    setCapabilities(EMPTY_CAPABILITIES);
+    setRoles([]);
+    setInvitableRoles([]);
+    setEntitlement(null);
+    setStatus("loading");
+
+    async function loadOrgContext(targetOrgId: string) {
+      const res = await fetchOrganizationContext(targetOrgId, controller.signal);
+      if (cancelled) return;
+      if (!res.ok) {
+        if (res.error.code === "UNAUTHENTICATED") {
+          setIdentity(null);
+          setStatus("disconnected");
+        } else {
+          setStatus("error");
+          setErrorMessage(res.error.message);
+        }
+        return;
+      }
+      setActiveOrganization(res.data.organization);
+      setCapabilities(res.data.capabilities);
+      setRoles(res.data.roles);
+      setInvitableRoles(res.data.invitableRoles);
+      setEntitlement(res.data.entitlement);
+      setStatus("connected");
+      setErrorMessage(null);
+    }
+
+    void loadOrgContext(activeOrgId);
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [identity, activeOrgId, refreshTick]);
+
+  const handleSelectOrganization = useCallback(
+    (organizationId: string) => {
+      if (!identity) return;
+      setPopover(null);
+      if (organizationId === activeOrgId) return;
+      setActiveOrgId(organizationId);
+      void switchActiveOrganization(organizationId);
+      const selected = organizations.find((o) => o.id === organizationId);
+      if (activeOrgSlug && selected?.slug && selected.slug !== activeOrgSlug) {
+        const suffix =
+          normalizedSectionPath === "/" ? "" : normalizedSectionPath;
+        router.push(`/orgs/${selected.slug}${suffix}`);
+      }
+    },
+    [identity, activeOrgId, organizations, activeOrgSlug, normalizedSectionPath, router],
+  );
+
+  async function handleCreateOrganization(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmedName = newOrgName.trim();
+    if (trimmedName.length < 2) {
+      setCreateOrgError(
+        t(
+          "Enter an organization name (at least 2 characters).",
+          "أدخل اسم المؤسسة (حرفين على الأقل).",
+        ),
+      );
+      return;
+    }
+    setCreatingOrg(true);
+    setCreateOrgError(null);
+    const res = await createWorkspaceOrganization({
+      name: trimmedName,
+      slug: newOrgSlug.trim() || undefined,
+      defaultLocale: locale,
+    });
+    setCreatingOrg(false);
+    if (!res.ok) {
+      setCreateOrgError(res.error.message);
+      return;
+    }
+    setCreateOrgOpen(false);
+    setNewOrgName("");
+    setNewOrgSlug("");
+    setActiveOrgId(res.data.id);
+    setRefreshTick((n) => n + 1);
+  }
+
+  async function handleSignOut() {
+    setPopover(null);
+    await logoutFlowPortal();
+    setIdentity(null);
+    setStatus("disconnected");
+    router.refresh();
+  }
+
+  const integration: PortalIntegrationState = {
+    ...defaultPortalIntegration,
+    status,
+    connected: Boolean(identity && status === "connected" && activeOrganization),
+    teamsEnabled,
+    emailDeliveryConfigured,
+    contractVersion: identity ? "1.2.0" : null,
+    identity,
+    organizations,
+    activeOrganization,
+    entitlement,
+    capabilities,
+    roles,
+    invitableRoles,
+    errorMessage,
+    selectOrganization: handleSelectOrganization,
+    openCreateOrganization: () => {
+      setPopover(null);
+      setCreateOrgError(null);
+      setCreateOrgOpen(true);
+    },
+    refreshWorkspace: () => setRefreshTick((n) => n + 1),
+  };
 
   useEffect(() => {
     if (!popover) return;
@@ -239,13 +470,15 @@ export function PortalShell({
               </span>
               <span className="sidebar-label">
                 <strong>
-                  {integration.activeOrganization?.name ||
+                  {activeOrganization?.name ||
                     t("Your organization", "مؤسستك")}
                 </strong>
                 <small>
-                  {integration.connected
-                    ? integration.activeOrganization?.roleLabel ||
-                      t("No organization selected", "لم يتم اختيار مؤسسة")
+                  {identity
+                    ? status === "loading"
+                      ? t("Loading…", "جارٍ التحميل…")
+                      : activeOrganization?.roleLabel ||
+                        t("Create or join a team", "أنشئ فريقًا أو انضم")
                     : t("Not connected", "غير متصلة")}
                 </small>
               </span>
@@ -254,7 +487,7 @@ export function PortalShell({
             {popover === "organization" ? (
               <div className="popover" id="organization-popover">
                 <strong>{t("Organizations", "المؤسسات")}</strong>
-                {!integration.connected ? (
+                {!identity ? (
                   <>
                     <p>
                       {t(
@@ -262,33 +495,60 @@ export function PortalShell({
                         "اربط حساب فلو لعرض المؤسسات التي تنتمي إليها. اختيار المؤسسة غير متاح بعد.",
                       )}
                     </p>
-                    <span className="badge">
-                      {t("Connection pending", "بانتظار الاتصال")}
-                    </span>
+                    <a href="/admin.flow/api/auth/login" className="button primary">
+                      {t("Sign in with HIRZEXA Flow", "تسجيل الدخول عبر هيرزيكسا فلو")}
+                    </a>
                   </>
-                ) : integration.organizations.length === 0 ? (
-                  <p>
-                    {t(
-                      "Your Flow account does not belong to any organization yet.",
-                      "لا ينتمي حساب فلو الخاص بك إلى أي مؤسسة بعد.",
-                    )}
-                  </p>
-                ) : (
-                  <div className="org-switcher-list" role="listbox" aria-label={t("Organizations", "المؤسسات")}>
-                    {integration.organizations.map((org) => (
-                      <button
-                        key={org.id}
-                        type="button"
-                        role="option"
-                        aria-selected={integration.activeOrganization?.id === org.id}
-                        className="org-switcher-item"
-                        onClick={() => integration.selectOrganization(org.id)}
+                ) : organizations.length === 0 ? (
+                  <>
+                    <p>
+                      {t(
+                        "Your Flow account does not belong to an organization yet.",
+                        "لا ينتمي حساب فلو الخاص بك إلى أي مؤسسة بعد.",
+                      )}
+                    </p>
+                    {teamsEnabled ? (
+                      <Button
+                        primary
+                        onClick={() => integration.openCreateOrganization()}
                       >
-                        <strong>{org.name}</strong>
-                        <small>{org.roleLabel}</small>
-                      </button>
-                    ))}
-                  </div>
+                        <Plus size={15} />
+                        {t("Create organization", "إنشاء مؤسسة")}
+                      </Button>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <div
+                      className="org-switcher-list"
+                      role="listbox"
+                      aria-label={t("Organizations", "المؤسسات")}
+                    >
+                      {organizations.map((org) => (
+                        <button
+                          key={org.id}
+                          type="button"
+                          role="option"
+                          aria-selected={activeOrgId === org.id}
+                          className="org-switcher-item"
+                          onClick={() => handleSelectOrganization(org.id)}
+                        >
+                          <strong>{org.name}</strong>
+                          <small>{org.roleLabel}</small>
+                        </button>
+                      ))}
+                    </div>
+                    {teamsEnabled ? (
+                      <div style={{ marginTop: 10 }}>
+                        <Button
+                          onClick={() => integration.openCreateOrganization()}
+                        >
+                          <Plus size={15} />
+                          {t("New organization", "مؤسسة جديدة")}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </>
                 )}
               </div>
             ) : null}
@@ -377,8 +637,10 @@ export function PortalShell({
             <div className="topbar-actions">
               <span className="connection-label">
                 <span />
-                {integration.identity
-                  ? t("Signed in", "تم تسجيل الدخول")
+                {identity
+                  ? activeOrganization
+                    ? t("Connected", "متصل")
+                    : t("Signed in", "تم تسجيل الدخول")
                   : t("Not connected", "غير متصل")}
               </span>
               <button
@@ -422,15 +684,14 @@ export function PortalShell({
                 {popover === "account" ? (
                   <div className="popover account-popover" id="account-popover">
                     <strong>
-                      {integration.identity?.displayName ||
-                        t("Flow account", "حساب فلو")}
+                      {identity?.displayName || t("Flow account", "حساب فلو")}
                     </strong>
                     <p>
-                      {integration.identity
-                        ? integration.identity.email
+                      {identity
+                        ? identity.email
                         : t(
-                            "No Flow account is connected. Sign in with your Flow account to access organizations.",
-                            "لم يتم ربط حساب فلو. سجّل الدخول بحساب فلو للوصول إلى المؤسسات.",
+                            "Sign in with your Flow account to manage your organization.",
+                            "سجّل الدخول بحساب فلو لإدارة مؤسستك.",
                           )}
                     </p>
                     <Link
@@ -441,6 +702,12 @@ export function PortalShell({
                       <LockKeyhole size={15} />
                       {t("Account access", "الوصول إلى الحساب")}
                     </Link>
+                    {identity ? (
+                      <Button onClick={handleSignOut}>
+                        <LogOut size={15} />
+                        {t("Sign out", "تسجيل الخروج")}
+                      </Button>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -455,6 +722,84 @@ export function PortalShell({
           </footer>
         </div>
       </div>
+      {createOrgOpen ? (
+        <Modal
+          title={t("Create your organization", "أنشئ مؤسستك")}
+          onClose={() => {
+            setCreateOrgOpen(false);
+            setCreateOrgError(null);
+          }}
+        >
+          <p className="modal-description">
+            {t(
+              "Create a HIRZEXA Flow team workspace. You will become the organization owner.",
+              "أنشئ مساحة عمل فريق هيرزيكسا فلو. ستصبح مالك المؤسسة.",
+            )}
+          </p>
+          <form onSubmit={handleCreateOrganization}>
+            <label className="field-label" htmlFor="new-org-name">
+              {t("Organization name", "اسم المؤسسة")}
+            </label>
+            <input
+              id="new-org-name"
+              type="text"
+              required
+              minLength={2}
+              maxLength={120}
+              value={newOrgName}
+              onChange={(e) => setNewOrgName(e.target.value)}
+              placeholder={t("e.g. Acme Studio", "مثال: استوديو أكمي")}
+              style={{
+                width: "100%",
+                padding: "10px 12px",
+                borderRadius: 8,
+                border: "1px solid var(--line)",
+                background: "var(--surface)",
+                marginBottom: 14,
+              }}
+            />
+            <label className="field-label" htmlFor="new-org-slug">
+              {t("Workspace slug (optional)", "معرّف مساحة العمل (اختياري)")}
+            </label>
+            <input
+              id="new-org-slug"
+              type="text"
+              maxLength={80}
+              value={newOrgSlug}
+              onChange={(e) => setNewOrgSlug(e.target.value)}
+              placeholder={t("e.g. acme-studio", "مثال: acme-studio")}
+              style={{
+                width: "100%",
+                padding: "10px 12px",
+                borderRadius: 8,
+                border: "1px solid var(--line)",
+                background: "var(--surface)",
+                marginBottom: 12,
+              }}
+            />
+            {createOrgError ? (
+              <div className="draft-result" role="alert">
+                {createOrgError}
+              </div>
+            ) : null}
+            <div className="modal-actions">
+              <Button
+                onClick={() => {
+                  setCreateOrgOpen(false);
+                  setCreateOrgError(null);
+                }}
+              >
+                {t("Cancel", "إلغاء")}
+              </Button>
+              <Button primary type="submit" disabled={creatingOrg}>
+                {creatingOrg
+                  ? t("Creating…", "جارٍ الإنشاء…")
+                  : t("Create organization", "إنشاء المؤسسة")}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      ) : null}
     </PortalContext.Provider>
   );
 }

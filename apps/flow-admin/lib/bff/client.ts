@@ -291,3 +291,68 @@ export async function resolvePortalSession(request: Request): Promise<{
   };
   return { session: updated, refreshed: true, invalidated: false };
 }
+
+const SAFE_UUID_OR_ID = /^[A-Za-z0-9_-]{4,64}$/;
+
+export function isValidPathId(value: string | undefined): value is string {
+  return Boolean(value && SAFE_UUID_OR_ID.test(value));
+}
+
+export async function flowAuthedRequest<T>(
+  session: SealedPortalSession,
+  path: string,
+  options: {
+    method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+    body?: unknown;
+    idempotencyKey?: string;
+    timeoutMs?: number;
+  } = {},
+): Promise<{
+  result: FlowApiCallResult<T>;
+  session: SealedPortalSession;
+  refreshed: boolean;
+  invalidated: boolean;
+}> {
+  const first = await flowApiRequest<T>(path, {
+    ...options,
+    accessToken: session.access_token,
+  });
+  if (first.status !== 401) {
+    return { result: first, session, refreshed: false, invalidated: false };
+  }
+
+  // Attempt one silent refresh per AUTH_CONTRACT.md §4.3.
+  const refresh = await flowApiRequest<{
+    access_token: string;
+    refresh_token: string;
+    expires_in: number;
+    user: PortalSessionUser;
+  }>("/api/v1/auth/portal/session/refresh", {
+    method: "POST",
+    body: {
+      refresh_token: session.refresh_token,
+      session_fingerprint: session.session_fingerprint,
+    },
+  });
+  if (!refresh.ok || !refresh.data) {
+    return { result: first, session, refreshed: false, invalidated: true };
+  }
+
+  const nextSession: SealedPortalSession = {
+    access_token: refresh.data.access_token,
+    refresh_token: refresh.data.refresh_token,
+    session_fingerprint: session.session_fingerprint,
+    expires_at_ms: Date.now() + refresh.data.expires_in * 1000,
+    user: refresh.data.user,
+  };
+  const retried = await flowApiRequest<T>(path, {
+    ...options,
+    accessToken: nextSession.access_token,
+  });
+  return {
+    result: retried,
+    session: nextSession,
+    refreshed: true,
+    invalidated: retried.status === 401,
+  };
+}

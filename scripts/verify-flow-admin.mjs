@@ -56,13 +56,17 @@ async function inspect(dir) {
       const normalizedFile = file.replace(/\\/g, "/");
       const allowedFetchFile =
         normalizedFile.endsWith("/lib/bff/client.ts") ||
+        normalizedFile.endsWith("/lib/integration/bff-adapter.ts") ||
         normalizedFile.endsWith("/components/pages/invitation-accept.tsx");
       if (!allowedFetchFile) {
         assert.ok(
           !/\bfetch\s*\(/.test(source),
           `Unexpected fetch outside approved BFF client/invitation flow: ${file}`,
         );
-      } else if (normalizedFile.endsWith("/components/pages/invitation-accept.tsx")) {
+      } else if (
+        normalizedFile.endsWith("/components/pages/invitation-accept.tsx") ||
+        normalizedFile.endsWith("/lib/integration/bff-adapter.ts")
+      ) {
         for (const match of source.matchAll(/\bfetch\s*\(\s*[`"']([^`"']+)[`"']/g)) {
           assert.ok(
             match[1].startsWith("/admin.flow/api/"),
@@ -247,6 +251,39 @@ const csrfCheck = await fetch(`${base}/admin.flow/api/invitations/inspect`, {
   body: JSON.stringify({ token: "sample-token-12345" }),
 });
 assert.equal(csrfCheck.status, 403, "Cross-origin BFF mutation must fail CSRF origin check");
+const unauthedOrgs = await fetch(`${base}/admin.flow/api/organizations`, {
+  headers: {
+    cookie: "sb-project-auth-token=corporate; hirzexa_sv=corporate",
+    authorization: "Bearer corporate-token",
+  },
+});
+assert.equal(
+  unauthedOrgs.status,
+  401,
+  "Corporate cookies/headers must never authenticate /admin.flow/api/organizations",
+);
+const unauthedBatchInvite = await fetch(
+  `${base}/admin.flow/api/organizations/org_1234/invitations/batch`,
+  {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: new URL(base).origin,
+    },
+    body: JSON.stringify({ emails: ["test@example.com"], role: "member" }),
+  },
+);
+assert.equal(
+  unauthedBatchInvite.status,
+  401,
+  "Unauthenticated batch invitation must return 401",
+);
+const crossOriginOrgCreate = await fetch(`${base}/admin.flow/api/organizations`, {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: "https://evil.example" },
+  body: JSON.stringify({ name: "Evil Org" }),
+});
+assert.equal(crossOriginOrgCreate.status, 403, "Cross-origin org creation must fail CSRF check");
 const publicHome = await fetch(`${base}/`);
 assert.equal(publicHome.status, 200, "Corporate website homepage remains unaffected");
 const corporate = await fetch(`${base}/admin`, { redirect: "manual" });

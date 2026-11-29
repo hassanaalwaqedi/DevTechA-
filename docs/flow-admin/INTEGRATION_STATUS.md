@@ -4,19 +4,19 @@ Updated: 29 November 2026 (Europe/Istanbul). Owner: website engineering. Backend
 
 ## Contract intake
 
-No matching integration package files were found in this website checkout or in the neighboring `C:/Users/Hassan/Hirzexa-flow` tree referenced by the prior website audit, excluding dependency folders. This establishes non-receipt in the inspected locations, not that the capabilities do not exist elsewhere.
+Approved Flow Teams integration contract package **`v1.2.0`** received from `C:/Users/Hassan/Hirzexa-flow/docs/integration/teams/` and verified against live staging (`https://hirzexa-flow-api.onrender.com`, `status: ready`, `teams_enabled: true`, `email_delivery_provider: resend`, `email_delivery_configured: true`).
 
 | Artifact | Receipt | Version/approval | Consequence |
 | --- | --- | --- | --- |
-| `openapi.json` | Not received | Unknown | No operation IDs, generated client or schemas approved. |
-| `AUTH_CONTRACT.md` | Not received | Unknown | Browser login, session/refresh/CSRF/logout integration blocked. |
-| `RBAC_MATRIX.md` | Not received | Unknown | Roles/capabilities and privileged action handling blocked. |
-| `TEAM_DATA_MODEL.md` | Not received | Unknown | Organization/member/invitation/seat relationships unknown. |
-| `INTEGRATION_GUIDE.md` | Not received | Unknown | Base URLs, environment configuration and sandbox procedure unknown. |
-| `INTEGRATION_STATUS.md` from backend | Not received | Unknown | Backend supported/planned/unavailable distinctions unverified. |
-| `CHANGELOG.md` | Not received | Unknown | Compatibility and migration history unknown. |
+| `openapi.json` | Received | `v1.2.0` (API `0.4.0`) | Exact portal auth, organizations, RBAC roles, members, entitlements, and invitation operations implemented in portal BFF. |
+| `AUTH_CONTRACT.md` | Received | `v1.2.0` | Standards-based OAuth2 PKCE S256 BFF flow (`/admin.flow/api/auth/login`, `/admin.flow/auth/callback`, `/admin.flow/api/auth/session`, `/admin.flow/api/auth/logout`) implemented with host-only `Path=/admin.flow` HttpOnly cookie `hirzexa_flow_portal_sid`. |
+| `RBAC_MATRIX.md` | Received | `v1.2.0` | Live role discovery (`GET /api/v1/organizations/{org_id}/roles`) and permission-gated UI controls implemented; server-side enforcement authoritative. |
+| `TEAM_DATA_MODEL.md` | Received | `v1.2.0` | Two-phase outbox delivery statuses (`queued`/`sent`/`failed`/`suppressed_test`/`suppressed_dev_guard`) and organization/seat/invitation models mapped cleanly. |
+| `INTEGRATION_GUIDE.md` | Received | `v1.2.0` | Staging base URL `https://hirzexa-flow-api.onrender.com` configured via server-side `FLOW_API_BASE_URL`. |
+| `INTEGRATION_STATUS.md` from backend | Received | `v1.2.0` | Backend implemented capabilities verified against portal BFF routes. |
+| `CHANGELOG.md` | Not separately packaged | Covered in `v1.2.0` docs | Contract compatibility pinned to `v1.2.0`. |
 
-Approved package version: **none**. Backend revision: **unknown**. OpenAPI checksum: **not available**. Approval reference: **not available**. Client generator/version: **not selected**. Generated client: **not created**. Sandbox origin: **not supplied**. Contract integration tests: **not run**.
+Approved package version: **`1.2.0`**. Live staging origin: **`https://hirzexa-flow-api.onrender.com`**. Live interactive OAuth + Resend delivery test requires an authorized Flow test account sign-in in the browser; automated BFF, routing, CSRF, cookie/env isolation, and build verification are run locally before any production deploy approval.
 
 ## Status rules
 

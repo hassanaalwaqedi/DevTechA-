@@ -6,7 +6,7 @@
  * duplicate-pending checks are enforced by the Flow backend upon submission.
  */
 
-export const MAX_DRAFT_RECIPIENTS = 100;
+export const MAX_DRAFT_RECIPIENTS = 50;
 
 export interface ParsedRecipients {
   /** Total non-empty tokens entered before deduplication. */

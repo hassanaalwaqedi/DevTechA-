@@ -1,0 +1,58 @@
+import { NextResponse } from "next/server";
+import {
+  clearPortalSessionCookie,
+  flowAuthedRequest,
+  isValidPathId,
+  resolvePortalSession,
+  setPortalSessionCookie,
+  verifyMutationOrigin,
+} from "@/lib/bff/client";
+import { portalSecurityHeaders } from "@/lib/bff/config";
+
+export const dynamic = "force-dynamic";
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ orgId: string; invitationId: string }> },
+) {
+  if (!verifyMutationOrigin(request)) {
+    return NextResponse.json(
+      { error: { code: "csrf_origin_mismatch", message: "Invalid request origin." } },
+      { status: 403, headers: portalSecurityHeaders() },
+    );
+  }
+
+  const { orgId, invitationId } = await context.params;
+  if (!isValidPathId(orgId) || !isValidPathId(invitationId)) {
+    return NextResponse.json(
+      { error: { code: "invalid_parameters", message: "Invalid organization or invitation ID." } },
+      { status: 400, headers: portalSecurityHeaders() },
+    );
+  }
+
+  const { session, refreshed, invalidated } = await resolvePortalSession(request);
+  if (!session) {
+    const res = NextResponse.json(
+      { error: { code: "unauthenticated", message: "Flow sign-in is required." } },
+      { status: 401, headers: portalSecurityHeaders() },
+    );
+    if (invalidated) clearPortalSessionCookie(res, request);
+    return res;
+  }
+
+  const call = await flowAuthedRequest(
+    session,
+    `/api/v1/organizations/${encodeURIComponent(orgId)}/invitations/${encodeURIComponent(invitationId)}`,
+    { method: "DELETE" },
+  );
+
+  const response = NextResponse.json(
+    call.result.ok ? call.result.data : { error: call.result.error },
+    { status: call.result.status, headers: portalSecurityHeaders() },
+  );
+  if (call.invalidated) clearPortalSessionCookie(response, request);
+  else if (refreshed || call.refreshed) {
+    setPortalSessionCookie(response, call.session, request);
+  }
+  return response;
+}

@@ -106,22 +106,30 @@ export function Badge({ children }: { children: ReactNode }) {
 export function Metric({
   label,
   icon: Icon,
+  value,
   hint,
 }: {
   label: string;
   icon: LucideIcon;
+  value?: string | number | null;
   hint?: string;
 }) {
   const { t } = usePortal();
+  const hasValue = value !== undefined && value !== null && value !== "";
   return (
     <div className="metric">
       <div className="metric-label">
         <span>{label}</span>
         <Icon size={17} aria-hidden="true" />
       </div>
-      <strong aria-label={t("Unavailable", "غير متاح")}>—</strong>
+      <strong aria-label={hasValue ? String(value) : t("Unavailable", "غير متاح")}>
+        {hasValue ? value : "—"}
+      </strong>
       <small>
-        {hint || t("Awaiting organization data", "بانتظار بيانات المؤسسة")}
+        {hint ||
+          (hasValue
+            ? t("Live organization total", "إجمالي المؤسسة الحالي")
+            : t("Sign in to view live totals", "سجّل الدخول لعرض الإجماليات"))}
       </small>
     </div>
   );

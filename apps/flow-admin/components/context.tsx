@@ -8,6 +8,7 @@ import {
 import type {
   ContractConnectionStatus,
   FlowCapabilities,
+  FlowEntitlementSummary,
   FlowIdentity,
   FlowIntegrationAdapter,
   FlowOrganizationSummary,
@@ -19,27 +20,41 @@ export type Locale = "en" | "ar";
 export interface PortalIntegrationState {
   status: ContractConnectionStatus;
   connected: boolean;
+  teamsEnabled: boolean;
+  emailDeliveryConfigured: boolean;
   contractVersion: string | null;
   adapter: FlowIntegrationAdapter;
   identity: FlowIdentity | null;
   organizations: FlowOrganizationSummary[];
   activeOrganization: FlowOrganizationSummary | null;
+  entitlement: FlowEntitlementSummary | null;
   capabilities: FlowCapabilities;
   roles: FlowRoleOption[];
+  invitableRoles: string[];
+  errorMessage: string | null;
   selectOrganization: (organizationId: string) => void;
+  openCreateOrganization: () => void;
+  refreshWorkspace: () => void;
 }
 
 export const defaultPortalIntegration: PortalIntegrationState = {
   status: "disconnected",
   connected: false,
+  teamsEnabled: false,
+  emailDeliveryConfigured: false,
   contractVersion: null,
   adapter: disconnectedFlowAdapter,
   identity: null,
   organizations: [],
   activeOrganization: null,
+  entitlement: null,
   capabilities: EMPTY_CAPABILITIES,
   roles: [],
+  invitableRoles: [],
+  errorMessage: null,
   selectOrganization: () => {},
+  openCreateOrganization: () => {},
+  refreshWorkspace: () => {},
 };
 
 export const PortalContext = createContext<{
