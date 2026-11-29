@@ -1,0 +1,293 @@
+import { randomUUID } from "node:crypto";
+import type { NextResponse } from "next/server";
+import {
+  getFlowApiBaseUrl,
+  PORTAL_BASE_PATH,
+  PORTAL_OAUTH_STATE_COOKIE,
+  PORTAL_SESSION_COOKIE,
+  PORTAL_SESSION_MAX_AGE_SECONDS,
+  shouldUseSecureCookie,
+} from "./config";
+import { sealPayload, unsealPayload } from "./crypto";
+
+export interface PortalAuthConfig {
+  environment: string;
+  teams_enabled: boolean;
+  portal_base_url: string;
+  auth_provider_mode: "supabase" | "oidc" | "unconfigured";
+  oidc_issuer_url: string | null;
+  oidc_client_id: string | null;
+  supabase_google_authorize_url: string | null;
+  supabase_email_auth_enabled: boolean;
+  allowed_portal_redirect_uris: string[];
+  token_audience: string;
+  access_token_ttl_seconds: number;
+  refresh_token_ttl_days: number;
+  cookie_isolation_requirements: Record<string, unknown>;
+}
+
+export interface PortalSessionUser {
+  id: string;
+  email: string;
+  display_name: string;
+  avatar_url?: string | null;
+  auth_provider?: string | null;
+}
+
+export interface SealedPortalSession {
+  access_token: string;
+  refresh_token: string;
+  session_fingerprint: string;
+  expires_at_ms: number;
+  user: PortalSessionUser;
+}
+
+export interface SealedOAuthState {
+  state: string;
+  nonce: string;
+  code_verifier: string;
+  redirect_uri: string;
+  return_to: string;
+  issued_at_ms: number;
+}
+
+export interface FlowApiCallResult<T> {
+  ok: boolean;
+  status: number;
+  data: T | null;
+  error: {
+    code: string;
+    message: string;
+    correlation_id?: string;
+    details?: Record<string, unknown>;
+  } | null;
+  correlationId: string;
+}
+
+const ALLOWED_FLOW_API_PREFIX = "/api/v1/";
+
+export async function flowApiRequest<T>(
+  path: string,
+  options: {
+    method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+    accessToken?: string;
+    body?: unknown;
+    idempotencyKey?: string;
+    timeoutMs?: number;
+  } = {},
+): Promise<FlowApiCallResult<T>> {
+  if (!path.startsWith(ALLOWED_FLOW_API_PREFIX) || path.includes("..")) {
+    throw new Error(`Disallowed Flow API path: ${path}`);
+  }
+  const baseUrl = getFlowApiBaseUrl();
+  const correlationId = randomUUID();
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-Correlation-Id": correlationId,
+  };
+  if (options.accessToken) {
+    headers.Authorization = `Bearer ${options.accessToken}`;
+  }
+  if (options.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+  if (options.idempotencyKey) {
+    headers["Idempotency-Key"] = options.idempotencyKey;
+  }
+
+  try {
+    const response = await fetch(`${baseUrl}${path}`, {
+      method: options.method || "GET",
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      cache: "no-store",
+      signal: AbortSignal.timeout(options.timeoutMs || 15000),
+    });
+
+    const text = await response.text();
+    let parsed: unknown = null;
+    if (text) {
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = null;
+      }
+    }
+
+    if (response.ok) {
+      return {
+        ok: true,
+        status: response.status,
+        data: parsed as T,
+        error: null,
+        correlationId,
+      };
+    }
+
+    const envelope = (parsed as { error?: { code?: string; message?: string; correlation_id?: string; details?: Record<string, unknown> } } | null)?.error;
+    return {
+      ok: false,
+      status: response.status,
+      data: null,
+      error: {
+        code: envelope?.code || `http_${response.status}`,
+        message:
+          envelope?.message ||
+          "The Flow service could not complete this request.",
+        correlation_id: envelope?.correlation_id || correlationId,
+        details: envelope?.details,
+      },
+      correlationId,
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 503,
+      data: null,
+      error: {
+        code: "upstream_unavailable",
+        message: "HIRZEXA Flow backend is temporarily unreachable.",
+        correlation_id: correlationId,
+      },
+      correlationId,
+    };
+  }
+}
+
+export function readCookieFromRequest(request: Request, name: string): string | undefined {
+  const header = request.headers.get("cookie") || "";
+  for (const part of header.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === name) {
+      return part.slice(idx + 1).trim();
+    }
+  }
+  return undefined;
+}
+
+export function setPortalSessionCookie(
+  response: NextResponse,
+  session: SealedPortalSession,
+  request: Request,
+): void {
+  // Strictly host-only (no Domain attribute), Path=/admin.flow, HttpOnly, Secure, SameSite=Lax.
+  response.cookies.set({
+    name: PORTAL_SESSION_COOKIE,
+    value: sealPayload(session),
+    httpOnly: true,
+    secure: shouldUseSecureCookie(request),
+    sameSite: "lax",
+    path: PORTAL_BASE_PATH,
+    maxAge: PORTAL_SESSION_MAX_AGE_SECONDS,
+  });
+}
+
+export function clearPortalSessionCookie(
+  response: NextResponse,
+  request: Request,
+): void {
+  response.cookies.set({
+    name: PORTAL_SESSION_COOKIE,
+    value: "",
+    httpOnly: true,
+    secure: shouldUseSecureCookie(request),
+    sameSite: "lax",
+    path: PORTAL_BASE_PATH,
+    maxAge: 0,
+  });
+}
+
+export function clearOAuthStateCookie(
+  response: NextResponse,
+  request: Request,
+): void {
+  response.cookies.set({
+    name: PORTAL_OAUTH_STATE_COOKIE,
+    value: "",
+    httpOnly: true,
+    secure: shouldUseSecureCookie(request),
+    sameSite: "lax",
+    path: PORTAL_BASE_PATH,
+    maxAge: 0,
+  });
+}
+
+/**
+ * Validates same-origin CSRF protection for state-mutating BFF routes.
+ */
+export function verifyMutationOrigin(request: Request): boolean {
+  const expectedOrigin = new URL(request.url).origin;
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  const publicOrigin =
+    forwardedHost && forwardedProto
+      ? `${forwardedProto}://${forwardedHost}`
+      : expectedOrigin;
+
+  const origin = request.headers.get("origin");
+  if (origin) {
+    return origin === expectedOrigin || origin === publicOrigin;
+  }
+  const referer = request.headers.get("referer");
+  if (referer) {
+    try {
+      const refOrigin = new URL(referer).origin;
+      return refOrigin === expectedOrigin || refOrigin === publicOrigin;
+    } catch {
+      return false;
+    }
+  }
+  // Require Fetch Metadata same-origin signal if Origin/Referer are absent.
+  const secFetchSite = request.headers.get("sec-fetch-site");
+  return secFetchSite === "same-origin";
+}
+
+/**
+ * Resolves the active Flow portal session from the HttpOnly cookie, performing
+ * at most one silent refresh via POST /api/v1/auth/portal/session/refresh if
+ * the 15-minute access token is within 60 seconds of expiry.
+ */
+export async function resolvePortalSession(request: Request): Promise<{
+  session: SealedPortalSession | null;
+  refreshed: boolean;
+  invalidated: boolean;
+}> {
+  const raw = readCookieFromRequest(request, PORTAL_SESSION_COOKIE);
+  const current = unsealPayload<SealedPortalSession>(raw);
+  if (!current || !current.access_token || !current.refresh_token) {
+    return { session: null, refreshed: false, invalidated: Boolean(raw) };
+  }
+
+  const now = Date.now();
+  if (current.expires_at_ms - now > 60_000) {
+    return { session: current, refreshed: false, invalidated: false };
+  }
+
+  const refreshResult = await flowApiRequest<{
+    access_token: string;
+    refresh_token: string;
+    expires_in: number;
+    user: PortalSessionUser;
+  }>("/api/v1/auth/portal/session/refresh", {
+    method: "POST",
+    body: {
+      refresh_token: current.refresh_token,
+      session_fingerprint: current.session_fingerprint,
+    },
+  });
+
+  if (!refreshResult.ok || !refreshResult.data) {
+    return { session: null, refreshed: false, invalidated: true };
+  }
+
+  const updated: SealedPortalSession = {
+    access_token: refreshResult.data.access_token,
+    refresh_token: refreshResult.data.refresh_token,
+    session_fingerprint: current.session_fingerprint,
+    expires_at_ms: Date.now() + refreshResult.data.expires_in * 1000,
+    user: refreshResult.data.user,
+  };
+  return { session: updated, refreshed: true, invalidated: false };
+}

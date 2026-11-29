@@ -56,8 +56,9 @@ async function ready(child) {
 }
 let spy;
 try {
-  const env = flowAdminEnvironment({ PATH: "system-path", HOME: "system-home", SUPABASE_SERVICE_ROLE_KEY: "must-not-leak", NEXT_PUBLIC_SUPABASE_URL: "must-not-leak", CONTACT_WEBHOOK_SECRET: "must-not-leak", RESEND_API_KEY: "must-not-leak", RESEND_FROM_EMAIL: "must-not-leak", NODE_OPTIONS: "must-not-inherit", PORT: "10000" });
+  const env = flowAdminEnvironment({ PATH: "system-path", HOME: "system-home", FLOW_API_BASE_URL: "https://hirzexa-flow-api.onrender.com", SUPABASE_SERVICE_ROLE_KEY: "must-not-leak", NEXT_PUBLIC_SUPABASE_URL: "must-not-leak", CONTACT_WEBHOOK_SECRET: "must-not-leak", RESEND_API_KEY: "must-not-leak", RESEND_FROM_EMAIL: "must-not-leak", NODE_OPTIONS: "must-not-inherit", PORT: "10000" });
   assert.equal(env.PATH, "system-path");
+  assert.equal(env.FLOW_API_BASE_URL, "https://hirzexa-flow-api.onrender.com");
   assert.equal(Object.values(env).some(value => String(value).includes("must-not-")), false);
   assert.equal(env.PORT, undefined);
 
@@ -88,12 +89,12 @@ try {
   await ready(ingress);
   const response = await fetch(`${base}/admin.flow/team`, { headers: {
     authorization: "Bearer fake-corporate-credential",
-    cookie: "hirzexa_sv=fake; sb-project-auth-token=fake; devtech_locale=ar; hirzexa_flow_locale=ar; hirzexa_flow_theme=dark",
+    cookie: "hirzexa_sv=fake; sb-project-auth-token=fake; devtech_locale=ar; hirzexa_flow_locale=ar; hirzexa_flow_theme=dark; hirzexa_flow_portal_sid=iv123.tag456.cipher789",
   } });
   assert.equal(response.status, 200);
   const forwarded = requests.at(-1);
   assert.equal(forwarded.authorization, undefined);
-  assert.equal(forwarded.cookie, "hirzexa_flow_locale=ar; hirzexa_flow_theme=dark");
+  assert.equal(forwarded.cookie, "hirzexa_flow_locale=ar; hirzexa_flow_theme=dark; hirzexa_flow_portal_sid=iv123.tag456.cipher789");
   console.log(JSON.stringify({ production: "passed", assets: assets.length, credentialIsolation: "passed", occupiedPortGuard: "passed", shutdown: "passed" }, null, 2));
 } finally {
   for (const child of children) await stop(child);

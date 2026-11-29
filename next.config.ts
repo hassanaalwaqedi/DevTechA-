@@ -63,9 +63,17 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async rewrites() {
     // Separate Next application. Never proxy customer requests into /admin.
+    // Explicitly match both bare /admin.flow (dotted path) and /admin.flow/:path*.
     // Render runs both applications. Serverless Vercel previews use the public shell.
     const portalOrigin = process.env.VERCEL === "1" ? "https://hirzexa.com" : "http://127.0.0.1:3002";
-    return { beforeFiles: [{ source: "/admin.flow/:path*", destination: `${portalOrigin}/admin.flow/:path*` }], afterFiles: [], fallback: [] };
+    return {
+      beforeFiles: [
+        { source: "/admin.flow", destination: `${portalOrigin}/admin.flow` },
+        { source: "/admin.flow/:path*", destination: `${portalOrigin}/admin.flow/:path*` },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async redirects() {
     return [
@@ -97,8 +105,20 @@ const nextConfig: NextConfig = {
         headers: noStoreHeaders,
       },
       {
+        source: "/admin.flow",
+        headers: [
+          ...noStoreHeaders,
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
         source: "/admin.flow/:path*",
-        headers: [...noStoreHeaders, { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+        headers: [
+          ...noStoreHeaders,
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
       },
       {
         source: "/api/admin/:path*",

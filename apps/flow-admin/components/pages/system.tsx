@@ -18,11 +18,14 @@ export function AccessPage() {
         <DataState
           state="unauthorized"
           description={t(
-            "Flow sign-in is not connected yet. Corporate dashboard accounts do not grant access to customer organizations.",
-            "تسجيل الدخول إلى فلو غير متصل بعد. حسابات لوحة الشركة لا تمنح الوصول إلى مؤسسات العملاء.",
+            "Sign in with your HIRZEXA Flow account via OAuth2 PKCE. Corporate dashboard accounts do not grant access to customer organizations.",
+            "سجّل الدخول بحساب هيرزيكسا فلو عبر OAuth2 PKCE. حسابات لوحة الشركة لا تمنح الوصول إلى مؤسسات العملاء.",
           )}
         />
-        <div className="center-action">
+        <div className="center-action actions">
+          <a href="/admin.flow/api/auth/login" className="button primary">
+            {t("Sign in with HIRZEXA Flow", "تسجيل الدخول عبر هيرزيكسا فلو")}
+          </a>
           <Link href="/" className="button">
             {t("Back to Home", "العودة للرئيسية")}
           </Link>

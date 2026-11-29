@@ -82,11 +82,19 @@ export function PortalShell({
       setPopover(null);
     },
   };
-  const current = navigation.find((n) => n.path === pathname) || navigation[0];
+  const orgMatch = pathname.match(/^\/orgs\/([^/]+)(?:\/([^/]+))?$/);
+  const activeOrgSlug = orgMatch ? orgMatch[1] : null;
+  const normalizedSectionPath = orgMatch
+    ? orgMatch[2]
+      ? `/${orgMatch[2]}`
+      : "/"
+    : pathname;
+  const current =
+    navigation.find((n) => n.path === normalizedSectionPath) || navigation[0];
   const currentLabel =
     pathname === "/access"
       ? t("Account", "الحساب")
-      : pathname === "/invite/accept"
+      : pathname === "/invitations/accept" || pathname === "/invite/accept"
         ? t("Invitation", "دعوة")
         : t(current.en, current.ar);
 
@@ -285,22 +293,31 @@ export function PortalShell({
             {t("WORKSPACE", "مساحة العمل")}
           </div>
           <nav>
-            {navigation.map(({ path, en, ar, icon: Icon }) => (
-              <Link
-                key={path}
-                href={path}
-                prefetch={false}
-                aria-current={pathname === path ? "page" : undefined}
-                title={t(en, ar)}
-                onClick={() => {
-                  setMobileOpen(false);
-                  setPopover(null);
-                }}
-              >
-                <Icon size={19} strokeWidth={1.7} />
-                <span className="sidebar-label">{t(en, ar)}</span>
-              </Link>
-            ))}
+            {navigation.map(({ path, en, ar, icon: Icon }) => {
+              const targetHref = activeOrgSlug
+                ? path === "/"
+                  ? `/orgs/${activeOrgSlug}`
+                  : `/orgs/${activeOrgSlug}${path}`
+                : path;
+              return (
+                <Link
+                  key={path}
+                  href={targetHref}
+                  prefetch={false}
+                  aria-current={
+                    normalizedSectionPath === path ? "page" : undefined
+                  }
+                  title={t(en, ar)}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setPopover(null);
+                  }}
+                >
+                  <Icon size={19} strokeWidth={1.7} />
+                  <span className="sidebar-label">{t(en, ar)}</span>
+                </Link>
+              );
+            })}
           </nav>
           <div className="sidebar-bottom">
             <a className="support-link" href="mailto:support@hirzexa.com">

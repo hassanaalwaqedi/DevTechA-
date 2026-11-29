@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { InviteAcceptPage } from "@/components/pages/invite-accept";
+import { InvitationAcceptFlow } from "@/components/pages/invitation-accept";
 
 export const metadata: Metadata = {
   title: "Accept Invitation",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <InviteAcceptPage />;
+  return <InvitationAcceptFlow />;
 }

@@ -53,15 +53,28 @@ async function inspect(dir) {
         !/RESEND_API_KEY|NEXT_PUBLIC_RESEND/.test(source),
         `Resend secret reference must not appear in portal: ${file}`,
       );
-      assert.ok(
-        !/\bfetch\s*\(/.test(source),
-        `W1/W2-prep must not call guessed APIs: ${file}`,
-      );
+      const normalizedFile = file.replace(/\\/g, "/");
+      const allowedFetchFile =
+        normalizedFile.endsWith("/lib/bff/client.ts") ||
+        normalizedFile.endsWith("/components/pages/invitation-accept.tsx");
+      if (!allowedFetchFile) {
+        assert.ok(
+          !/\bfetch\s*\(/.test(source),
+          `Unexpected fetch outside approved BFF client/invitation flow: ${file}`,
+        );
+      } else if (normalizedFile.endsWith("/components/pages/invitation-accept.tsx")) {
+        for (const match of source.matchAll(/\bfetch\s*\(\s*[`"']([^`"']+)[`"']/g)) {
+          assert.ok(
+            match[1].startsWith("/admin.flow/api/"),
+            `Browser fetch must stay within /admin.flow/api/* BFF: ${match[1]}`,
+          );
+        }
+      }
     }
   }
 }
 await inspect(root);
-checks.push("Portal has no corporate/Resend imports, Resend env refs, or guessed API calls");
+checks.push("Portal has no corporate/Resend imports, Resend env refs, or unapproved fetches");
 
 const recipientsSource = ts.transpile(
   await readFile(join(root, "lib/integration/recipients.ts"), "utf8"),
@@ -186,6 +199,9 @@ const routes = [
   "/billing",
   "/privacy",
   "/access",
+  "/orgs/test-org",
+  "/orgs/test-org/team",
+  "/invitations/accept",
   "/invite/accept",
 ];
 for (const path of routes) {
@@ -208,13 +224,38 @@ for (const path of routes) {
 const missing = await fetch(`${base}/admin.flow/does-not-exist`);
 assert.equal(missing.status, 404);
 assert.match(await missing.text(), /portal-content/);
+const callbackCheck = await fetch(`${base}/admin.flow/auth/callback`, {
+  redirect: "manual",
+});
+assert.equal(callbackCheck.status, 302, "OAuth PKCE callback must route to BFF handler (not 404)");
+assert.match(callbackCheck.headers.get("cache-control") || "", /no-store/);
+assert.match(callbackCheck.headers.get("referrer-policy") || "", /no-referrer/);
+assert.match(
+  callbackCheck.headers.get("location") || "",
+  /\/admin\.flow\/access\?auth_error=missing_callback_parameters/,
+);
+const sessionCheck = await fetch(`${base}/admin.flow/api/auth/session`);
+assert.equal(sessionCheck.status, 200);
+assert.match(sessionCheck.headers.get("cache-control") || "", /no-store/);
+assert.match(sessionCheck.headers.get("referrer-policy") || "", /no-referrer/);
+const sessionJson = await sessionCheck.json();
+assert.equal(sessionJson.authenticated, false);
+assert.equal(sessionJson.user, null);
+const csrfCheck = await fetch(`${base}/admin.flow/api/invitations/inspect`, {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: "https://evil.example" },
+  body: JSON.stringify({ token: "sample-token-12345" }),
+});
+assert.equal(csrfCheck.status, 403, "Cross-origin BFF mutation must fail CSRF origin check");
+const publicHome = await fetch(`${base}/`);
+assert.equal(publicHome.status, 200, "Corporate website homepage remains unaffected");
 const corporate = await fetch(`${base}/admin`, { redirect: "manual" });
 assert.equal(corporate.status, 307);
 assert.equal(new URL(corporate.headers.get("location"), base).pathname, "/admin/login");
 const teamApi = await fetch(`${base}/api/admin/team`);
 assert.equal(teamApi.status, 401);
 checks.push(
-  "Eight customer routes serve isolated no-store/noindex shell; unknown path stays in portal; corporate guards remain active",
+  "All portal routes (/admin.flow, /orgs/:slug, /invitations/accept, /auth/callback, BFF session/CSRF) pass; corporate website and /admin guards remain active",
 );
 
 if (!process.argv.includes("--browser")) {
@@ -527,12 +568,25 @@ try {
   for (let i=0;i<40;i++){await new Promise(r=>setTimeout(r,100));if(await evaluate("location.pathname==='/admin.flow/access'"))break;}
   assert.equal(await evaluate("location.pathname"), "/admin.flow/access");
   checks.push("Organization menu shows no invented memberships; account navigation stays within customer routes");
-  await navigate("/invite/accept", "en", "light", 1440);
+  await navigate("/orgs/test-org", "en", "light", 1440);
+  assert.ok(
+    (await evaluate("document.documentElement.scrollWidth")) <= 1440,
+    "Overflow on /admin.flow/orgs/test-org",
+  );
+  await call("Page.navigate", {
+    url: `${base}/admin.flow/invitations/accept#token=sample-test-token-12345678`,
+  });
+  for (let i = 0; i < 80; i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    const done = await evaluate(
+      "location.pathname==='/admin.flow/invitations/accept' && location.hash==='' && document.readyState==='complete' && !document.querySelector('.loading-state')",
+    );
+    if (done) break;
+  }
   assert.equal(
-    await evaluate(
-      "[...document.querySelectorAll('button:disabled')].some(b=>/Accept invitation/.test(b.textContent))",
-    ),
-    true,
+    await evaluate("location.hash"),
+    "",
+    "Invitation acceptance page must immediately strip #token= from URL hash",
   );
   assert.equal(
     await evaluate(
@@ -540,12 +594,12 @@ try {
     ),
     false,
   );
-  await navigate("/invite/accept", "ar", "dark", 390);
+  await navigate("/invitations/accept", "ar", "dark", 390);
   assert.ok(
     (await evaluate("document.documentElement.scrollWidth")) <= 390,
-    "Overflow on /admin.flow/invite/accept ar 390",
+    "Overflow on /admin.flow/invitations/accept ar 390",
   );
-  checks.push("Invitation acceptance boundary enforces fail-closed state in EN/LTR and AR/RTL without overflow");
+  checks.push("Org slug route and invitation acceptance (#token stripping + EN/LTR & AR/RTL) verified without overflow");
   if (production) {
     const response = await fetch(`${base}/admin.flow/states`);
     assert.equal(response.status, 404, "Internal state review is excluded from production");

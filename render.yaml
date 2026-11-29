@@ -17,6 +17,12 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      - key: FLOW_API_BASE_URL
+        value: https://hirzexa-flow-api.onrender.com
+      - key: FLOW_ADMIN_PORTAL_URL
+        value: https://hirzexa.com/admin.flow
+      - key: FLOW_PORTAL_SESSION_SECRET
+        sync: false
 
   - type: cron
     name: hirzexa-meeting-reminder-worker

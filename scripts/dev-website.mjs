@@ -42,6 +42,9 @@ const systemNames = new Set([
   "localappdata",
   "home",
   "lang",
+  "flow_api_base_url",
+  "flow_admin_portal_url",
+  "flow_portal_session_secret",
 ]);
 const portalEnv = Object.fromEntries(
   Object.entries(process.env).filter(([key]) =>

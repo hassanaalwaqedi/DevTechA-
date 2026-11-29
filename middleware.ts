@@ -5,9 +5,27 @@ import { isCorporateAdminPath, isFlowAdminPath } from "@/lib/admin-route-boundar
 export function middleware(request: NextRequest) {
   if (isFlowAdminPath(request.nextUrl.pathname)) {
     const headers = new Headers(request.headers);
-    // The isolated W1 shell receives presentation preferences only, never corporate credentials.
-    const allowed = new Set(["hirzexa_flow_locale", "hirzexa_flow_theme"]);
-    headers.set("cookie", request.cookies.getAll().filter(c => allowed.has(c.name) && /^[a-z]+$/.test(c.value)).map(c => `${c.name}=${c.value}`).join("; "));
+    // Strict cookie isolation: forward only Flow portal preference & BFF session cookies.
+    // Corporate Supabase/CRM cookies and Authorization headers are always stripped.
+    const prefCookies = new Set(["hirzexa_flow_locale", "hirzexa_flow_theme"]);
+    const bffCookies = new Set([
+      "hirzexa_flow_portal_sid",
+      "hirzexa_flow_oauth_state",
+      "hirzexa_flow_csrf",
+    ]);
+    const forwardedCookies = request.cookies
+      .getAll()
+      .filter((c) => {
+        if (prefCookies.has(c.name)) return /^[a-z]+$/.test(c.value);
+        if (bffCookies.has(c.name)) {
+          return c.value.length <= 4096 && /^[A-Za-z0-9._~-]+$/.test(c.value);
+        }
+        return false;
+      })
+      .map((c) => `${c.name}=${c.value}`)
+      .join("; ");
+    if (forwardedCookies) headers.set("cookie", forwardedCookies);
+    else headers.delete("cookie");
     headers.delete("authorization");
     return NextResponse.next({ request: { headers } });
   }
@@ -21,4 +39,10 @@ export function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin.flow/:path*", "/((?!api|_next|images|brand|videos|.*\\..*).*)"] };
+export const config = {
+  matcher: [
+    "/admin.flow",
+    "/admin.flow/:path*",
+    "/((?!api|_next|images|brand|videos|.*\\..*).*)",
+  ],
+};
