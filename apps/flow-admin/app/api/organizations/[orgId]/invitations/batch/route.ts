@@ -6,6 +6,7 @@ import {
   resolvePortalSession,
   setPortalSessionCookie,
   verifyMutationOrigin,
+  verifyOrgAdminAuthorization,
 } from "@/lib/bff/client";
 import { portalSecurityHeaders } from "@/lib/bff/config";
 
@@ -94,9 +95,36 @@ export async function POST(
     payload.department_id = body.department_id;
   }
 
+  const authz = await verifyOrgAdminAuthorization(session, orgId, [
+    "invitations:create",
+  ]);
+  if (!authz.ok) {
+    const res = NextResponse.json(
+      { error: authz.error },
+      { status: authz.status, headers: portalSecurityHeaders() },
+    );
+    if (authz.invalidated) clearPortalSessionCookie(res, request);
+    else if (refreshed || authz.refreshed) {
+      setPortalSessionCookie(res, authz.session, request);
+    }
+    return res;
+  }
+
+  if (!authz.rolesInfo.invitable_roles.includes(role)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "role_hierarchy_violation",
+          message: "Your organization role cannot invite users with the requested role.",
+        },
+      },
+      { status: 403, headers: portalSecurityHeaders() },
+    );
+  }
+
   // Flow backend owns Resend delivery & two-phase outbox persistence.
   const call = await flowAuthedRequest(
-    session,
+    authz.session,
     `/api/v1/organizations/${encodeURIComponent(orgId)}/invitations/batch`,
     {
       method: "POST",
@@ -110,7 +138,7 @@ export async function POST(
     { status: call.result.status, headers: portalSecurityHeaders() },
   );
   if (call.invalidated) clearPortalSessionCookie(response, request);
-  else if (refreshed || call.refreshed) {
+  else if (refreshed || authz.refreshed || call.refreshed) {
     setPortalSessionCookie(response, call.session, request);
   }
   return response;

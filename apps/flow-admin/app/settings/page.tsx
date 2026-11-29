@@ -1,1 +1,12 @@
-export { default } from "@/components/pages/settings";
+import Settings from "@/components/pages/settings";
+import { AdminRouteGuard } from "@/components/server-admin-guard";
+
+export const dynamic = "force-dynamic";
+
+export default function Page() {
+  return (
+    <AdminRouteGuard section="settings">
+      <Settings />
+    </AdminRouteGuard>
+  );
+}

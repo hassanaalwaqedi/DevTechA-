@@ -1666,3 +1666,106 @@ th {
     flex-wrap: wrap;
   }
 }
+.member-standalone-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  color: var(--ink);
+}
+.member-standalone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.member-standalone-content {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 40px 20px;
+}
+.member-card-wrap {
+  width: min(640px, 100%);
+  margin-inline: auto;
+}
+.member-card {
+  padding: 32px;
+  display: grid;
+  gap: 22px;
+}
+.member-card-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.member-card-brand img {
+  border-radius: 10px;
+}
+.member-card-lead {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.member-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--subtle);
+}
+.member-summary-grid dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.member-summary-grid dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.member-signin-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.member-signin-note p {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.member-app-actions {
+  display: grid;
+  gap: 12px;
+}
+.member-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+  .member-standalone-header {
+    padding: 12px 16px;
+  }
+  .member-card {
+    padding: 22px;
+  }
+  .member-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}

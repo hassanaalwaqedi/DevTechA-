@@ -587,13 +587,12 @@ try {
   assert.equal(membersRes.status, 200);
   assert.equal((await membersRes.json()).total, 2);
 
-  // 8. Role-based authorization: member cannot invite
-  const memberCtx = await (
-    await fetch(`${portalBase}/api/organizations/${org.id}/context`, {
-      headers: { cookie: memberCookie },
-    })
-  ).json();
-  assert.deepEqual(memberCtx.roles_info.invitable_roles, []);
+  // 8. Role-based authorization: ordinary member is denied admin context AND cannot invite
+  const memberCtxRes = await fetch(
+    `${portalBase}/api/organizations/${org.id}/context`,
+    { headers: { cookie: memberCookie } },
+  );
+  assert.equal(memberCtxRes.status, 403, "Ordinary member must be denied 403 on admin /context");
   const forbiddenInvite = await fetch(
     `${portalBase}/api/organizations/${org.id}/invitations/batch`,
     {

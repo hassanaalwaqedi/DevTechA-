@@ -366,10 +366,12 @@ export default function Team() {
           "الأشخاص والصلاحيات والمقاعد في مساحة عملك.",
         )}
         actions={
-          <Button primary onClick={() => setInvite(true)}>
-            <UserPlus size={17} />
-            {t("Invite members", "دعوة أعضاء")}
-          </Button>
+          !integration.identity || integration.capabilities.canInviteMembers ? (
+            <Button primary onClick={() => setInvite(true)}>
+              <UserPlus size={17} />
+              {t("Invite members", "دعوة أعضاء")}
+            </Button>
+          ) : undefined
         }
       />
       {!integration.identity ? (
@@ -456,16 +458,27 @@ export default function Team() {
       </div>
       <Panel>
         <Tabs
-          value={tab}
+          value={
+            integration.identity &&
+            !integration.capabilities.canViewPendingInvitations &&
+            tab === "invitations"
+              ? "members"
+              : tab
+          }
           onChange={setTab}
           label={t("Team views", "طرق عرض الفريق")}
-          items={[
-            { value: "members", label: t("Members", "الأعضاء") },
-            {
-              value: "invitations",
-              label: t("Pending invitations", "الدعوات المعلقة"),
-            },
-          ]}
+          items={
+            !integration.identity ||
+            integration.capabilities.canViewPendingInvitations
+              ? [
+                  { value: "members", label: t("Members", "الأعضاء") },
+                  {
+                    value: "invitations",
+                    label: t("Pending invitations", "الدعوات المعلقة"),
+                  },
+                ]
+              : [{ value: "members", label: t("Members", "الأعضاء") }]
+          }
         />
         <div className="table-toolbar">
           <label className="search-field">

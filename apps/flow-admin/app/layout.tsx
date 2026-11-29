@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { Inter, IBM_Plex_Sans_Arabic } from "next/font/google";
-import { PORTAL_SESSION_COOKIE } from "@/lib/bff/config";
-import { unsealPayload } from "@/lib/bff/crypto";
-import type { SealedPortalSession } from "@/lib/bff/client";
-import type { FlowIdentity } from "@/lib/integration/types";
+import { resolveServerAdminAuthz } from "@/lib/bff/server-authz";
+import { EMPTY_CAPABILITIES } from "@/lib/integration/adapter";
+import type { FlowCapabilities, FlowIdentity } from "@/lib/integration/types";
 import { getPreferences } from "@/lib/preferences";
 import { PortalShell } from "@/components/shell";
 import "./portal.css";
@@ -33,21 +31,59 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  const [{ locale, theme }, store] = await Promise.all([
+  const [{ locale, theme }, authz] = await Promise.all([
     getPreferences(),
-    cookies(),
+    resolveServerAdminAuthz({ section: "home" }),
   ]);
-  const sealed = unsealPayload<SealedPortalSession>(
-    store.get(PORTAL_SESSION_COOKIE)?.value,
-  );
-  const initialIdentity: FlowIdentity | null = sealed?.user
-    ? {
-        userId: sealed.user.id,
-        email: sealed.user.email,
-        emailVerified: true,
-        displayName: sealed.user.display_name,
-      }
-    : null;
+
+  let initialIdentity: FlowIdentity | null = null;
+  let initialShellMode: "unauthenticated" | "admin" | "member_only" =
+    "unauthenticated";
+  let initialAllowedSections: string[] = [];
+  let initialCapabilities: FlowCapabilities = EMPTY_CAPABILITIES;
+
+  if (authz.kind === "authorized") {
+    initialIdentity = {
+      userId: authz.user.id,
+      email: authz.user.email,
+      emailVerified: true,
+      displayName: authz.user.display_name,
+    };
+    initialShellMode = "admin";
+    initialAllowedSections = authz.allowedSections;
+    const permSet = new Set(authz.permissions);
+    const canInvite =
+      permSet.has("invitations:create") && authz.invitableRoles.length > 0;
+    initialCapabilities = {
+      canInviteMembers: canInvite,
+      canViewPendingInvitations: permSet.has("invitations:list"),
+      canResendInvitations: canInvite,
+      canRevokeInvitations: permSet.has("invitations:revoke"),
+      canManageMembers:
+        permSet.has("members:update_role") ||
+        permSet.has("members:suspend") ||
+        permSet.has("members:remove"),
+    };
+  } else if (authz.kind === "no_organizations") {
+    initialIdentity = {
+      userId: authz.user.id,
+      email: authz.user.email,
+      emailVerified: true,
+      displayName: authz.user.display_name,
+    };
+    initialShellMode = "admin";
+    initialAllowedSections = ["home"];
+  } else if (authz.kind === "member_denied") {
+    initialIdentity = {
+      userId: authz.user.id,
+      email: authz.user.email,
+      emailVerified: true,
+      displayName: authz.user.display_name,
+    };
+    initialShellMode = authz.adminOrgs.length > 0 ? "admin" : "member_only";
+    initialAllowedSections = [];
+  }
+
   return (
     <html
       lang={locale}
@@ -59,6 +95,9 @@ export default async function Layout({
           locale={locale}
           initialTheme={theme}
           initialIdentity={initialIdentity}
+          initialShellMode={initialShellMode}
+          initialAllowedSections={initialAllowedSections}
+          initialCapabilities={initialCapabilities}
         >
           {children}
         </PortalShell>

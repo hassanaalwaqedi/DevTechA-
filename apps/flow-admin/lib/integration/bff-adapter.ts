@@ -125,6 +125,7 @@ export interface LiveOrganizationContextResult {
   entitlement: FlowEntitlementSummary | null;
   myPermissions: string[];
   invitableRoles: string[];
+  allowedSections: string[];
 }
 
 function mapStatusToErrorCode(
@@ -320,13 +321,14 @@ export async function fetchOrganizationContext(
   const res = await bffJson<{
     organization: RawOrganizationSummary;
     roles_info: RawOrganizationRolesResponse;
+    allowed_sections?: string[];
     entitlement: RawEntitlementResponse | null;
   }>(`/admin.flow/api/organizations/${encodeURIComponent(orgId)}/context`, {
     signal,
   });
   if (!res.ok) return res;
 
-  const { organization, roles_info, entitlement } = res.data;
+  const { organization, roles_info, allowed_sections, entitlement } = res.data;
   const capabilities = roles_info
     ? deriveCapabilities(roles_info)
     : EMPTY_CAPABILITIES;
@@ -356,6 +358,7 @@ export async function fetchOrganizationContext(
         : null,
       myPermissions: roles_info?.my_permissions || [],
       invitableRoles: roles_info?.invitable_roles || [],
+      allowedSections: allowed_sections || [],
     },
   };
 }

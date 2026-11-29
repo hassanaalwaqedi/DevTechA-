@@ -226,6 +226,12 @@ export function InvitationAcceptFlow() {
       setToken(null);
       if (action === "accept") {
         setAcceptedOrgName(data?.organization_name || preview.organization_name);
+        // Never redirect ordinary members to the Admin Portal dashboard.
+        // Route confirmed members straight to the dedicated onboarding completion page.
+        if (data?.post_accept_destination === "/member/welcome") {
+          window.location.assign("/admin.flow/member/welcome");
+          return;
+        }
         setPhase("accepted");
       } else {
         setPhase("rejected");

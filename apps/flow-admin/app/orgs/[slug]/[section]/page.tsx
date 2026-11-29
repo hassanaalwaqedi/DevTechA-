@@ -6,9 +6,13 @@ import Privacy from "@/components/pages/privacy";
 import Settings from "@/components/pages/settings";
 import Team from "@/components/pages/team";
 import Usage from "@/components/pages/usage";
+import { AdminRouteGuard } from "@/components/server-admin-guard";
 import { DataState } from "@/components/ui";
+import type { AdminSection } from "@/lib/bff/authorization";
 
 const VALID_SLUG = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/i;
+
+export const dynamic = "force-dynamic";
 
 export default async function OrganizationSectionPage({
   params,
@@ -20,24 +24,30 @@ export default async function OrganizationSectionPage({
     notFound();
   }
 
-  switch (section) {
-    case "usage":
-      return <Usage />;
-    case "team":
-      return (
+  const validSections: Record<string, { section: AdminSection; node: React.ReactNode }> = {
+    usage: { section: "usage", node: <Usage /> },
+    team: {
+      section: "team",
+      node: (
         <Suspense fallback={<DataState state="loading" />}>
           <Team />
         </Suspense>
-      );
-    case "audit-logs":
-      return <AuditLogs />;
-    case "settings":
-      return <Settings />;
-    case "billing":
-      return <Billing />;
-    case "privacy":
-      return <Privacy />;
-    default:
-      notFound();
+      ),
+    },
+    "audit-logs": { section: "audit-logs", node: <AuditLogs /> },
+    settings: { section: "settings", node: <Settings /> },
+    billing: { section: "billing", node: <Billing /> },
+    privacy: { section: "privacy", node: <Privacy /> },
+  };
+
+  const matched = validSections[section];
+  if (!matched) {
+    notFound();
   }
+
+  return (
+    <AdminRouteGuard section={matched.section} orgSlug={slug}>
+      {matched.node}
+    </AdminRouteGuard>
+  );
 }

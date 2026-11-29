@@ -1,8 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { NextResponse } from "next/server";
+import { hasAdminPortalAccess, hasAnyPermission } from "./authorization";
 import {
   getFlowApiBaseUrl,
   PORTAL_BASE_PATH,
+  PORTAL_MEMBER_JOINED_COOKIE,
+  PORTAL_MEMBER_JOINED_MAX_AGE_SECONDS,
   PORTAL_OAUTH_STATE_COOKIE,
   PORTAL_SESSION_COOKIE,
   PORTAL_SESSION_MAX_AGE_SECONDS,
@@ -214,6 +217,43 @@ export function clearOAuthStateCookie(
   });
 }
 
+export function setMemberJoinedCookie(
+  response: NextResponse,
+  payload: {
+    organization_id: string;
+    organization_name: string;
+    role: string;
+    joined_at: string;
+    user_id: string;
+  },
+  request: Request,
+): void {
+  response.cookies.set({
+    name: PORTAL_MEMBER_JOINED_COOKIE,
+    value: sealPayload(payload),
+    httpOnly: true,
+    secure: shouldUseSecureCookie(request),
+    sameSite: "lax",
+    path: PORTAL_BASE_PATH,
+    maxAge: PORTAL_MEMBER_JOINED_MAX_AGE_SECONDS,
+  });
+}
+
+export function clearMemberJoinedCookie(
+  response: NextResponse,
+  request: Request,
+): void {
+  response.cookies.set({
+    name: PORTAL_MEMBER_JOINED_COOKIE,
+    value: "",
+    httpOnly: true,
+    secure: shouldUseSecureCookie(request),
+    sameSite: "lax",
+    path: PORTAL_BASE_PATH,
+    maxAge: 0,
+  });
+}
+
 /**
  * Validates same-origin CSRF protection for state-mutating BFF routes.
  */
@@ -354,5 +394,107 @@ export async function flowAuthedRequest<T>(
     session: nextSession,
     refreshed: true,
     invalidated: retried.status === 401,
+  };
+}
+
+export interface VerifiedOrgAdminAuthz {
+  ok: true;
+  session: SealedPortalSession;
+  refreshed: boolean;
+  rolesInfo: {
+    organization_id: string;
+    my_role: string;
+    my_permissions: string[];
+    invitable_roles: string[];
+    assignable_roles: string[];
+    roles: unknown[];
+  };
+}
+
+export interface DeniedOrgAdminAuthz {
+  ok: false;
+  status: number;
+  error: { code: string; message: string };
+  invalidated: boolean;
+  refreshed: boolean;
+  session: SealedPortalSession;
+}
+
+/**
+ * Authoritative server-side BFF guard for every `/admin.flow/api/organizations/[orgId]/*` endpoint.
+ * Verifies live organization membership + administrative permissions directly against
+ * `GET /api/v1/organizations/{orgId}/roles` before returning any admin data or forwarding mutations.
+ *
+ * - Non-members / removed members -> 404 organization_not_found (anti-enumeration)
+ * - Suspended members -> 403 membership_suspended
+ * - Ordinary members / callers lacking required admin permission -> 403 admin_access_required
+ */
+export async function verifyOrgAdminAuthorization(
+  session: SealedPortalSession,
+  orgId: string,
+  requiredAnyPermissions?: readonly string[],
+): Promise<VerifiedOrgAdminAuthz | DeniedOrgAdminAuthz> {
+  const rolesCall = await flowAuthedRequest<{
+    organization_id: string;
+    my_role: string;
+    my_permissions: string[];
+    invitable_roles: string[];
+    assignable_roles: string[];
+    roles: unknown[];
+  }>(session, `/api/v1/organizations/${encodeURIComponent(orgId)}/roles`);
+
+  if (!rolesCall.result.ok || !rolesCall.result.data) {
+    return {
+      ok: false,
+      status: rolesCall.result.status,
+      error: rolesCall.result.error || {
+        code: "organization_not_found",
+        message: "Organization not found.",
+      },
+      invalidated: rolesCall.invalidated,
+      refreshed: rolesCall.refreshed,
+      session: rolesCall.session,
+    };
+  }
+
+  const perms = rolesCall.result.data.my_permissions || [];
+  if (!hasAdminPortalAccess(perms, "active")) {
+    return {
+      ok: false,
+      status: 403,
+      error: {
+        code: "admin_access_required",
+        message:
+          "Organization administrator permissions are required to access the Admin Portal.",
+      },
+      invalidated: false,
+      refreshed: rolesCall.refreshed,
+      session: rolesCall.session,
+    };
+  }
+
+  if (
+    requiredAnyPermissions &&
+    requiredAnyPermissions.length > 0 &&
+    !hasAnyPermission(perms, requiredAnyPermissions)
+  ) {
+    return {
+      ok: false,
+      status: 403,
+      error: {
+        code: "insufficient_org_permission",
+        message: "You do not have permission to perform this administrative action.",
+      },
+      invalidated: false,
+      refreshed: rolesCall.refreshed,
+      session: rolesCall.session,
+    };
+  }
+
+  return {
+    ok: true,
+    session: rolesCall.session,
+    refreshed: rolesCall.refreshed,
+    rolesInfo: rolesCall.result.data,
   };
 }

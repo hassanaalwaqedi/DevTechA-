@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  clearMemberJoinedCookie,
   clearPortalSessionCookie,
   flowApiRequest,
   resolvePortalSession,
@@ -30,5 +31,6 @@ export async function POST(request: Request) {
     { status: 200, headers: portalSecurityHeaders() },
   );
   clearPortalSessionCookie(response, request);
+  clearMemberJoinedCookie(response, request);
   return response;
 }

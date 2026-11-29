@@ -9,8 +9,10 @@ export const PORTAL_BASE_PATH = "/admin.flow";
 export const PORTAL_SESSION_COOKIE = "hirzexa_flow_portal_sid";
 export const PORTAL_OAUTH_STATE_COOKIE = "hirzexa_flow_oauth_state";
 export const PORTAL_CSRF_COOKIE = "hirzexa_flow_csrf";
+export const PORTAL_MEMBER_JOINED_COOKIE = "hirzexa_flow_member_joined";
 export const PORTAL_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days (matches refresh_token_ttl_days)
 export const PORTAL_OAUTH_STATE_MAX_AGE_SECONDS = 600; // 10 minutes
+export const PORTAL_MEMBER_JOINED_MAX_AGE_SECONDS = 900; // 15 minutes
 
 const DEFAULT_STAGING_FLOW_API = "https://hirzexa-flow-api.onrender.com";
 

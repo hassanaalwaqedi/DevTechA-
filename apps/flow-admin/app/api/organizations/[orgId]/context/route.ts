@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { getAllowedAdminSections } from "@/lib/bff/authorization";
 import {
   clearPortalSessionCookie,
   flowAuthedRequest,
   isValidPathId,
   resolvePortalSession,
   setPortalSessionCookie,
+  verifyOrgAdminAuthorization,
 } from "@/lib/bff/client";
 import { portalSecurityHeaders } from "@/lib/bff/config";
 
@@ -32,22 +34,34 @@ export async function GET(
     return res;
   }
 
+  // Deny-by-default server-side admin check BEFORE fetching org details or entitlements.
+  const authz = await verifyOrgAdminAuthorization(session, orgId);
+  if (!authz.ok) {
+    const res = NextResponse.json(
+      { error: authz.error },
+      { status: authz.status, headers: portalSecurityHeaders() },
+    );
+    if (authz.invalidated) clearPortalSessionCookie(res, request);
+    else if (refreshed || authz.refreshed) {
+      setPortalSessionCookie(res, authz.session, request);
+    }
+    return res;
+  }
+
   const encoded = encodeURIComponent(orgId);
-  const [orgCall, rolesCall, entCall] = await Promise.all([
-    flowAuthedRequest(session, `/api/v1/organizations/${encoded}`),
-    flowAuthedRequest(session, `/api/v1/organizations/${encoded}/roles`),
-    flowAuthedRequest(session, `/api/v1/organizations/${encoded}/entitlements`),
+  const [orgCall, entCall] = await Promise.all([
+    flowAuthedRequest(authz.session, `/api/v1/organizations/${encoded}`),
+    flowAuthedRequest(authz.session, `/api/v1/organizations/${encoded}/entitlements`),
   ]);
 
   const wasRefreshed =
-    refreshed || orgCall.refreshed || rolesCall.refreshed || entCall.refreshed;
-  const wasInvalidated =
-    orgCall.invalidated || rolesCall.invalidated || entCall.invalidated;
+    refreshed || authz.refreshed || orgCall.refreshed || entCall.refreshed;
+  const wasInvalidated = orgCall.invalidated || entCall.invalidated;
   const latestSession = orgCall.refreshed
     ? orgCall.session
-    : rolesCall.refreshed
-      ? rolesCall.session
-      : entCall.session;
+    : entCall.refreshed
+      ? entCall.session
+      : authz.session;
 
   if (!orgCall.result.ok) {
     const res = NextResponse.json(
@@ -59,20 +73,14 @@ export async function GET(
     return res;
   }
 
-  if (!rolesCall.result.ok) {
-    const res = NextResponse.json(
-      { error: rolesCall.result.error },
-      { status: rolesCall.result.status, headers: portalSecurityHeaders() },
-    );
-    if (wasInvalidated) clearPortalSessionCookie(res, request);
-    else if (wasRefreshed) setPortalSessionCookie(res, latestSession, request);
-    return res;
-  }
-
   const response = NextResponse.json(
     {
       organization: orgCall.result.data,
-      roles_info: rolesCall.result.data,
+      roles_info: authz.rolesInfo,
+      allowed_sections: getAllowedAdminSections(
+        authz.rolesInfo.my_permissions,
+        "active",
+      ),
       entitlement: entCall.result.ok ? entCall.result.data : null,
     },
     { status: 200, headers: portalSecurityHeaders() },

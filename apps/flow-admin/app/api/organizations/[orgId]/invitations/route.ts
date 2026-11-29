@@ -5,6 +5,7 @@ import {
   isValidPathId,
   resolvePortalSession,
   setPortalSessionCookie,
+  verifyOrgAdminAuthorization,
 } from "@/lib/bff/client";
 import { portalSecurityHeaders } from "@/lib/bff/config";
 
@@ -32,6 +33,21 @@ export async function GET(
     return res;
   }
 
+  const authz = await verifyOrgAdminAuthorization(session, orgId, [
+    "invitations:list",
+  ]);
+  if (!authz.ok) {
+    const res = NextResponse.json(
+      { error: authz.error },
+      { status: authz.status, headers: portalSecurityHeaders() },
+    );
+    if (authz.invalidated) clearPortalSessionCookie(res, request);
+    else if (refreshed || authz.refreshed) {
+      setPortalSessionCookie(res, authz.session, request);
+    }
+    return res;
+  }
+
   const url = new URL(request.url);
   const qs = new URLSearchParams();
   for (const key of ["status", "limit", "offset"]) {
@@ -41,7 +57,7 @@ export async function GET(
   if (!qs.has("limit")) qs.set("limit", "50");
 
   const call = await flowAuthedRequest(
-    session,
+    authz.session,
     `/api/v1/organizations/${encodeURIComponent(orgId)}/invitations?${qs.toString()}`,
   );
 
@@ -50,7 +66,7 @@ export async function GET(
     { status: call.result.status, headers: portalSecurityHeaders() },
   );
   if (call.invalidated) clearPortalSessionCookie(response, request);
-  else if (refreshed || call.refreshed) {
+  else if (refreshed || authz.refreshed || call.refreshed) {
     setPortalSessionCookie(response, call.session, request);
   }
   return response;

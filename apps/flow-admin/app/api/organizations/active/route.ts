@@ -6,6 +6,7 @@ import {
   resolvePortalSession,
   setPortalSessionCookie,
   verifyMutationOrigin,
+  verifyOrgAdminAuthorization,
 } from "@/lib/bff/client";
 import { portalSecurityHeaders } from "@/lib/bff/config";
 
@@ -52,8 +53,27 @@ export async function PUT(request: Request) {
     );
   }
 
+  let activeSession = session;
+  let wasRefreshed = refreshed;
+  if (orgId !== null) {
+    const authz = await verifyOrgAdminAuthorization(session, orgId);
+    if (!authz.ok) {
+      const res = NextResponse.json(
+        { error: authz.error },
+        { status: authz.status, headers: portalSecurityHeaders() },
+      );
+      if (authz.invalidated) clearPortalSessionCookie(res, request);
+      else if (wasRefreshed || authz.refreshed) {
+        setPortalSessionCookie(res, authz.session, request);
+      }
+      return res;
+    }
+    activeSession = authz.session;
+    wasRefreshed = wasRefreshed || authz.refreshed;
+  }
+
   const call = await flowAuthedRequest(
-    session,
+    activeSession,
     "/api/v1/users/me/active-organization",
     {
       method: "PUT",
@@ -66,7 +86,7 @@ export async function PUT(request: Request) {
     { status: call.result.status, headers: portalSecurityHeaders() },
   );
   if (call.invalidated) clearPortalSessionCookie(response, request);
-  else if (refreshed || call.refreshed) {
+  else if (wasRefreshed || call.refreshed) {
     setPortalSessionCookie(response, call.session, request);
   }
   return response;

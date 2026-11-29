@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { hasAdminPortalAccess } from "@/lib/bff/authorization";
 import {
   clearPortalSessionCookie,
   flowAuthedRequest,
@@ -10,6 +11,16 @@ import {
 import { portalSecurityHeaders } from "@/lib/bff/config";
 
 export const dynamic = "force-dynamic";
+
+interface RawOrgSummary {
+  id: string;
+  slug?: string;
+  name: string;
+  status: string;
+  my_role: string;
+  my_membership_status: string;
+  is_active_context?: boolean;
+}
 
 export async function GET(request: Request) {
   const { session, refreshed, invalidated } = await resolvePortalSession(request);
@@ -41,7 +52,7 @@ export async function GET(request: Request) {
   }
 
   const [orgsCall, myInvitesCall] = await Promise.all([
-    flowAuthedRequest<{ items?: unknown[]; total?: number }>(
+    flowAuthedRequest<{ items?: RawOrgSummary[]; total?: number }>(
       activeSession,
       "/api/v1/organizations?limit=50&offset=0",
     ),
@@ -64,11 +75,54 @@ export async function GET(request: Request) {
     return res;
   }
 
+  // Strictly partition admin-authorized orgs from non-admin memberships via live backend permissions.
+  // Strip all sensitive admin fields (billing_email, pending_invitation_count, seats) from non-admin orgs.
+  const rawOrgs = orgsCall.result.data?.items || [];
+  const adminOrganizations: RawOrgSummary[] = [];
+  const memberOrganizations: Array<{
+    id: string;
+    slug: string;
+    name: string;
+    my_role: string;
+    my_membership_status: string;
+  }> = [];
+
+  await Promise.all(
+    rawOrgs.map(async (org) => {
+      const rolesCall = await flowAuthedRequest<{
+        my_permissions?: string[];
+        my_role?: string;
+      }>(
+        orgsCall.session,
+        `/api/v1/organizations/${encodeURIComponent(org.id)}/roles`,
+      );
+      const perms =
+        rolesCall.result.ok && rolesCall.result.data
+          ? rolesCall.result.data.my_permissions || []
+          : [];
+      if (
+        rolesCall.result.ok &&
+        hasAdminPortalAccess(perms, org.my_membership_status)
+      ) {
+        adminOrganizations.push(org);
+      } else {
+        memberOrganizations.push({
+          id: org.id,
+          slug: org.slug || org.id,
+          name: org.name,
+          my_role: rolesCall.result.data?.my_role || org.my_role,
+          my_membership_status: org.my_membership_status,
+        });
+      }
+    }),
+  );
+
   const response = NextResponse.json(
     {
       capabilities: capCall.result.data,
-      organizations: orgsCall.result.data?.items || [],
-      total_organizations: orgsCall.result.data?.total || 0,
+      organizations: adminOrganizations,
+      member_organizations: memberOrganizations,
+      total_organizations: adminOrganizations.length,
       my_invitations: myInvitesCall.result.ok
         ? myInvitesCall.result.data?.items || []
         : [],

@@ -1,14 +1,27 @@
 import { NextResponse } from "next/server";
+import { hasAdminPortalAccess } from "@/lib/bff/authorization";
 import {
   clearPortalSessionCookie,
-  flowApiRequest,
+  flowAuthedRequest,
   resolvePortalSession,
+  setMemberJoinedCookie,
   setPortalSessionCookie,
   verifyMutationOrigin,
 } from "@/lib/bff/client";
 import { portalSecurityHeaders } from "@/lib/bff/config";
 
 export const dynamic = "force-dynamic";
+
+interface AcceptUpstreamPayload {
+  accepted: boolean;
+  invitation_id: string;
+  organization_id: string;
+  organization_name: string;
+  role: string;
+  status: string;
+  membership_id: string;
+  joined_at: string;
+}
 
 export async function POST(request: Request) {
   if (!verifyMutationOrigin(request)) {
@@ -52,17 +65,65 @@ export async function POST(request: Request) {
   if (token) payload.token = token;
   if (invitationId) payload.invitation_id = invitationId;
 
-  const upstream = await flowApiRequest("/api/v1/invitations/accept", {
-    method: "POST",
-    accessToken: session.access_token,
-    body: payload,
-  });
+  const call = await flowAuthedRequest<AcceptUpstreamPayload>(
+    session,
+    "/api/v1/invitations/accept",
+    { method: "POST", body: payload },
+  );
+
+  if (!call.result.ok || !call.result.data) {
+    const res = NextResponse.json(
+      { error: call.result.error },
+      { status: call.result.status, headers: portalSecurityHeaders() },
+    );
+    if (call.invalidated) clearPortalSessionCookie(res, request);
+    else if (refreshed || call.refreshed) {
+      setPortalSessionCookie(res, call.session, request);
+    }
+    return res;
+  }
+
+  const accepted = call.result.data;
+  // Determine post-acceptance destination from authoritative live backend permissions (never role string alone).
+  let hasAdminAccess = false;
+  const rolesCall = await flowAuthedRequest<{ my_permissions?: string[] }>(
+    call.session,
+    `/api/v1/organizations/${encodeURIComponent(accepted.organization_id)}/roles`,
+  );
+  if (rolesCall.result.ok && rolesCall.result.data) {
+    hasAdminAccess = hasAdminPortalAccess(
+      rolesCall.result.data.my_permissions,
+      "active",
+    );
+  }
+
+  const postAcceptDestination = hasAdminAccess ? "/" : "/member/welcome";
 
   const response = NextResponse.json(
-    upstream.ok ? upstream.data : { error: upstream.error },
-    { status: upstream.status, headers: portalSecurityHeaders() },
+    {
+      ...accepted,
+      has_admin_access: hasAdminAccess,
+      post_accept_destination: postAcceptDestination,
+    },
+    { status: 200, headers: portalSecurityHeaders() },
   );
-  if (refreshed) setPortalSessionCookie(response, session, request);
-  if (upstream.status === 401) clearPortalSessionCookie(response, request);
+
+  if (!hasAdminAccess) {
+    setMemberJoinedCookie(
+      response,
+      {
+        organization_id: accepted.organization_id,
+        organization_name: accepted.organization_name,
+        role: accepted.role,
+        joined_at: accepted.joined_at,
+        user_id: call.session.user.id,
+      },
+      request,
+    );
+  }
+
+  if (refreshed || call.refreshed || rolesCall.refreshed) {
+    setPortalSessionCookie(response, rolesCall.session, request);
+  }
   return response;
 }

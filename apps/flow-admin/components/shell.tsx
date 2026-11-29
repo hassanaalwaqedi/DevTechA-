@@ -54,18 +54,43 @@ import {
 import { Button, Modal } from "./ui";
 
 const navigation = [
-  { path: "/", en: "Home", ar: "الرئيسية", icon: House },
-  { path: "/usage", en: "Usage", ar: "الاستخدام", icon: ChartNoAxesCombined },
-  { path: "/team", en: "Team", ar: "الفريق", icon: Users },
+  { id: "home", path: "/", en: "Home", ar: "الرئيسية", icon: House },
   {
+    id: "usage",
+    path: "/usage",
+    en: "Usage",
+    ar: "الاستخدام",
+    icon: ChartNoAxesCombined,
+  },
+  { id: "team", path: "/team", en: "Team", ar: "الفريق", icon: Users },
+  {
+    id: "audit-logs",
     path: "/audit-logs",
     en: "Audit Logs",
     ar: "سجلات التدقيق",
     icon: ScrollText,
   },
-  { path: "/settings", en: "Settings", ar: "الإعدادات", icon: Settings2 },
-  { path: "/billing", en: "Billing", ar: "الفوترة", icon: CreditCard },
-  { path: "/privacy", en: "Privacy", ar: "الخصوصية", icon: ShieldCheck },
+  {
+    id: "settings",
+    path: "/settings",
+    en: "Settings",
+    ar: "الإعدادات",
+    icon: Settings2,
+  },
+  {
+    id: "billing",
+    path: "/billing",
+    en: "Billing",
+    ar: "الفوترة",
+    icon: CreditCard,
+  },
+  {
+    id: "privacy",
+    path: "/privacy",
+    en: "Privacy",
+    ar: "الخصوصية",
+    icon: ShieldCheck,
+  },
 ];
 
 export function PortalShell({
@@ -73,11 +98,17 @@ export function PortalShell({
   locale,
   initialTheme,
   initialIdentity = null,
+  initialShellMode = "unauthenticated",
+  initialAllowedSections = [],
+  initialCapabilities = EMPTY_CAPABILITIES,
 }: {
   children: ReactNode;
   locale: Locale;
   initialTheme: "light" | "dark";
   initialIdentity?: FlowIdentity | null;
+  initialShellMode?: "unauthenticated" | "admin" | "member_only";
+  initialAllowedSections?: string[];
+  initialCapabilities?: FlowCapabilities;
 }) {
   const [theme, setTheme] = useState(initialTheme);
   const [collapsed, setCollapsed] = useState(false);
@@ -101,9 +132,12 @@ export function PortalShell({
     null,
   );
   const [capabilities, setCapabilities] =
-    useState<FlowCapabilities>(EMPTY_CAPABILITIES);
+    useState<FlowCapabilities>(initialCapabilities);
   const [roles, setRoles] = useState<FlowRoleOption[]>([]);
   const [invitableRoles, setInvitableRoles] = useState<string[]>([]);
+  const [allowedSections, setAllowedSections] = useState<string[]>(
+    initialAllowedSections,
+  );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
 
@@ -155,9 +189,9 @@ export function PortalShell({
     }
   }, [initialIdentity]);
 
-  // Bootstrap organizations & capabilities strictly when authenticated with Flow
+  // Bootstrap organizations & capabilities strictly when authenticated with admin-eligible shell mode
   useEffect(() => {
-    if (!identity) return;
+    if (!identity || initialShellMode === "member_only") return;
     const controller = new AbortController();
     let cancelled = false;
     setStatus("loading");
@@ -241,6 +275,7 @@ export function PortalShell({
       setCapabilities(res.data.capabilities);
       setRoles(res.data.roles);
       setInvitableRoles(res.data.invitableRoles);
+      setAllowedSections(res.data.allowedSections);
       setEntitlement(res.data.entitlement);
       setStatus("connected");
       setErrorMessage(null);
@@ -323,6 +358,7 @@ export function PortalShell({
     capabilities,
     roles,
     invitableRoles,
+    allowedSections,
     errorMessage,
     selectOrganization: handleSelectOrganization,
     openCreateOrganization: () => {
@@ -408,6 +444,86 @@ export function PortalShell({
     setPreference("hirzexa_flow_locale", next);
     setPopover(null);
     router.refresh();
+  }
+
+  const isStandaloneMemberView =
+    pathname === "/member/welcome" || initialShellMode === "member_only";
+
+  // Permission-aware navigation: authenticated users ONLY see sections permitted by live backend permissions.
+  const visibleNavigation = identity
+    ? navigation.filter((item) => allowedSections.includes(item.id))
+    : navigation;
+
+  if (isStandaloneMemberView) {
+    return (
+      <PortalContext.Provider value={{ locale, t, integration }}>
+        <div
+          className="member-standalone-shell"
+          dir={locale === "ar" ? "rtl" : "ltr"}
+        >
+          <a className="skip-link" href="#portal-content">
+            {t("Skip to content", "انتقل إلى المحتوى")}
+          </a>
+          <header className="member-standalone-header">
+            <div className="brand" aria-label="HIRZEXA Flow">
+              <Image
+                src="/admin.flow/brand/hirzexa-mark.svg"
+                width={28}
+                height={28}
+                alt=""
+                priority
+              />
+              <span>
+                HIRZEXA <span className="brand-flow">Flow</span>
+              </span>
+            </div>
+            <div className="topbar-actions">
+              <button
+                className="icon-button"
+                onClick={toggleTheme}
+                aria-label={t(
+                  theme === "light"
+                    ? "Switch to dark theme"
+                    : "Switch to light theme",
+                  theme === "light"
+                    ? "التبديل إلى المظهر الداكن"
+                    : "التبديل إلى المظهر الفاتح",
+                )}
+              >
+                {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+              </button>
+              <button
+                className="language-button"
+                onClick={toggleLanguage}
+                aria-label={
+                  locale === "en" ? "التبديل إلى العربية" : "Switch to English"
+                }
+              >
+                <Languages size={18} />
+                <span>{locale === "en" ? "العربية" : "EN"}</span>
+              </button>
+              {identity ? (
+                <Button onClick={handleSignOut}>
+                  <LogOut size={15} />
+                  {t("Sign out", "تسجيل الخروج")}
+                </Button>
+              ) : null}
+            </div>
+          </header>
+          <main
+            id="portal-content"
+            className="member-standalone-content"
+            tabIndex={-1}
+          >
+            {children}
+          </main>
+          <footer className="workspace-footer">
+            <span>HIRZEXA Flow</span>
+            <span>{t("Workspace membership", "عضوية مساحة العمل")}</span>
+          </footer>
+        </div>
+      </PortalContext.Provider>
+    );
   }
 
   return (
@@ -557,7 +673,7 @@ export function PortalShell({
             {t("WORKSPACE", "مساحة العمل")}
           </div>
           <nav>
-            {navigation.map(({ path, en, ar, icon: Icon }) => {
+            {visibleNavigation.map(({ path, en, ar, icon: Icon }) => {
               const targetHref = activeOrgSlug
                 ? path === "/"
                   ? `/orgs/${activeOrgSlug}`

@@ -18,6 +18,7 @@ export function flowAdminEnvironment(source = process.env) {
     "flow_api_base_url",
     "flow_admin_portal_url",
     "flow_portal_session_secret",
+    "flow_app_launch_uri",
   ]);
   return {
     ...Object.fromEntries(

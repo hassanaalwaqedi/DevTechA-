@@ -31,6 +31,7 @@ export interface PortalIntegrationState {
   capabilities: FlowCapabilities;
   roles: FlowRoleOption[];
   invitableRoles: string[];
+  allowedSections: string[];
   errorMessage: string | null;
   selectOrganization: (organizationId: string) => void;
   openCreateOrganization: () => void;
@@ -51,6 +52,7 @@ export const defaultPortalIntegration: PortalIntegrationState = {
   capabilities: EMPTY_CAPABILITIES,
   roles: [],
   invitableRoles: [],
+  allowedSections: [],
   errorMessage: null,
   selectOrganization: () => {},
   openCreateOrganization: () => {},
