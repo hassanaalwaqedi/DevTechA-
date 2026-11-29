@@ -44,20 +44,130 @@ async function inspect(dir) {
     else if (/\.(tsx?|mjs)$/.test(file)) {
       const source = await readFile(file, "utf8");
       assert.ok(
-        !/from\s+["'][^"']*(?:lib\/(?:auth|rbac|db|supabase|crm|intelligence)|@supabase)/.test(
+        !/from\s+["'][^"']*(?:lib\/(?:auth|rbac|db|supabase|crm|intelligence|email)|@supabase|\bresend\b)/.test(
           source,
         ),
-        `Corporate import: ${file}`,
+        `Corporate or Resend import: ${file}`,
+      );
+      assert.ok(
+        !/RESEND_API_KEY|NEXT_PUBLIC_RESEND/.test(source),
+        `Resend secret reference must not appear in portal: ${file}`,
       );
       assert.ok(
         !/\bfetch\s*\(/.test(source),
-        `W1 must not call guessed APIs: ${file}`,
+        `W1/W2-prep must not call guessed APIs: ${file}`,
       );
     }
   }
 }
 await inspect(root);
-checks.push("Portal has no corporate service imports or guessed API calls");
+checks.push("Portal has no corporate/Resend imports, Resend env refs, or guessed API calls");
+
+const recipientsSource = ts.transpile(
+  await readFile(join(root, "lib/integration/recipients.ts"), "utf8"),
+  { module: ts.ModuleKind.ESNext },
+);
+const recipientsMod = await import(
+  `data:text/javascript;base64,${Buffer.from(recipientsSource).toString("base64")}`
+);
+const parsedSample = recipientsMod.parseInvitationRecipients(
+  "Alice@Example.com, alice@example.com; bob+team@example.org\nnot-an-email, a..b@example.com, foo@-bar.com",
+);
+assert.deepEqual(parsedSample.valid, ["alice@example.com", "bob+team@example.org"]);
+assert.deepEqual(parsedSample.invalid, ["not-an-email", "a..b@example.com", "foo@-bar.com"]);
+assert.equal(parsedSample.duplicateCount, 1);
+assert.equal(parsedSample.exceedsDraftLimit, false);
+
+const adapterSource = ts.transpile(
+  await readFile(join(root, "lib/integration/adapter.ts"), "utf8"),
+  { module: ts.ModuleKind.ESNext },
+);
+const adapterMod = await import(
+  `data:text/javascript;base64,${Buffer.from(adapterSource).toString("base64")}`
+);
+assert.equal(adapterMod.disconnectedFlowAdapter.connected, false);
+for (const result of [
+  await adapterMod.disconnectedFlowAdapter.listOrganizations(),
+  await adapterMod.disconnectedFlowAdapter.createInvitations({
+    organizationId: "org_1",
+    recipients: ["alice@example.com"],
+    roleKey: "member",
+  }),
+  await adapterMod.disconnectedFlowAdapter.resendInvitation("org_1", "inv_1"),
+  await adapterMod.disconnectedFlowAdapter.revokeInvitation("org_1", "inv_1"),
+  await adapterMod.disconnectedFlowAdapter.acceptInvitation("opaque_ref"),
+]) {
+  assert.equal(result.ok, false);
+  assert.equal(result.error.code, "CONTRACT_NOT_CONNECTED");
+}
+const verifiedIdentity = {
+  userId: "u_1",
+  email: "alice@example.com",
+  emailVerified: true,
+};
+const pendingPreview = {
+  organizationName: "Example Org",
+  roleLabel: "Member",
+  invitedEmail: "Alice@Example.com",
+  status: "pending",
+};
+assert.equal(
+  adapterMod.resolveInvitationAcceptanceGate({
+    connected: false,
+    identity: verifiedIdentity,
+    preview: pendingPreview,
+  }),
+  "contract_disconnected",
+);
+assert.equal(
+  adapterMod.resolveInvitationAcceptanceGate({
+    connected: true,
+    identity: null,
+    preview: pendingPreview,
+  }),
+  "unauthenticated",
+);
+assert.equal(
+  adapterMod.resolveInvitationAcceptanceGate({
+    connected: true,
+    identity: { ...verifiedIdentity, emailVerified: false },
+    preview: pendingPreview,
+  }),
+  "email_unverified",
+);
+assert.equal(
+  adapterMod.resolveInvitationAcceptanceGate({
+    connected: true,
+    identity: { ...verifiedIdentity, email: "other@example.com" },
+    preview: pendingPreview,
+  }),
+  "identity_mismatch",
+);
+assert.equal(
+  adapterMod.resolveInvitationAcceptanceGate({
+    connected: true,
+    identity: verifiedIdentity,
+    preview: { ...pendingPreview, status: "expired" },
+  }),
+  "invitation_expired",
+);
+assert.equal(
+  adapterMod.resolveInvitationAcceptanceGate({
+    connected: true,
+    identity: verifiedIdentity,
+    preview: { ...pendingPreview, status: "revoked" },
+  }),
+  "invitation_revoked",
+);
+assert.equal(
+  adapterMod.resolveInvitationAcceptanceGate({
+    connected: true,
+    identity: verifiedIdentity,
+    preview: pendingPreview,
+  }),
+  "ready_to_accept",
+);
+checks.push("W2 recipient deduplication/validation, fail-closed adapter, and verified acceptance gate pass");
 for (const asset of ["hirzexa-logo.svg", "hirzexa-mark.svg"])
   assert.equal(
     await readFile(join(root, "public/brand", asset), "utf8"),
@@ -76,6 +186,7 @@ const routes = [
   "/billing",
   "/privacy",
   "/access",
+  "/invite/accept",
 ];
 for (const path of routes) {
   const r = await fetch(`${base}/admin.flow${path}`, {
@@ -416,6 +527,25 @@ try {
   for (let i=0;i<40;i++){await new Promise(r=>setTimeout(r,100));if(await evaluate("location.pathname==='/admin.flow/access'"))break;}
   assert.equal(await evaluate("location.pathname"), "/admin.flow/access");
   checks.push("Organization menu shows no invented memberships; account navigation stays within customer routes");
+  await navigate("/invite/accept", "en", "light", 1440);
+  assert.equal(
+    await evaluate(
+      "[...document.querySelectorAll('button:disabled')].some(b=>/Accept invitation/.test(b.textContent))",
+    ),
+    true,
+  );
+  assert.equal(
+    await evaluate(
+      "[...document.querySelectorAll('a[href]')].some(a=>/^\\/admin(?:\\/|$)/.test(a.getAttribute('href')))",
+    ),
+    false,
+  );
+  await navigate("/invite/accept", "ar", "dark", 390);
+  assert.ok(
+    (await evaluate("document.documentElement.scrollWidth")) <= 390,
+    "Overflow on /admin.flow/invite/accept ar 390",
+  );
+  checks.push("Invitation acceptance boundary enforces fail-closed state in EN/LTR and AR/RTL without overflow");
   if (production) {
     const response = await fetch(`${base}/admin.flow/states`);
     assert.equal(response.status, 404, "Internal state review is excluded from production");

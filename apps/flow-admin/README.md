@@ -37,13 +37,16 @@ The verification script expects the local launcher to be running. Browser checks
 - `/admin.flow/billing`: subscription, seats, billing-period presentation, unavailable plan comparison and invoices.
 - `/admin.flow/privacy`: official policy/terms links, data controls and legal-document availability.
 - `/admin.flow/access`: Flow account-access state, never corporate login.
+- `/admin.flow/invite/accept`: secure invitation acceptance boundary requiring Flow authentication, verified recipient email identity, and explicit confirmation (fail-closed until approved contracts arrive; never auto-accepts or accepts auth tokens in query strings).
 - `/admin.flow/states`: development-only review of loading, empty, error, restricted and unavailable states; returns 404 in production.
 
-Unknown portal routes remain inside the portal's not-found experience. Preferences use non-authentication cookies `hirzexa_flow_locale` and `hirzexa_flow_theme`, scoped to `/admin.flow`. Invitation drafts are held only in the open dialog and cleared when closed. They are never sent or persisted.
+Unknown portal routes remain inside the portal's not-found experience. Preferences use non-authentication cookies `hirzexa_flow_locale` and `hirzexa_flow_theme`, scoped to `/admin.flow`. Invitation drafts are validated and deduplicated locally in the open dialog and cleared when closed. They are never sent or persisted.
 
-## Integration boundary
+## Integration boundary (W2 preparation)
 
-The organization/account menus have no fabricated organizations or identity. All metrics are unavailable, not invented zeros. Role/department/status choices, organization settings, invitation sending, member management, exports, invoices and payments are disabled until their approved contracts exist. Filter and tab changes affect presentation only, with the disconnected state kept visible.
+Contract-neutral frontend boundaries live under `lib/integration/` (`types.ts`, `recipients.ts`, `adapter.ts`) and wire into `PortalContext`, `PortalShell`, `Team`, and `/admin.flow/invite/accept` through a fail-closed `disconnectedFlowAdapter`. Flow backend owns all organization membership, RBAC, invitation lifecycle operations, and Resend transactional invitation email delivery. The corporate website's Resend service is strictly isolated for corporate communications and must never be imported, called, or exposed via credentials to this app or browser JavaScript.
+
+The organization/account menus have no fabricated organizations or identity. All metrics are unavailable, not invented zeros. Role/department/status choices, organization settings, invitation sending, resend/revoke actions, invitation acceptance, member management, exports, invoices and payments remain disabled until their approved contracts exist. Filter and tab changes affect presentation only, with the disconnected state kept visible.
 
 The corporate ingress strips Authorization and all cookies other than portal presentation preferences before forwarding portal requests in every environment. A future reviewed authentication integration must explicitly change this allowlist; do not silently forward corporate cookies. Client-side presentation checks are not security enforcement. Backend tenant authorization, session expiry, CSRF, redirect validation and revocation remain mandatory future integration work.
 

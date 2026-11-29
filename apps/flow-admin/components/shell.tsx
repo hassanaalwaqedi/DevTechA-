@@ -27,7 +27,12 @@ import {
   UserRound,
   LockKeyhole,
 } from "lucide-react";
-import { PortalContext, type Locale } from "./context";
+import {
+  defaultPortalIntegration,
+  PortalContext,
+  type Locale,
+  type PortalIntegrationState,
+} from "./context";
 
 const navigation = [
   { path: "/", en: "Home", ar: "الرئيسية", icon: House },
@@ -64,7 +69,26 @@ export function PortalShell({
   const sidebar = useRef<HTMLElement>(null);
   const mobileTrigger = useRef<HTMLButtonElement>(null);
   const t = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const [activeOrgId, setActiveOrgId] = useState<string | null>(null);
+  const integration: PortalIntegrationState = {
+    ...defaultPortalIntegration,
+    activeOrganization:
+      defaultPortalIntegration.organizations.find((org) => org.id === activeOrgId) ||
+      defaultPortalIntegration.organizations[0] ||
+      null,
+    selectOrganization: (organizationId: string) => {
+      if (!defaultPortalIntegration.connected) return;
+      setActiveOrgId(organizationId);
+      setPopover(null);
+    },
+  };
   const current = navigation.find((n) => n.path === pathname) || navigation[0];
+  const currentLabel =
+    pathname === "/access"
+      ? t("Account", "الحساب")
+      : pathname === "/invite/accept"
+        ? t("Invitation", "دعوة")
+        : t(current.en, current.ar);
 
   useEffect(() => {
     if (!popover) return;
@@ -144,7 +168,7 @@ export function PortalShell({
   }
 
   return (
-    <PortalContext.Provider value={{ locale, t }}>
+    <PortalContext.Provider value={{ locale, t, integration }}>
       <div
         className={`portal${collapsed ? " is-collapsed" : ""}${mobileOpen ? " is-mobile-open" : ""}`}
         dir={locale === "ar" ? "rtl" : "ltr"}
@@ -202,23 +226,58 @@ export function PortalShell({
                 <Building2 size={20} />
               </span>
               <span className="sidebar-label">
-                <strong>{t("Your organization", "مؤسستك")}</strong>
-                <small>{t("Not connected", "غير متصلة")}</small>
+                <strong>
+                  {integration.activeOrganization?.name ||
+                    t("Your organization", "مؤسستك")}
+                </strong>
+                <small>
+                  {integration.connected
+                    ? integration.activeOrganization?.roleLabel ||
+                      t("No organization selected", "لم يتم اختيار مؤسسة")
+                    : t("Not connected", "غير متصلة")}
+                </small>
               </span>
               <ChevronsUpDown size={15} className="sidebar-label" />
             </button>
             {popover === "organization" ? (
               <div className="popover" id="organization-popover">
                 <strong>{t("Organizations", "المؤسسات")}</strong>
-                <p>
-                  {t(
-                    "Connect your Flow account to see organizations you belong to. Organization selection is not available yet.",
-                    "اربط حساب فلو لعرض المؤسسات التي تنتمي إليها. اختيار المؤسسة غير متاح بعد.",
-                  )}
-                </p>
-                <span className="badge">
-                  {t("Connection pending", "بانتظار الاتصال")}
-                </span>
+                {!integration.connected ? (
+                  <>
+                    <p>
+                      {t(
+                        "Connect your Flow account to see organizations you belong to. Organization selection is not available yet.",
+                        "اربط حساب فلو لعرض المؤسسات التي تنتمي إليها. اختيار المؤسسة غير متاح بعد.",
+                      )}
+                    </p>
+                    <span className="badge">
+                      {t("Connection pending", "بانتظار الاتصال")}
+                    </span>
+                  </>
+                ) : integration.organizations.length === 0 ? (
+                  <p>
+                    {t(
+                      "Your Flow account does not belong to any organization yet.",
+                      "لا ينتمي حساب فلو الخاص بك إلى أي مؤسسة بعد.",
+                    )}
+                  </p>
+                ) : (
+                  <div className="org-switcher-list" role="listbox" aria-label={t("Organizations", "المؤسسات")}>
+                    {integration.organizations.map((org) => (
+                      <button
+                        key={org.id}
+                        type="button"
+                        role="option"
+                        aria-selected={integration.activeOrganization?.id === org.id}
+                        className="org-switcher-item"
+                        onClick={() => integration.selectOrganization(org.id)}
+                      >
+                        <strong>{org.name}</strong>
+                        <small>{org.roleLabel}</small>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : null}
           </div>
@@ -291,11 +350,7 @@ export function PortalShell({
               <div className="breadcrumb">
                 <span>{t("Workspace", "مساحة العمل")}</span>
                 <span className="breadcrumb-divider">/</span>
-                <strong>
-                  {pathname === "/access"
-                    ? t("Account", "الحساب")
-                    : t(current.en, current.ar)}
-                </strong>
+                <strong>{currentLabel}</strong>
               </div>
             </div>
             <div className="topbar-actions">

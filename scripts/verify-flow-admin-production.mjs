@@ -56,7 +56,7 @@ async function ready(child) {
 }
 let spy;
 try {
-  const env = flowAdminEnvironment({ PATH: "system-path", HOME: "system-home", SUPABASE_SERVICE_ROLE_KEY: "must-not-leak", NEXT_PUBLIC_SUPABASE_URL: "must-not-leak", CONTACT_WEBHOOK_SECRET: "must-not-leak", NODE_OPTIONS: "must-not-inherit", PORT: "10000" });
+  const env = flowAdminEnvironment({ PATH: "system-path", HOME: "system-home", SUPABASE_SERVICE_ROLE_KEY: "must-not-leak", NEXT_PUBLIC_SUPABASE_URL: "must-not-leak", CONTACT_WEBHOOK_SECRET: "must-not-leak", RESEND_API_KEY: "must-not-leak", RESEND_FROM_EMAIL: "must-not-leak", NODE_OPTIONS: "must-not-inherit", PORT: "10000" });
   assert.equal(env.PATH, "system-path");
   assert.equal(Object.values(env).some(value => String(value).includes("must-not-")), false);
   assert.equal(env.PORT, undefined);

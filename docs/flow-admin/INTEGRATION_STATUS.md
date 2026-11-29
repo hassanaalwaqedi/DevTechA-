@@ -100,19 +100,22 @@ All capability rows below are **Blocked — contract**, with functional website 
 
 | Item | Website status | Evidence / next gate |
 | --- | --- | --- |
-| Customer entry URL | Implemented locally | `http://localhost:3001/admin.flow` mounts the separate portal process. Production URL not deployed. |
-| Architecture and route isolation | Implemented for W1 | Independent app, local rewrite, corporate return-path hardening and cookie/Authorization stripping. Flow sessions and permissions await contracts. |
+| Customer entry URL | Implemented locally | `http://localhost:3001/admin.flow` mounts the separate portal process. Production URL deployment remains gated until approved contract/release verification. |
+| Architecture and route isolation | Implemented for W1/W2 prep | Independent app, local rewrite, corporate return-path hardening and cookie/Authorization stripping. Flow sessions and permissions await contracts. |
 | Design and reusable components | Implemented for W1 | All seven layouts, neutral themes, EN/AR, responsive shell and shared state components; screenshot references missing. |
 | Local website development | Verified locally | 3001 HTTP checks and browser smoke recorded in audit. This is the existing website. |
-| Shared customer shell | Implemented and verified locally | `apps/flow-admin/`, 42 responsive layout checks and interaction/boundary checks; see `W1_DELIVERY.md`. |
+| Shared customer shell | Implemented and verified locally | `apps/flow-admin/`, responsive layout checks and interaction/boundary checks; see `W1_DELIVERY.md`. |
+| W2 invitation integration boundaries | Prepared locally (disconnected) | Contract-neutral adapter types, fail-closed `disconnectedFlowAdapter`, multi-recipient validation/deduplication (`lib/integration/`), organization/RBAC/delivery-status bindings in shell and Team page, and `/admin.flow/invite/accept` acceptance gate. No live calls or sending enabled. |
+| Transactional invitation email delivery (Resend) | Owned by Flow backend | Flow backend owns all invitation lifecycle operations and Resend transactional delivery. Corporate website Resend integration is preserved for corporate communications only and must never create Flow team invitations or expose Resend credentials to browser JS or the portal process. |
 | Client generation/authentication | Blocked — contract | All seven intake files needed; no guessed operations. |
+| Real invitation sending / live activation | Blocked — contract | Disabled (fail-closed) until approved OpenAPI, Auth, RBAC, and Team contracts arrive and pass end-to-end sandbox verification. |
 | Live payments, checkout and paid plan changes | Deferred | Later explicitly approved phase; do not implement now. |
-| Public exposure / deployment | Deferred | Not authorized by this phase. |
 | Organization/membership database in website | Prohibited | Owned exclusively by Flow backend. |
-| Corporate CRM/admin reuse for customers | Prohibited | Separate identities, sessions and permissions. |
+| Corporate CRM/admin/Resend reuse for Flow customers | Prohibited | Separate identities, sessions, permissions, and transactional email pipeline. |
 
 ## Change log
 
 - 2026-11-29: T0 website audit and local development checks completed; initial capability register created. Backend support is unverified across the register. No package accepted, client generated, portal shell built or deployment performed.
 - 2026-11-29: Owner confirmed `/admin.flow` on `hirzexa.com` as the customer entry, excluding the internal HIRZEXA dashboard. Updated the architecture and backend handoff with exact namespace boundaries, mount-aware redirects, assets/API paths and scoped session requirements. Backend integration statuses remain unchanged.
 - 2026-11-29: W1 explicitly approved and implemented. Added independent portal, seven page layouts, theme/language/navigation interactions, invitation draft validation, customer states, local ingress and boundary tests. Functional API integration remains blocked and production exposure stays disabled.
+- 2026-11-29: Phase W2 invitation integration preparation completed. Added contract-neutral frontend integration boundaries (`apps/flow-admin/lib/integration/`), multi-recipient validation and deduplication, organization/role/delivery-status UI bindings, and the fail-closed `/admin.flow/invite/accept` verification route. Documented that the Flow backend owns all invitation operations and Resend delivery (preserving corporate Resend strictly for corporate website communications with zero credentials in browser JS or portal runtime). All backend capability rows remain **Blocked — contract** and real invitation sending remains disabled until the approved contracts arrive.
