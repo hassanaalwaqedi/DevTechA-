@@ -78,26 +78,39 @@ function osGuidance(
 }
 
 /**
- * Validates an approved app launch URI (if configured via future agreed contract).
- * Strictly rejects any query string, fragment, token, or unsafe scheme.
+ * Builds the approved Flow v1.3.0 Windows deep-link URI (`hirzexa-flow://team`).
+ *
+ * Security invariants (AUTH_CONTRACT.md §5.2 & INTEGRATION_GUIDE.md §3.1b):
+ * - Strictly allowlists `hirzexa-flow://team` with optional `org` slug and untrusted
+ *   `account` mismatch hint only.
+ * - NEVER includes tokens, JWTs, refresh tokens, auth codes, roles, or URL fragments.
  */
-function sanitizeApprovedLaunchUri(raw: string | null | undefined): string | null {
-  const value = (raw || "").trim();
-  if (!value) return null;
+function buildApprovedNativeDeepLink(options: {
+  orgSlug?: string | null;
+  accountEmail?: string | null;
+  overrideUri?: string | null;
+}): string {
+  const override = (options.overrideUri || "").trim();
   if (
-    value.includes("?") ||
-    value.includes("#") ||
-    /token|jwt|secret|password|auth=/i.test(value)
+    override &&
+    /^hirzexa-flow:\/\/team(?:\/[a-z0-9-]+)?$/i.test(override) &&
+    !override.includes("?") &&
+    !override.includes("#")
   ) {
-    return null;
+    return override;
   }
-  if (!/^[a-z][a-z0-9+.-]*:\/\/[a-z0-9._/-]*$/i.test(value)) {
-    return null;
+
+  const params = new URLSearchParams();
+  const slug = (options.orgSlug || "").trim();
+  if (slug && /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/i.test(slug)) {
+    params.set("org", slug);
   }
-  if (/^(javascript|data|vbscript|file):/i.test(value)) {
-    return null;
+  const email = (options.accountEmail || "").trim().toLowerCase();
+  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    params.set("account", email);
   }
-  return value;
+  const query = params.toString();
+  return query ? `hirzexa-flow://team?${query}` : "hirzexa-flow://team";
 }
 
 function formatRoleDisplay(
@@ -119,8 +132,12 @@ function formatRoleDisplay(
 const OFFICIAL_DOWNLOAD_URL = "https://hirzexa.com/download";
 
 function AppLaunchActions({
+  organizationSlug,
+  accountEmail,
   approvedLaunchUri,
 }: {
+  organizationSlug?: string | null;
+  accountEmail?: string | null;
   approvedLaunchUri?: string | null;
 }) {
   const { t } = usePortal();
@@ -131,17 +148,22 @@ function AppLaunchActions({
     setOs(detectClientOS());
   }, []);
 
-  const safeLaunchUri = sanitizeApprovedLaunchUri(approvedLaunchUri);
+  const deepLink = buildApprovedNativeDeepLink({
+    orgSlug: organizationSlug,
+    accountEmail,
+    overrideUri: approvedLaunchUri,
+  });
   const guidance = osGuidance(os, t);
+  const supportsDirectProtocol = os === "windows" || os === "other";
 
   function handleOpenApp() {
-    if (safeLaunchUri) {
-      // Explicit user-initiated launch; never include tokens or claim installation detection.
-      window.location.href = safeLaunchUri;
+    if (supportsDirectProtocol) {
+      // Explicit user-initiated launch via approved v1.3.0 Windows protocol (zero tokens).
+      // Never claim installation was detected; always present the download fallback.
       setLaunchNotice(
         t(
-          "Launch requested. If HIRZEXA Flow did not open automatically, open the installed app or use the official download page below.",
-          "تم إرسال طلب الفتح. إذا لم يفتح هيرزيكسا فلو تلقائيًا، افتح التطبيق المثبّت أو استخدم صفحة التحميل الرسمية أدناه.",
+          "Attempted to open HIRZEXA Flow on your device. If the app did not open, install or update it from the official download page below.",
+          "تمت محاولة فتح هيرزيكسا فلو على جهازك. إذا لم يفتح التطبيق، قم بتثبيته أو تحديثه من صفحة التحميل الرسمية أدناه.",
         ),
       );
       return;
@@ -149,8 +171,8 @@ function AppLaunchActions({
 
     setLaunchNotice(
       t(
-        "Automatic app launching is awaiting the registered HIRZEXA Flow desktop/mobile link protocol. Open HIRZEXA Flow directly on your device, or download the verified release below.",
-        "الفتح التلقائي للتطبيق بانتظار اعتماد بروتوكول الربط الرسمي لتطبيق هيرزيكسا فلو. افتح التطبيق مباشرة على جهازك أو حمّل الإصدار الموثق أدناه.",
+        `Direct app launching is currently supported on Windows (${guidance.platform} support is planned). Use the official download page below for platform availability.`,
+        `الفتح المباشر للتطبيق مدعوم حاليًا على ويندوز (دعم ${guidance.platform} قيد التخطيط). استخدم صفحة التحميل الرسمية أدناه لمعرفة التوفر.`,
       ),
     );
   }
@@ -158,10 +180,22 @@ function AppLaunchActions({
   return (
     <div className="member-app-actions">
       <div className="actions">
-        <Button primary onClick={handleOpenApp}>
-          <ExternalLink size={16} />
-          {t("Open HIRZEXA Flow", "فتح هيرزيكسا فلو")}
-        </Button>
+        {supportsDirectProtocol ? (
+          <a
+            href={deepLink}
+            className="button primary"
+            data-launch-uri={deepLink}
+            onClick={handleOpenApp}
+          >
+            <ExternalLink size={16} />
+            {t("Open HIRZEXA Flow", "فتح هيرزيكسا فلو")}
+          </a>
+        ) : (
+          <Button primary onClick={handleOpenApp}>
+            <ExternalLink size={16} />
+            {t("Open HIRZEXA Flow", "فتح هيرزيكسا فلو")}
+          </Button>
+        )}
         <a
           href={OFFICIAL_DOWNLOAD_URL}
           className="button"
@@ -185,12 +219,14 @@ function AppLaunchActions({
 
 export function MemberOnboardingView({
   organizationName,
+  organizationSlug,
   role,
   userEmail,
   approvedLaunchUri,
   adminOrgSlug,
 }: {
   organizationName: string;
+  organizationSlug?: string | null;
   role: string;
   userEmail: string;
   approvedLaunchUri?: string | null;
@@ -265,7 +301,11 @@ export function MemberOnboardingView({
           </p>
         </div>
 
-        <AppLaunchActions approvedLaunchUri={approvedLaunchUri} />
+        <AppLaunchActions
+          organizationSlug={organizationSlug}
+          accountEmail={userEmail}
+          approvedLaunchUri={approvedLaunchUri}
+        />
 
         <div className="member-card-footer">
           {adminOrgSlug ? (
@@ -425,7 +465,11 @@ export function MemberAccessDeniedView({
             </a>
           </div>
         ) : (
-          <AppLaunchActions approvedLaunchUri={approvedLaunchUri} />
+          <AppLaunchActions
+            organizationSlug={null}
+            accountEmail={userEmail}
+            approvedLaunchUri={approvedLaunchUri}
+          />
         )}
 
         <div className="member-card-footer">

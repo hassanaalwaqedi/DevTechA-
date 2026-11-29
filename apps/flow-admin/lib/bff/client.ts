@@ -222,6 +222,7 @@ export function setMemberJoinedCookie(
   payload: {
     organization_id: string;
     organization_name: string;
+    organization_slug?: string;
     role: string;
     joined_at: string;
     user_id: string;

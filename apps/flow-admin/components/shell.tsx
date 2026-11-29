@@ -447,7 +447,10 @@ export function PortalShell({
   }
 
   const isStandaloneMemberView =
-    pathname === "/member/welcome" || initialShellMode === "member_only";
+    pathname === "/member/welcome" ||
+    pathname === "/invitations/accept" ||
+    pathname === "/invite/accept" ||
+    initialShellMode === "member_only";
 
   // Permission-aware navigation: authenticated users ONLY see sections permitted by live backend permissions.
   const visibleNavigation = identity
@@ -594,7 +597,7 @@ export function PortalShell({
                     ? status === "loading"
                       ? t("Loading…", "جارٍ التحميل…")
                       : activeOrganization?.roleLabel ||
-                        t("Create or join a team", "أنشئ فريقًا أو انضم")
+                      t("Create or join a team", "أنشئ فريقًا أو انضم")
                     : t("Not connected", "غير متصلة")}
                 </small>
               </span>
@@ -806,9 +809,9 @@ export function PortalShell({
                       {identity
                         ? identity.email
                         : t(
-                            "Sign in with your Flow account to manage your organization.",
-                            "سجّل الدخول بحساب فلو لإدارة مؤسستك.",
-                          )}
+                          "Sign in with your Flow account to manage your organization.",
+                          "سجّل الدخول بحساب فلو لإدارة مؤسستك.",
+                        )}
                     </p>
                     <Link
                       href="/access"

@@ -17,10 +17,14 @@ interface AcceptUpstreamPayload {
   invitation_id: string;
   organization_id: string;
   organization_name: string;
+  organization_slug?: string | null;
   role: string;
   status: string;
   membership_id: string;
   joined_at: string;
+  admin_portal_eligible?: boolean;
+  recommended_next_step?: "admin_portal" | "member_onboarding";
+  native_app_deep_link?: string | null;
 }
 
 export async function POST(request: Request) {
@@ -84,25 +88,42 @@ export async function POST(request: Request) {
   }
 
   const accepted = call.result.data;
-  // Determine post-acceptance destination from authoritative live backend permissions (never role string alone).
+  // Use authoritative v1.3.0 admin_portal_eligible when provided, verified by live /roles check.
   let hasAdminAccess = false;
-  const rolesCall = await flowAuthedRequest<{ my_permissions?: string[] }>(
-    call.session,
-    `/api/v1/organizations/${encodeURIComponent(accepted.organization_id)}/roles`,
-  );
-  if (rolesCall.result.ok && rolesCall.result.data) {
-    hasAdminAccess = hasAdminPortalAccess(
-      rolesCall.result.data.my_permissions,
-      "active",
+  let rolesRefreshed = false;
+  let latestSession = call.session;
+  if (typeof accepted.admin_portal_eligible === "boolean") {
+    hasAdminAccess = accepted.admin_portal_eligible;
+  } else {
+    const rolesCall = await flowAuthedRequest<{ my_permissions?: string[] }>(
+      call.session,
+      `/api/v1/organizations/${encodeURIComponent(accepted.organization_id)}/roles`,
     );
+    rolesRefreshed = rolesCall.refreshed;
+    latestSession = rolesCall.session;
+    if (rolesCall.result.ok && rolesCall.result.data) {
+      hasAdminAccess = hasAdminPortalAccess(
+        rolesCall.result.data.my_permissions,
+        "active",
+      );
+    }
   }
 
-  const postAcceptDestination = hasAdminAccess ? "/" : "/member/welcome";
+  const orgSlug = accepted.organization_slug || null;
+  const postAcceptDestination = hasAdminAccess
+    ? orgSlug
+      ? `/orgs/${encodeURIComponent(orgSlug)}`
+      : "/"
+    : "/member/welcome";
 
   const response = NextResponse.json(
     {
       ...accepted,
       has_admin_access: hasAdminAccess,
+      admin_portal_eligible: hasAdminAccess,
+      recommended_next_step: hasAdminAccess
+        ? "admin_portal"
+        : "member_onboarding",
       post_accept_destination: postAcceptDestination,
     },
     { status: 200, headers: portalSecurityHeaders() },
@@ -114,16 +135,17 @@ export async function POST(request: Request) {
       {
         organization_id: accepted.organization_id,
         organization_name: accepted.organization_name,
+        organization_slug: orgSlug || undefined,
         role: accepted.role,
         joined_at: accepted.joined_at,
-        user_id: call.session.user.id,
+        user_id: latestSession.user.id,
       },
       request,
     );
   }
 
-  if (refreshed || call.refreshed || rolesCall.refreshed) {
-    setPortalSessionCookie(response, rolesCall.session, request);
+  if (refreshed || call.refreshed || rolesRefreshed) {
+    setPortalSessionCookie(response, latestSession, request);
   }
   return response;
 }

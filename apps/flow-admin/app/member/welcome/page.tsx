@@ -38,6 +38,7 @@ export default async function MemberWelcomePage() {
   return (
     <MemberOnboardingView
       organizationName={state.organization.name}
+      organizationSlug={state.organization.slug}
       role={state.organization.role}
       userEmail={state.user.email}
       approvedLaunchUri={approvedLaunchUri}

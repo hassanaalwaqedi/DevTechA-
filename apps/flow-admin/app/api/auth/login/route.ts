@@ -25,6 +25,10 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const portalBase = getPortalBaseUrl(request.url);
   const returnTo = sanitizePortalReturnPath(url.searchParams.get("returnTo"));
+  const rawLoginHint = (url.searchParams.get("loginHint") || "").trim().toLowerCase();
+  const loginHint = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawLoginHint)
+    ? rawLoginHint
+    : null;
 
   const configResult = await flowApiRequest<PortalAuthConfig>(
     "/api/v1/auth/portal/config",
@@ -59,6 +63,9 @@ export async function GET(request: Request) {
   authorizeUrl.searchParams.set("redirect_to", callbackWithState.toString());
   authorizeUrl.searchParams.set("code_challenge", codeChallenge);
   authorizeUrl.searchParams.set("code_challenge_method", "S256");
+  if (loginHint) {
+    authorizeUrl.searchParams.set("login_hint", loginHint);
+  }
 
   const preAuth: SealedOAuthState = {
     state,

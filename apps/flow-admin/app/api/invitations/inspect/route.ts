@@ -18,16 +18,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const { session, refreshed, invalidated } = await resolvePortalSession(request);
-  if (!session) {
-    const res = NextResponse.json(
-      { error: { code: "unauthenticated", message: "Flow sign-in is required." } },
-      { status: 401, headers: portalSecurityHeaders() },
-    );
-    if (invalidated) clearPortalSessionCookie(res, request);
-    return res;
-  }
-
   let body: { token?: unknown };
   try {
     body = (await request.json()) as { token?: unknown };
@@ -44,6 +34,39 @@ export async function POST(request: Request) {
       { error: { code: "invalid_token", message: "Invitation token is required." } },
       { status: 400, headers: portalSecurityHeaders() },
     );
+  }
+
+  const { session, refreshed, invalidated } = await resolvePortalSession(request);
+  if (!session) {
+    // Support future unauthenticated preview endpoint if/when exposed by Flow API without consuming the token.
+    const publicPreview = await flowApiRequest("/api/v1/invitations/preview", {
+      method: "POST",
+      body: { token },
+      timeoutMs: 8000,
+    });
+    if (publicPreview.ok && publicPreview.data) {
+      const res = NextResponse.json(
+        {
+          authenticated: false,
+          preview_available: true,
+          preview: publicPreview.data,
+        },
+        { status: 200, headers: portalSecurityHeaders() },
+      );
+      if (invalidated) clearPortalSessionCookie(res, request);
+      return res;
+    }
+
+    const res = NextResponse.json(
+      {
+        authenticated: false,
+        preview_available: false,
+        error: { code: "unauthenticated", message: "Flow sign-in is required to inspect this invitation." },
+      },
+      { status: 401, headers: portalSecurityHeaders() },
+    );
+    if (invalidated) clearPortalSessionCookie(res, request);
+    return res;
   }
 
   const upstream = await flowApiRequest("/api/v1/invitations/inspect", {

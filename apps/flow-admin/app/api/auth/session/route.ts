@@ -35,6 +35,9 @@ export async function GET(request: Request) {
             teams_enabled: configResult.data.teams_enabled,
             auth_provider_mode: configResult.data.auth_provider_mode,
             token_audience: configResult.data.token_audience,
+            supabase_email_auth_enabled: Boolean(
+              configResult.data.supabase_email_auth_enabled,
+            ),
           }
         : null,
     },

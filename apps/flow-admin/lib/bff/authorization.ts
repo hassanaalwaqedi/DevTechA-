@@ -34,6 +34,7 @@ export const ALL_ADMIN_SECTIONS: readonly AdminSection[] = [
  * administration in the Flow Admin Portal.
  */
 export const ADMIN_PORTAL_PERMISSIONS: ReadonlySet<string> = new Set([
+  "admin_portal:access",
   "org:update",
   "org:archive",
   "org:transfer_ownership",

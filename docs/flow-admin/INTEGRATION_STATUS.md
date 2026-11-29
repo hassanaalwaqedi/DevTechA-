@@ -4,19 +4,19 @@ Updated: 29 November 2026 (Europe/Istanbul). Owner: website engineering. Backend
 
 ## Contract intake
 
-Approved Flow Teams integration contract package **`v1.2.0`** received from `C:/Users/Hassan/Hirzexa-flow/docs/integration/teams/` and verified against live staging (`https://hirzexa-flow-api.onrender.com`, `status: ready`, `teams_enabled: true`, `email_delivery_provider: resend`, `email_delivery_configured: true`).
+Approved Flow Teams integration contract package **`v1.3.0`** (Flow commit `b127c70`, superseding `v1.2.0`) received from `C:/Users/Hassan/Hirzexa-flow/docs/integration/teams/`. Live staging (`https://hirzexa-flow-api.onrender.com`, `status: ready`, `teams_enabled: true`, `email_delivery_provider: resend`, `email_delivery_configured: true`) is online; confirm `v1.3.0` rollout on Render staging so `native_app_launch` and `admin_portal_eligible` are served live.
 
 | Artifact | Receipt | Version/approval | Consequence |
 | --- | --- | --- | --- |
-| `openapi.json` | Received | `v1.2.0` (API `0.4.0`) | Exact portal auth, organizations, RBAC roles, members, entitlements, and invitation operations implemented in portal BFF. |
-| `AUTH_CONTRACT.md` | Received | `v1.2.0` | Standards-based OAuth2 PKCE S256 BFF flow (`/admin.flow/api/auth/login`, `/admin.flow/auth/callback`, `/admin.flow/api/auth/session`, `/admin.flow/api/auth/logout`) implemented with host-only `Path=/admin.flow` HttpOnly cookie `hirzexa_flow_portal_sid`. |
-| `RBAC_MATRIX.md` | Received | `v1.2.0` | Live role discovery (`GET /api/v1/organizations/{org_id}/roles`) and permission-gated UI controls implemented; server-side enforcement authoritative. |
-| `TEAM_DATA_MODEL.md` | Received | `v1.2.0` | Two-phase outbox delivery statuses (`queued`/`sent`/`failed`/`suppressed_test`/`suppressed_dev_guard`) and organization/seat/invitation models mapped cleanly. |
-| `INTEGRATION_GUIDE.md` | Received | `v1.2.0` | Staging base URL `https://hirzexa-flow-api.onrender.com` configured via server-side `FLOW_API_BASE_URL`. |
-| `INTEGRATION_STATUS.md` from backend | Received | `v1.2.0` | Backend implemented capabilities verified against portal BFF routes. |
-| `CHANGELOG.md` | Not separately packaged | Covered in `v1.2.0` docs | Contract compatibility pinned to `v1.2.0`. |
+| `openapi.json` | Received | `v1.3.0` (API `0.4.0`) | Exact portal auth, email auth (`POST /api/v1/auth/supabase/email`), organizations, RBAC roles, members, entitlements, and invitation operations implemented in portal BFF. |
+| `AUTH_CONTRACT.md` | Received | `v1.3.0` | Standards-based OAuth2 PKCE S256 BFF flow (`/admin.flow/api/auth/login` with optional `login_hint`, `/admin.flow/auth/callback`, `/admin.flow/api/auth/email`, `/admin.flow/api/auth/session`, `/admin.flow/api/auth/logout`) implemented with host-only `Path=/admin.flow` HttpOnly cookie `hirzexa_flow_portal_sid`. Approved native deep link `hirzexa-flow://team?org=<slug>&account=<encoded_email>` wired with zero tokens/fragments. |
+| `RBAC_MATRIX.md` | Received | `v1.3.0` | Server-side route guard, `admin_portal:access` + authoritative permission checks (`GET /api/v1/organizations/{org_id}/roles`), deny-by-default SSR/API authorization, and member onboarding isolation (`/admin.flow/member/welcome`). |
+| `TEAM_DATA_MODEL.md` | Received | `v1.3.0` | Two-phase outbox delivery statuses (`queued`/`sent`/`failed`/`suppressed_test`/`suppressed_dev_guard`) and organization/seat/invitation models mapped cleanly. |
+| `INTEGRATION_GUIDE.md` | Received | `v1.3.0` | Staging base URL `https://hirzexa-flow-api.onrender.com` configured via server-side `FLOW_API_BASE_URL`; standalone invitation onboarding (`/admin.flow/invitations/accept` and `/admin.flow/invite/accept`) and member welcome (`/admin.flow/member/welcome`) aligned to `v1.3.0`. |
+| `INTEGRATION_STATUS.md` from backend | Received | `v1.3.0` | Backend implemented capabilities verified against portal BFF routes. |
+| `CHANGELOG.md` | Not separately packaged | Covered in `v1.3.0` docs | Contract compatibility updated to `v1.3.0` with backward compatibility for `v1.2.0` staging payloads. |
 
-Approved package version: **`1.2.0`**. Live staging origin: **`https://hirzexa-flow-api.onrender.com`**. Live interactive OAuth + Resend delivery test requires an authorized Flow test account sign-in in the browser; automated BFF, routing, CSRF, cookie/env isolation, and build verification are run locally before any production deploy approval.
+Approved package version: **`1.3.0`**. Live staging origin: **`https://hirzexa-flow-api.onrender.com`**. Automated onboarding, RBAC security, E2E BFF, production routing, CSRF, cookie/env isolation, and build verification suites pass locally before production deploy approval.
 
 ## Status rules
 
