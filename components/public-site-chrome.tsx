@@ -5,6 +5,7 @@ import { VisitorTracker } from "@/components/visitor-tracker";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
 import type { Locale } from "@/lib/locale";
 import { FlowHeader, FlowFooter } from "@/components/flow/chrome";
+import { isCorporateAdminPath, isFlowAdminPath } from "@/lib/admin-route-boundary";
 
 /**
  * Isolates public marketing navigation, booking widgets, cookie banner, visitor tracker,
@@ -19,7 +20,7 @@ export function PublicSiteChrome({
 }) {
   const pathname = usePathname();
   const isStandaloneApp =
-    pathname?.startsWith("/admin") ||
+    isCorporateAdminPath(pathname || "") || isFlowAdminPath(pathname || "") ||
     pathname?.startsWith("/interview") ||
     pathname === "/book";
 

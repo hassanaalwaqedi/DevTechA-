@@ -1,5 +1,6 @@
 import "server-only";
 import type { AuthActor, RoleKey } from "@/lib/rbac";
+import { safeCorporateReturnPath } from "@/lib/admin-route-boundary";
 
 export type MfaAssuranceLevel = "aal1" | "aal2" | null;
 export type MfaEnforcementMode = "enrolled_only" | "required";
@@ -125,13 +126,8 @@ export function evaluateMfaPolicy(input: {
 
 /**
  * Prevents open redirects via `?next=` parameters on login and MFA pages.
- * Allows strictly relative internal `/admin...` paths.
+ * Allows strictly relative internal `/admin` and `/admin/*` paths.
  */
 export function sanitizeAdminNextPath(raw: string | null | undefined): string {
-  const value = (raw || "").trim();
-  if (!value.startsWith("/admin")) return "/admin";
-  if (value.startsWith("//") || value.includes("\\") || value.includes("\r") || value.includes("\n")) {
-    return "/admin";
-  }
-  return value;
+  return safeCorporateReturnPath(raw);
 }

@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import { HIRZEXA_BRAND } from "@/lib/brand";
+import { safeCorporateReturnPath } from "@/lib/admin-route-boundary";
 
 export default function AdminLoginPage() {
   const [nextPath, setNextPath] = useState("/admin");
@@ -15,12 +16,7 @@ export default function AdminLoginPage() {
   useEffect(() => {
     const requestedPath =
       new URLSearchParams(window.location.search).get("next") || "/admin";
-    const safeNext =
-      requestedPath.startsWith("/admin") &&
-      !requestedPath.startsWith("//") &&
-      !requestedPath.includes("\\")
-        ? requestedPath
-        : "/admin";
+    const safeNext = safeCorporateReturnPath(requestedPath);
     setNextPath(safeNext);
   }, []);
 

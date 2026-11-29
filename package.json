@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "set NEXT_DIST_DIR=.next-dev&& next dev",
+    "dev:website": "node scripts/dev-website.mjs",
+    "build:flow-admin": "npm --prefix apps/flow-admin run build",
+    "test:flow-admin": "node scripts/verify-flow-admin.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
