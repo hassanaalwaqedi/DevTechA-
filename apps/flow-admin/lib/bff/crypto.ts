@@ -5,7 +5,7 @@ import {
   randomBytes,
   timingSafeEqual,
 } from "node:crypto";
-import { PORTAL_BASE_PATH } from "./config";
+import { PORTAL_BASE_PATH, PORTAL_TOKEN_AUDIENCE } from "./config";
 
 let ephemeralFallbackKey: Buffer | null = null;
 
@@ -113,4 +113,37 @@ export function sanitizePortalReturnPath(raw: string | null | undefined): string
   } catch {
     return fallback;
   }
+}
+
+/**
+ * Verifies that an access token carries the portal-scoped JWT audience
+ * (`aud === "hirzexa-flow-portal"`). Rejects native-client JWTs
+ * (`aud === "hirzexa-flow-client"`) or malformed JWT payloads so desktop/mobile
+ * tokens can never be sealed or used as unrestricted portal credentials.
+ *
+ * Cryptographic signature verification remains authoritative in Repository A.
+ */
+export function isValidPortalAccessToken(accessToken: string | undefined | null): boolean {
+  if (!accessToken || typeof accessToken !== "string") return false;
+  const trimmed = accessToken.trim();
+  if (!trimmed) return false;
+  const segments = trimmed.split(".");
+  if (segments.length === 3) {
+    try {
+      const payloadJson = Buffer.from(segments[1], "base64url").toString("utf8");
+      const claims = JSON.parse(payloadJson) as { aud?: unknown };
+      if (typeof claims.aud === "string") {
+        return claims.aud === PORTAL_TOKEN_AUDIENCE;
+      }
+      if (Array.isArray(claims.aud)) {
+        return claims.aud.includes(PORTAL_TOKEN_AUDIENCE);
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }
+  // In production, Flow API strictly issues 3-segment JWTs with aud="hirzexa-flow-portal".
+  // Allow opaque non-JWT tokens only in local test/dev harnesses.
+  return process.env.NODE_ENV !== "production";
 }

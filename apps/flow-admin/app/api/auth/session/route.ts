@@ -38,6 +38,16 @@ export async function GET(request: Request) {
             supabase_email_auth_enabled: Boolean(
               configResult.data.supabase_email_auth_enabled,
             ),
+            supabase_email_otp_enabled: Boolean(
+              configResult.data.supabase_email_otp_enabled,
+            ),
+            supabase_magic_link_enabled: Boolean(
+              configResult.data.supabase_magic_link_enabled,
+            ),
+            magic_link_ui_enabled: Boolean(
+              configResult.data.supabase_magic_link_enabled &&
+                process.env.FLOW_PORTAL_MAGIC_LINK_VERIFIED === "true",
+            ),
           }
         : null,
     },

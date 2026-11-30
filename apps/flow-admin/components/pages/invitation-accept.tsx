@@ -1,20 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   AlertCircle,
   CheckCircle2,
+  KeyRound,
   LockKeyhole,
   LogOut,
   MailCheck,
+  RefreshCw,
   ShieldCheck,
 } from "lucide-react";
 import { usePortal } from "../context";
 import { Badge, Button, DataState, Panel } from "../ui";
-
-const EPHEMERAL_STORAGE_KEY = "hirzexa_flow_pending_invite_token";
 
 interface SessionPayload {
   authenticated: boolean;
@@ -25,27 +25,55 @@ interface SessionPayload {
   } | null;
   portal_config?: {
     supabase_email_auth_enabled?: boolean;
+    supabase_email_otp_enabled?: boolean;
+    supabase_magic_link_enabled?: boolean;
+    magic_link_ui_enabled?: boolean;
     auth_provider_mode?: string;
   } | null;
 }
 
-interface InspectPayload {
-  id: string;
-  organization_id: string;
+interface InvitationAuthOptions {
+  google_oauth_enabled?: boolean;
+  google_authorize_url?: string | null;
+  email_password_enabled?: boolean;
+  magic_link_enabled?: boolean;
+  email_otp_enabled?: boolean;
+}
+
+interface PreviewPayload {
+  status: "pending" | "accepted" | "rejected" | "revoked" | "expired";
+  is_actionable: boolean;
   organization_name: string;
-  organization_slug?: string | null;
-  role: string;
+  organization_slug: string;
+  organization_status: string;
   invited_email: string;
-  status: string;
-  expires_at?: string | null;
+  role: string;
+  role_label: string;
+  expires_at: string;
+  auth_state: "authenticated_match" | "authenticated_mismatch" | "unauthenticated";
+  current_user_email?: string | null;
   email_matches_current_user?: boolean;
+  can_accept_directly?: boolean;
+  recommended_auth_action:
+    | "accept_directly"
+    | "switch_account"
+    | "sign_in"
+    | "create_account"
+    | "none";
+  account_exists?: boolean | null;
+  existing_auth_providers?: string[];
+  auth_options?: InvitationAuthOptions;
+  admin_portal_eligible_on_accept?: boolean;
+  expected_post_accept_destination?: "admin_portal" | "member_onboarding";
+  native_app_deep_link?: string;
+  pending_intent?: "view" | "accept" | "decline";
+  has_continuation_token?: boolean;
 }
 
 type FlowPhase =
   | "initializing"
   | "missing_token"
   | "unauthenticated"
-  | "inspecting"
   | "ready"
   | "email_mismatch"
   | "inactive_invitation"
@@ -53,6 +81,8 @@ type FlowPhase =
   | "accepted"
   | "rejected"
   | "error";
+
+type AuthMethod = "otp" | "password";
 
 function extractTokenFromHash(hash: string): string | null {
   const cleaned = hash.startsWith("#") ? hash.slice(1) : hash;
@@ -64,6 +94,7 @@ function extractTokenFromHash(hash: string): string | null {
 
 function formatRoleLabel(
   role: string,
+  roleLabel: string | undefined,
   t: (en: string, ar: string) => string,
 ): string {
   switch (role.toLowerCase()) {
@@ -74,147 +105,335 @@ function formatRoleLabel(
     case "member":
       return t("Member", "عضو");
     default:
-      return role;
+      return roleLabel || role;
   }
+}
+
+function SixDigitOtpInput({
+  value,
+  onChange,
+  disabled,
+  ariaLabel,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  disabled?: boolean;
+  ariaLabel: string;
+}) {
+  const refs = useRef<Array<HTMLInputElement | null>>([]);
+  const digits = Array.from({ length: 6 }, (_, i) => value[i] || "");
+
+  function setAt(index: number, raw: string) {
+    const cleaned = raw.replace(/[^0-9]/g, "");
+    if (!cleaned) {
+      const arr = [...digits];
+      arr[index] = "";
+      onChange(arr.join(""));
+      return;
+    }
+    if (cleaned.length > 1) {
+      const pasted = cleaned.slice(0, 6);
+      onChange(pasted);
+      const targetIdx = Math.min(pasted.length, 5);
+      refs.current[targetIdx]?.focus();
+      return;
+    }
+    const arr = [...digits];
+    arr[index] = cleaned;
+    onChange(arr.join(""));
+    if (index < 5) {
+      refs.current[index + 1]?.focus();
+    }
+  }
+
+  function handleKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !digits[index] && index > 0) {
+      refs.current[index - 1]?.focus();
+    } else if (e.key === "ArrowLeft" && index > 0) {
+      refs.current[index - 1]?.focus();
+    } else if (e.key === "ArrowRight" && index < 5) {
+      refs.current[index + 1]?.focus();
+    }
+  }
+
+  return (
+    <div className="otp-digit-grid" dir="ltr" role="group" aria-label={ariaLabel}>
+      {digits.map((digit, index) => (
+        <input
+          key={index}
+          ref={(el) => {
+            refs.current[index] = el;
+          }}
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          autoComplete={index === 0 ? "one-time-code" : "off"}
+          maxLength={6}
+          value={digit}
+          disabled={disabled}
+          aria-label={`${ariaLabel} ${index + 1}`}
+          className="otp-digit-box"
+          onChange={(e) => setAt(index, e.target.value)}
+          onKeyDown={(e) => handleKeyDown(index, e)}
+          onPaste={(e) => {
+            e.preventDefault();
+            const text = e.clipboardData.getData("text");
+            setAt(0, text);
+          }}
+        />
+      ))}
+    </div>
+  );
 }
 
 export function InvitationAcceptFlow() {
   const { t, locale } = usePortal();
   const [phase, setPhase] = useState<FlowPhase>("initializing");
-  const [token, setToken] = useState<string | null>(null);
   const [session, setSession] = useState<SessionPayload | null>(null);
-  const [preview, setPreview] = useState<InspectPayload | null>(null);
+  const [preview, setPreview] = useState<PreviewPayload | null>(null);
+  const [pendingIntent, setPendingIntent] = useState<"view" | "accept" | "decline">("view");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [acceptedOrgName, setAcceptedOrgName] = useState<string | null>(null);
   const [acceptedOrgSlug, setAcceptedOrgSlug] = useState<string | null>(null);
 
-  // Streamlined inline Email sign-in / account creation state
-  const [authMode, setAuthMode] = useState<"sign_in" | "sign_up">("sign_in");
-  const [emailInput, setEmailInput] = useState("");
+  // Auth panel state
+  const [authPanelExpanded, setAuthPanelExpanded] = useState(false);
+  const [authMethod, setAuthMethod] = useState<AuthMethod>("otp");
+
+  // Inline 6-digit Email OTP state
+  const [otpRequested, setOtpRequested] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(0);
+  const [otpNotice, setOtpNotice] = useState<string | null>(null);
+  const [otpError, setOtpError] = useState<string | null>(null);
+
+  // Streamlined Email+Password state (secondary fallback)
+  const [passwordMode, setPasswordMode] = useState<"sign_in" | "sign_up">("sign_in");
   const [passwordInput, setPasswordInput] = useState("");
   const [displayNameInput, setDisplayNameInput] = useState("");
-  const [authSubmitting, setAuthSubmitting] = useState(false);
-  const [authNotice, setAuthNotice] = useState<string | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [passwordSubmitting, setPasswordSubmitting] = useState(false);
+  const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
-  const runAuthenticatedInspect = useCallback(
-    async (activeToken: string) => {
-      setPhase("inspecting");
+  const authBoxRef = useRef<HTMLDivElement | null>(null);
+  const autoResumedRef = useRef(false);
+
+  // Cooldown timer for OTP resend & 429 rate-limit handling
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const id = window.setInterval(() => {
+      setOtpCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [otpCooldown]);
+
+  const executeRespond = useCallback(
+    async (action: "accept" | "reject") => {
+      setPhase("submitting");
       setErrorMessage(null);
-      const inspectRes = await fetch("/admin.flow/api/invitations/inspect", {
+      try {
+        const res = await fetch(
+          action === "accept"
+            ? "/admin.flow/api/invitations/accept"
+            : "/admin.flow/api/invitations/reject",
+          {
+            method: "POST",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          },
+        );
+        const body = await res.json();
+        if (!res.ok) {
+          const code = body?.error?.code || "";
+          if (code === "invitation_email_mismatch") {
+            setPhase("email_mismatch");
+            return;
+          }
+          if (
+            code === "invitation_already_used" ||
+            code === "invitation_expired" ||
+            code === "invitation_revoked"
+          ) {
+            setPreview((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    is_actionable: false,
+                    status:
+                      code === "invitation_expired"
+                        ? "expired"
+                        : code === "invitation_revoked"
+                          ? "revoked"
+                          : "accepted",
+                  }
+                : prev,
+            );
+            setPhase("inactive_invitation");
+            return;
+          }
+          setErrorMessage(
+            body?.error?.message ||
+              t(
+                "Could not process this invitation. Please try again.",
+                "تعذّرت معالجة هذه الدعوة. يرجى المحاولة مرة أخرى.",
+              ),
+          );
+          setPhase("error");
+          return;
+        }
+
+        if (action === "accept") {
+          const orgName =
+            body.organization_name || preview?.organization_name || "Organization";
+          const destination =
+            typeof body.post_accept_destination === "string"
+              ? body.post_accept_destination
+              : body.admin_portal_eligible
+                ? body.organization_slug
+                  ? `/orgs/${encodeURIComponent(body.organization_slug)}`
+                  : "/"
+                : "/member/welcome";
+          setAcceptedOrgName(orgName);
+          setAcceptedOrgSlug(body.organization_slug || preview?.organization_slug || null);
+          setPhase("accepted");
+          window.location.assign(`/admin.flow${destination}`);
+        } else {
+          setPhase("rejected");
+        }
+      } catch {
+        setErrorMessage(
+          t(
+            "Unable to reach the HIRZEXA Flow service right now.",
+            "تعذّر الاتصال بخدمة هيرزيكسا فلو حاليًا.",
+          ),
+        );
+        setPhase("error");
+      }
+    },
+    [preview?.organization_name, preview?.organization_slug, t],
+  );
+
+  const loadPreview = useCallback(
+    async (options?: { token?: string | null; intent?: "view" | "accept" | "decline" }) => {
+      const payload: Record<string, string> = {};
+      if (options?.token) payload.token = options.token;
+      if (options?.intent) payload.intent = options.intent;
+
+      const res = await fetch("/admin.flow/api/invitations/preview", {
         method: "POST",
         credentials: "same-origin",
         cache: "no-store",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: activeToken }),
+        body: JSON.stringify(payload),
       });
-      const inspectBody = await inspectRes.json();
+      const body = await res.json();
 
-      if (!inspectRes.ok) {
+      if (!res.ok) {
+        if (res.status === 400 && body?.error?.code === "missing_invitation_token") {
+          setPhase("missing_token");
+          return null;
+        }
+        if (res.status === 429) {
+          const retry = Number(body?.retry_after_seconds) || 60;
+          setErrorMessage(
+            t(
+              `Too many requests. Please wait ${retry} seconds and reload this invitation link.`,
+              `تم إرسال طلبات كثيرة. يرجى الانتظار ${retry} ثانية ثم إعادة تحميل رابط الدعوة.`,
+            ),
+          );
+          setPhase("error");
+          return null;
+        }
         setErrorMessage(
-          inspectBody?.error?.message ||
+          body?.error?.message ||
             t(
               "This invitation link could not be verified or is no longer active.",
               "تعذّر التحقق من رابط الدعوة أو لم يعد نشطًا.",
             ),
         );
         setPhase("error");
-        return;
+        return null;
       }
 
-      const inspected = inspectBody as InspectPayload;
-      setPreview(inspected);
-      if (inspected.invited_email) {
-        setEmailInput(inspected.invited_email);
-      }
+      const data = body as PreviewPayload;
+      setPreview(data);
+      const resolvedIntent = data.pending_intent || "view";
+      setPendingIntent(resolvedIntent);
 
-      if (inspected.status !== "pending") {
-        setPhase("inactive_invitation");
-      } else if (!inspected.email_matches_current_user) {
-        setPhase("email_mismatch");
+      if (data.recommended_auth_action === "create_account" || data.account_exists === false) {
+        setPasswordMode("sign_up");
       } else {
-        setPhase("ready");
+        setPasswordMode("sign_in");
       }
+
+      // Prioritize inline 6-digit OTP when enabled by backend
+      if (data.auth_options?.email_otp_enabled === false && data.auth_options?.email_password_enabled) {
+        setAuthMethod("password");
+      } else {
+        setAuthMethod("otp");
+      }
+
+      if (!data.is_actionable || data.status !== "pending") {
+        setPhase("inactive_invitation");
+        return data;
+      }
+
+      if (data.auth_state === "authenticated_mismatch") {
+        setPhase("email_mismatch");
+        return data;
+      }
+
+      if (data.auth_state === "authenticated_match") {
+        // Only auto-resume acceptance when the user already explicitly initiated acceptance.
+        if (resolvedIntent === "accept" && !autoResumedRef.current) {
+          autoResumedRef.current = true;
+          await executeRespond("accept");
+          return data;
+        }
+        if (resolvedIntent === "decline" && !autoResumedRef.current) {
+          autoResumedRef.current = true;
+          await executeRespond("reject");
+          return data;
+        }
+        setPhase("ready");
+        return data;
+      }
+
+      setPhase("unauthenticated");
+      return data;
     },
-    [t],
+    [executeRespond, t],
   );
 
   useEffect(() => {
     let active = true;
 
     // 1. Extract token strictly from URL fragment (#token=...) and strip immediately.
-    // Opening via GET never consumes or accepts the invitation (scanner-safe).
+    // Raw token is NEVER stored in localStorage/sessionStorage or URL query strings.
     let extracted: string | null = null;
     if (typeof window !== "undefined") {
       extracted = extractTokenFromHash(window.location.hash);
       if (window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname);
       }
-      if (!extracted) {
-        try {
-          const restored = window.sessionStorage.getItem(EPHEMERAL_STORAGE_KEY);
-          if (restored) {
-            extracted = restored;
-            window.sessionStorage.removeItem(EPHEMERAL_STORAGE_KEY);
-          }
-        } catch {
-          // Ignore storage unavailability.
-        }
-      }
     }
-
-    if (active) setToken(extracted);
 
     async function bootstrap() {
       try {
-        const res = await fetch("/admin.flow/api/auth/session", {
+        const sessionRes = await fetch("/admin.flow/api/auth/session", {
           method: "GET",
           credentials: "same-origin",
           cache: "no-store",
         });
-        const data = (await res.json()) as SessionPayload;
+        const sessionData = (await sessionRes.json()) as SessionPayload;
         if (!active) return;
-        setSession(data);
+        setSession(sessionData);
 
-        if (!extracted) {
-          setPhase("missing_token");
-          return;
-        }
-
-        if (!data.authenticated) {
-          // Attempt optional unauthenticated preview (does not consume the token).
-          try {
-            const previewRes = await fetch("/admin.flow/api/invitations/inspect", {
-              method: "POST",
-              credentials: "same-origin",
-              cache: "no-store",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ token: extracted }),
-            });
-            if (previewRes.ok) {
-              const body = (await previewRes.json()) as {
-                preview_available?: boolean;
-                preview?: InspectPayload;
-              };
-              if (active && body.preview_available && body.preview) {
-                setPreview(body.preview);
-                if (body.preview.invited_email) {
-                  setEmailInput(body.preview.invited_email);
-                }
-                if (body.preview.status && body.preview.status !== "pending") {
-                  setPhase("inactive_invitation");
-                  return;
-                }
-              }
-            }
-          } catch {
-            // Fall through cleanly to sign-in.
-          }
-          if (active) setPhase("unauthenticated");
-          return;
-        }
-
-        await runAuthenticatedInspect(extracted);
+        await loadPreview({ token: extracted });
       } catch {
         if (!active) return;
         setErrorMessage(
@@ -231,32 +450,193 @@ export function InvitationAcceptFlow() {
     return () => {
       active = false;
     };
-  }, [runAuthenticatedInspect, t]);
+  }, [loadPreview, t]);
 
-  function beginGoogleSignIn(hintEmail?: string | null) {
-    if (token && typeof window !== "undefined") {
-      try {
-        window.sessionStorage.setItem(EPHEMERAL_STORAGE_KEY, token);
-      } catch {
-        // Ignore storage errors.
-      }
+  async function recordExplicitIntent(intent: "accept" | "decline") {
+    setPendingIntent(intent);
+    setAuthPanelExpanded(true);
+    try {
+      await fetch("/admin.flow/api/invitations/preview", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ intent }),
+      });
+    } catch {
+      // Non-fatal; user can still verify and click Accept explicitly.
     }
+    window.setTimeout(() => {
+      authBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 60);
+  }
+
+  function beginGoogleSignIn(options?: { selectAccount?: boolean }) {
     const qs = new URLSearchParams({
       returnTo: "/admin.flow/invitations/accept",
     });
-    const hint = (hintEmail || preview?.invited_email || emailInput || "").trim();
+    const hint = (preview?.invited_email || "").trim();
     if (hint && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hint)) {
       qs.set("loginHint", hint);
+    }
+    if (options?.selectAccount) {
+      qs.set("prompt", "select_account");
     }
     window.location.assign(`/admin.flow/api/auth/login?${qs.toString()}`);
   }
 
-  async function handleEmailAuth(e: React.FormEvent) {
+  async function handleSendOtp() {
+    const email = (preview?.invited_email || "").trim().toLowerCase();
+    if (!email || otpSending || otpCooldown > 0) return;
+
+    setOtpSending(true);
+    setOtpError(null);
+    setOtpNotice(null);
+
+    try {
+      const res = await fetch("/admin.flow/api/auth/otp/start", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          create_user: true,
+          display_name: displayNameInput.trim() || undefined,
+        }),
+      });
+      const body = await res.json();
+      setOtpSending(false);
+
+      if (!res.ok) {
+        if (res.status === 429) {
+          const retry = Number(body?.retry_after_seconds) || 60;
+          setOtpCooldown(retry);
+          setOtpError(
+            t(
+              `Too many verification attempts. Wait ${retry}s before requesting another code.`,
+              `محاولات تحقق كثيرة. انتظر ${retry} ثانية قبل طلب رمز جديد.`,
+            ),
+          );
+          return;
+        }
+        setOtpError(
+          body?.error?.message ||
+            t(
+              "Could not send the verification code right now. Try again or use Google sign-in.",
+              "تعذّر إرسال رمز التحقق حاليًا. حاول مرة أخرى أو استخدم تسجيل الدخول عبر Google.",
+            ),
+        );
+        return;
+      }
+
+      setOtpRequested(true);
+      setOtpCooldown(Number(body?.cooldown_seconds) || 60);
+      setOtpNotice("sent");
+    } catch {
+      setOtpSending(false);
+      setOtpError(
+        t(
+          "Unable to reach the HIRZEXA Flow service right now.",
+          "تعذّر الاتصال بخدمة هيرزيكسا فلو حاليًا.",
+        ),
+      );
+    }
+  }
+
+  async function handleVerifyOtp(e: React.FormEvent) {
     e.preventDefault();
-    if (!token || authSubmitting) return;
-    setAuthSubmitting(true);
-    setAuthError(null);
-    setAuthNotice(null);
+    const email = (preview?.invited_email || "").trim().toLowerCase();
+    const cleanedCode = otpCode.replace(/\s+/g, "");
+    if (!email || otpVerifying) return;
+    if (cleanedCode.length < 6) {
+      setOtpError(
+        t(
+          "Enter all 6 digits from your verification email.",
+          "أدخل الأرقام الستة كاملة من بريد التحقق.",
+        ),
+      );
+      return;
+    }
+
+    setOtpVerifying(true);
+    setOtpError(null);
+
+    try {
+      const res = await fetch("/admin.flow/api/auth/otp/verify", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          otp_code: cleanedCode,
+          otp_type: "email",
+        }),
+      });
+      const body = await res.json();
+      setOtpVerifying(false);
+
+      if (!res.ok) {
+        const code = body?.error?.code || "";
+        if (res.status === 429) {
+          const retry = Number(body?.retry_after_seconds) || 60;
+          setOtpCooldown(retry);
+          setOtpError(
+            t(
+              `Too many verification attempts. Please wait ${retry} seconds.`,
+              `محاولات كثيرة جدًا. يرجى الانتظار ${retry} ثانية.`,
+            ),
+          );
+          return;
+        }
+        if (code === "otp_expired" || code === "invalid_otp" || res.status === 401) {
+          setOtpError(
+            body?.error?.message ||
+              t(
+                "Invalid or expired verification code. Check the 6 digits or request a new code.",
+                "رمز التحقق غير صالح أو منتهي الصلاحية. تأكد من الأرقام الستة أو اطلب رمزًا جديدًا.",
+              ),
+          );
+          return;
+        }
+        setOtpError(
+          body?.error?.message ||
+            t(
+              "Could not verify the code. Please try again.",
+              "تعذّر التحقق من الرمز. يرجى المحاولة مرة أخرى.",
+            ),
+        );
+        return;
+      }
+
+      setSession((prev) => ({
+        authenticated: true,
+        user: body.user,
+        portal_config: prev?.portal_config || null,
+      }));
+      setOtpCode("");
+      autoResumedRef.current = false;
+      await loadPreview();
+    } catch {
+      setOtpVerifying(false);
+      setOtpError(
+        t(
+          "Unable to reach the HIRZEXA Flow service right now.",
+          "تعذّر الاتصال بخدمة هيرزيكسا فلو حاليًا.",
+        ),
+      );
+    }
+  }
+
+  async function handlePasswordAuth(e: React.FormEvent) {
+    e.preventDefault();
+    const email = (preview?.invited_email || "").trim().toLowerCase();
+    if (!email || passwordSubmitting) return;
+
+    setPasswordSubmitting(true);
+    setPasswordError(null);
+    setPasswordNotice(null);
 
     try {
       const res = await fetch("/admin.flow/api/auth/email", {
@@ -265,154 +645,141 @@ export function InvitationAcceptFlow() {
         cache: "no-store",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mode: authMode,
-          email: emailInput.trim().toLowerCase(),
+          mode: passwordMode,
+          email,
           password: passwordInput,
           display_name:
-            authMode === "sign_up" && displayNameInput.trim()
+            passwordMode === "sign_up" && displayNameInput.trim()
               ? displayNameInput.trim()
               : undefined,
         }),
       });
       const body = await res.json();
-      setAuthSubmitting(false);
+      setPasswordSubmitting(false);
 
       if (!res.ok) {
-        setAuthError(
+        setPasswordError(
           body?.error?.message ||
             t(
-              "Unable to verify your credentials. Please check your email and password.",
-              "تعذّر التحقق من بيانات الدخول. يرجى التحقق من البريد وكلمة المرور.",
+              "Authentication failed. Verify your password and try again.",
+              "فشلت المصادقة. تحقق من كلمة المرور وحاول مرة أخرى.",
             ),
         );
         return;
       }
 
-      if (body?.status === "confirmation_required") {
-        setAuthNotice(
-          body?.message ||
-            t(
-              "Account created. Check your inbox to confirm your email address, then return here to sign in and accept your invitation.",
-              "تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد العنوان، ثم عد إلى هنا لتسجيل الدخول وقبول الدعوة.",
-            ),
+      if (body.status === "confirmation_required") {
+        setPasswordNotice(
+          t(
+            `Account created for ${body.email}. Confirm your email address from the message we sent, then return to this invitation.`,
+            `تم إنشاء الحساب للبريد ${body.email}. أكّد بريدك الإلكتروني من الرسالة المرسلة ثم عُد إلى هذه الدعوة.`,
+          ),
         );
-        setAuthMode("sign_in");
-        setPasswordInput("");
         return;
       }
 
-      if (body?.status === "authenticated" && body?.user) {
-        setPasswordInput("");
-        setSession({
-          authenticated: true,
-          user: body.user,
-          portal_config: session?.portal_config || null,
-        });
-        await runAuthenticatedInspect(token);
-      }
+      setSession((prev) => ({
+        authenticated: true,
+        user: body.user,
+        portal_config: prev?.portal_config || null,
+      }));
+      setPasswordInput("");
+      autoResumedRef.current = false;
+      await loadPreview();
     } catch {
-      setAuthSubmitting(false);
-      setAuthError(
+      setPasswordSubmitting(false);
+      setPasswordError(
         t(
-          "Network error while authenticating with HIRZEXA Flow.",
-          "حدث خطأ في الشبكة أثناء المصادقة مع هيرزيكسا فلو.",
+          "Unable to reach the HIRZEXA Flow service right now.",
+          "تعذّر الاتصال بخدمة هيرزيكسا فلو حاليًا.",
         ),
       );
     }
   }
 
-  async function handleSignOutAndSwitch() {
-    if (token && typeof window !== "undefined") {
-      try {
-        window.sessionStorage.setItem(EPHEMERAL_STORAGE_KEY, token);
-      } catch {
-        // Ignore storage errors.
-      }
-    }
+  async function handleSwitchAccount() {
+    // Sign out of current Flow session while preserving the server-side invitation continuation cookie.
     await fetch("/admin.flow/api/auth/logout", {
       method: "POST",
       credentials: "same-origin",
-      cache: "no-store",
     });
-    setSession({ authenticated: false, user: null, portal_config: session?.portal_config || null });
-    if (preview?.invited_email) {
-      setEmailInput(preview.invited_email);
-    }
-    setPhase("unauthenticated");
+    setSession((prev) => ({
+      authenticated: false,
+      user: null,
+      portal_config: prev?.portal_config || null,
+    }));
+    setAuthPanelExpanded(true);
+    setOtpRequested(false);
+    setOtpCode("");
+    setOtpError(null);
+    setOtpNotice(null);
+    await loadPreview();
   }
 
-  async function handleRespond(action: "accept" | "reject") {
-    if (!token || !preview || phase === "submitting") return;
-    setPhase("submitting");
-    setErrorMessage(null);
-    try {
-      const res = await fetch(`/admin.flow/api/invitations/${action}`, {
-        method: "POST",
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, invitation_id: preview.id }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (
-          res.status === 409 &&
-          data?.error?.code === "invitation_already_used"
-        ) {
-          setErrorMessage(
-            t(
-              "This invitation has already been accepted.",
-              "تم قبول هذه الدعوة مسبقًا.",
-            ),
-          );
-          setPhase("inactive_invitation");
-          return;
-        }
-        setErrorMessage(
-          data?.error?.message ||
-            t(
-              "Unable to complete this invitation action.",
-              "تعذّر إكمال إجراء الدعوة.",
-            ),
-        );
-        setPhase("error");
-        return;
-      }
+  const expiryText = preview?.expires_at
+    ? new Date(preview.expires_at).toLocaleString(locale === "ar" ? "ar" : "en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
+    : null;
 
-      setToken(null);
-      if (action === "accept") {
-        setAcceptedOrgName(data?.organization_name || preview.organization_name);
-        setAcceptedOrgSlug(data?.organization_slug || preview.organization_slug || null);
-        // Never redirect ordinary members into the Admin Portal dashboard.
-        if (data?.post_accept_destination === "/member/welcome") {
-          window.location.assign("/admin.flow/member/welcome");
-          return;
-        }
-        setPhase("accepted");
-      } else {
-        setPhase("rejected");
-      }
-    } catch {
-      setErrorMessage(
-        t(
-          "Network error while contacting HIRZEXA Flow.",
-          "حدث خطأ في الشبكة أثناء الاتصال بهيرزيكسا فلو.",
-        ),
-      );
-      setPhase("error");
+  const googleEnabled = preview?.auth_options?.google_oauth_enabled !== false;
+  const otpEnabled =
+    preview?.auth_options?.email_otp_enabled !== false &&
+    session?.portal_config?.supabase_email_otp_enabled !== false;
+  const emailPasswordEnabled =
+    preview?.auth_options?.email_password_enabled !== false &&
+    session?.portal_config?.supabase_email_auth_enabled !== false;
+  const isNewUser =
+    preview?.recommended_auth_action === "create_account" ||
+    preview?.account_exists === false;
+
+  const inactiveCopy = (() => {
+    switch (preview?.status) {
+      case "expired":
+        return {
+          title: t("Invitation expired", "انتهت صلاحية الدعوة"),
+          description: t(
+            "This invitation link has expired and can no longer be accepted. Ask your organization administrator to send a new invitation.",
+            "انتهت صلاحية رابط الدعوة ولم يعد بالإمكان قبولها. اطلب من مسؤول المؤسسة إرسال دعوة جديدة.",
+          ),
+        };
+      case "revoked":
+        return {
+          title: t("Invitation revoked", "تم إلغاء الدعوة"),
+          description: t(
+            "This invitation was revoked by an organization administrator before it was accepted.",
+            "تم إلغاء هذه الدعوة من قِبل مسؤول المؤسسة قبل قبولها.",
+          ),
+        };
+      case "accepted":
+        return {
+          title: t("Invitation already accepted", "تم قبول الدعوة مسبقًا"),
+          description: t(
+            "This invitation has already been used. Open HIRZEXA Flow and sign in with your invited account to access your team workspace.",
+            "تم استخدام هذه الدعوة مسبقًا. افتح تطبيق هيرزيكسا فلو وسجّل الدخول بحسابك المدعو للوصول إلى مساحة عمل فريقك.",
+          ),
+        };
+      case "rejected":
+        return {
+          title: t("Invitation declined", "تم رفض الدعوة"),
+          description: t(
+            "This invitation was already declined. Ask your organization administrator to resend an invitation if you need access.",
+            "تم رفض هذه الدعوة مسبقًا. اطلب من مسؤول المؤسسة إعادة إرسال دعوة إذا كنت بحاجة إلى الوصول.",
+          ),
+        };
+      default:
+        return {
+          title: t("Invitation no longer active", "الدعوة لم تعد نشطة"),
+          description: t(
+            "This invitation can no longer be accepted because it is inactive or the organization is unavailable.",
+            "لم يعد بالإمكان قبول هذه الدعوة لأنها غير نشطة أو أن المؤسسة غير متاحة.",
+          ),
+        };
     }
-  }
+  })();
 
-  const expiryDisplay =
-    preview?.expires_at && !Number.isNaN(Date.parse(preview.expires_at))
-      ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-          new Date(preview.expires_at),
-        )
-      : null;
-
-  const targetOrgHref = acceptedOrgSlug
-    ? `/orgs/${encodeURIComponent(acceptedOrgSlug)}`
-    : "/";
+  const signedInEmail = preview?.current_user_email || session?.user?.email || null;
 
   return (
     <div className="member-card-wrap">
@@ -427,387 +794,510 @@ export function InvitationAcceptFlow() {
           />
           <div>
             <span className="eyebrow">HIRZEXA FLOW</span>
-            <h1>{t("Workspace invitation", "دعوة مساحة عمل")}</h1>
-          </div>
-          <div style={{ marginInlineStart: "auto" }}>
-            <Badge>
-              {phase === "ready"
-                ? t("Ready to accept", "جاهزة للقبول")
-                : phase === "accepted"
-                  ? t("Joined", "تم الانضمام")
-                  : phase === "rejected"
-                    ? t("Declined", "تم الرفض")
-                    : t("Verification", "التحقق")}
-            </Badge>
+            <h1>
+              {preview?.organization_name
+                ? t(
+                    `Join ${preview.organization_name}`,
+                    `الانضمام إلى ${preview.organization_name}`,
+                  )
+                : t("Organization invitation", "دعوة للانضمام إلى مؤسسة")}
+            </h1>
           </div>
         </div>
 
-        {preview ? (
-          <dl className="member-summary-grid">
-            <div>
-              <dt>{t("Organization", "المؤسسة")}</dt>
-              <dd>{preview.organization_name}</dd>
-            </div>
-            <div>
-              <dt>{t("Assigned role", "الدور المعيّن")}</dt>
-              <dd>{formatRoleLabel(preview.role, t)}</dd>
-            </div>
-            <div>
-              <dt>{t("Invited email", "البريد المدعو")}</dt>
-              <dd>
-                <bdi>{preview.invited_email}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{t("Status", "الحالة")}</dt>
-              <dd>
-                {preview.status === "pending"
-                  ? expiryDisplay
-                    ? t(`Pending · Expires ${expiryDisplay}`, `معلقة · تنتهي ${expiryDisplay}`)
-                    : t("Pending", "معلقة")
-                  : preview.status}
-              </dd>
-            </div>
-          </dl>
+        {phase === "initializing" ? (
+          <DataState
+            state="loading"
+            title={t("Loading invitation", "جارٍ تحميل الدعوة")}
+            description={t(
+              "Preparing your invitation details safely. Opening this link never activates membership automatically.",
+              "جارٍ تجهيز تفاصيل دعوتك بأمان. فتح هذا الرابط لا يفعّل العضوية تلقائيًا.",
+            )}
+          />
         ) : null}
 
-        {phase === "initializing" ||
-        phase === "inspecting" ||
-        phase === "submitting" ? (
-          <DataState state="loading" />
-        ) : phase === "missing_token" ? (
+        {phase === "missing_token" ? (
           <>
             <DataState
               state="empty"
-              title={t("No invitation link found", "لم يتم العثور على رابط دعوة")}
+              title={t("Invitation link required", "يلزم رابط دعوة")}
               description={t(
-                "Open the invitation button directly from your HIRZEXA Flow email. Invitation tokens are cleared from your browser address bar immediately for security.",
-                "افتح زر الدعوة مباشرة من رسالة البريد الإلكتروني الخاصة بهيرزيكسا فلو. تُمسح رموز الدعوة من شريط العنوان فورًا للأمان.",
+                "Open the invitation link directly from your HIRZEXA Flow invitation email to review and accept membership.",
+                "افتح رابط الدعوة مباشرة من رسالة البريد الإلكتروني الخاصة بهيرزيكسا فلو لمراجعة العضوية وقبولها.",
               )}
             />
-            <div className="member-card-footer">
-              <span className="field-help">
-                {t(
-                  "Opening a link never activates membership without your confirmation.",
-                  "فتح الرابط لا يفعّل العضوية أبدًا دون تأكيدك الصريح.",
-                )}
-              </span>
+            <div className="actions">
               <Link href="/access" className="button">
-                {t("Account access", "الوصول إلى الحساب")}
+                {t("Go to sign in", "الانتقال إلى تسجيل الدخول")}
               </Link>
             </div>
           </>
-        ) : phase === "unauthenticated" ? (
+        ) : null}
+
+        {preview &&
+        (phase === "unauthenticated" ||
+          phase === "ready" ||
+          phase === "submitting" ||
+          phase === "email_mismatch") ? (
           <>
             <p className="member-card-lead">
-              {preview
-                ? t(
-                    `Confirm your identity as ${preview.invited_email} to accept or decline your invitation to ${preview.organization_name}.`,
-                    `أكّد هويتك عبر ${preview.invited_email} لقبول أو رفض دعوتك إلى ${preview.organization_name}.`,
-                  )
-                : t(
-                    "Verify your HIRZEXA Flow account to inspect this invitation and choose whether to accept or decline.",
-                    "تحقق من حساب هيرزيكسا فلو الخاص بك لمعاينة هذه الدعوة واختيار قبولها أو رفضها.",
-                  )}
+              {t(
+                "You have been invited to join this organization on HIRZEXA Flow. Review the details below before accepting.",
+                "تمت دعوتك للانضمام إلى هذه المؤسسة على هيرزيكسا فلو. راجع التفاصيل أدناه قبل القبول.",
+              )}
             </p>
 
-            <div className="invite-auth-box">
+            <dl className="member-summary-grid">
+              <div>
+                <dt>{t("Organization", "المؤسسة")}</dt>
+                <dd>{preview.organization_name}</dd>
+              </div>
+              <div>
+                <dt>{t("Assigned role", "الدور المعيّن")}</dt>
+                <dd>
+                  <Badge>
+                    {formatRoleLabel(preview.role, preview.role_label, t)}
+                  </Badge>
+                </dd>
+              </div>
+              <div>
+                <dt>{t("Invited email", "البريد المدعو")}</dt>
+                <dd>
+                  <bdi>{preview.invited_email}</bdi>
+                </dd>
+              </div>
+              {expiryText ? (
+                <div>
+                  <dt>{t("Expires", "تاريخ الانتهاء")}</dt>
+                  <dd>{expiryText}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </>
+        ) : null}
+
+        {phase === "ready" || phase === "submitting" ? (
+          <>
+            {signedInEmail ? (
+              <div className="member-signin-note">
+                <ShieldCheck size={16} aria-hidden="true" />
+                <p>
+                  {t("Verified account:", "الحساب الموثّق:")}{" "}
+                  <strong>
+                    <bdi>{signedInEmail}</bdi>
+                  </strong>
+                </p>
+              </div>
+            ) : null}
+
+            <div className="actions">
               <Button
                 primary
-                onClick={() => beginGoogleSignIn(preview?.invited_email)}
+                disabled={phase === "submitting"}
+                onClick={() => void executeRespond("accept")}
               >
-                {preview?.invited_email
-                  ? t(
-                      `Continue with Google (${preview.invited_email})`,
-                      `المتابعة عبر Google (${preview.invited_email})`,
-                    )
-                  : t("Continue with Google", "المتابعة عبر Google")}
+                <CheckCircle2 size={16} />
+                {phase === "submitting"
+                  ? t("Confirming membership…", "جارٍ تأكيد العضوية…")
+                  : t("Accept invitation", "قبول الدعوة")}
               </Button>
-
-              <div className="invite-auth-divider">
-                <span>
-                  {t(
-                    "Or continue with Flow email",
-                    "أو المتابعة ببريد فلو الإلكتروني",
-                  )}
-                </span>
-              </div>
-
-              <div className="invite-auth-tabs" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={authMode === "sign_in"}
-                  className={authMode === "sign_in" ? "is-active" : ""}
-                  onClick={() => {
-                    setAuthMode("sign_in");
-                    setAuthError(null);
-                  }}
-                >
-                  {t("Sign in", "تسجيل الدخول")}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={authMode === "sign_up"}
-                  className={authMode === "sign_up" ? "is-active" : ""}
-                  onClick={() => {
-                    setAuthMode("sign_up");
-                    setAuthError(null);
-                  }}
-                >
-                  {t("Create Flow account", "إنشاء حساب فلو")}
-                </button>
-              </div>
-
-              <form className="invite-auth-form" onSubmit={handleEmailAuth}>
-                <label className="field-label" htmlFor="invite-auth-email">
-                  {t("Invited email address", "البريد الإلكتروني المدعو")}
-                </label>
-                <input
-                  id="invite-auth-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="name@company.com"
-                />
-
-                {authMode === "sign_up" ? (
-                  <>
-                    <label className="field-label" htmlFor="invite-auth-name">
-                      {t("Full name (optional)", "الاسم الكامل (اختياري)")}
-                    </label>
-                    <input
-                      id="invite-auth-name"
-                      type="text"
-                      maxLength={160}
-                      autoComplete="name"
-                      value={displayNameInput}
-                      onChange={(e) => setDisplayNameInput(e.target.value)}
-                      placeholder={t("Your name", "اسمك")}
-                    />
-                  </>
-                ) : null}
-
-                <label className="field-label" htmlFor="invite-auth-password">
-                  {authMode === "sign_up"
-                    ? t("Choose a password (8+ characters)", "اختر كلمة مرور (8 أحرف على الأقل)")
-                    : t("Password", "كلمة المرور")}
-                </label>
-                <input
-                  id="invite-auth-password"
-                  type="password"
-                  required
-                  minLength={8}
-                  maxLength={128}
-                  autoComplete={
-                    authMode === "sign_up" ? "new-password" : "current-password"
-                  }
-                  value={passwordInput}
-                  onChange={(e) => setPasswordInput(e.target.value)}
-                />
-
-                {authError ? (
-                  <div className="draft-result" role="alert">
-                    {authError}
-                  </div>
-                ) : null}
-                {authNotice ? (
-                  <div className="draft-result" role="status">
-                    {authNotice}
-                  </div>
-                ) : null}
-
-                <Button type="submit" disabled={authSubmitting}>
-                  {authSubmitting
-                    ? t("Verifying…", "جارٍ التحقق…")
-                    : authMode === "sign_up"
-                      ? t("Create account & continue", "إنشاء الحساب والمتابعة")
-                      : t("Sign in & continue", "تسجيل الدخول والمتابعة")}
-                </Button>
-              </form>
-            </div>
-
-            <div className="member-signin-note">
-              <LockKeyhole size={16} aria-hidden="true" />
-              <p>
-                {t(
-                  "Your invitation token is held safely in this tab and cleared on completion. Membership is never activated until you click Accept.",
-                  "يُحفظ رمز الدعوة بأمان في هذه الصفحة ويُمسح عند الاكتمال. لا تُفعّل العضوية أبدًا قبل النقر على قبول.",
-                )}
-              </p>
-            </div>
-          </>
-        ) : phase === "email_mismatch" && preview ? (
-          <>
-            <DataState
-              state="unauthorized"
-              title={t(
-                "Switch account to accept this invitation",
-                "بدّل الحساب لقبول هذه الدعوة",
-              )}
-              description={t(
-                `You are currently signed in as ${session?.user?.email || "another account"}, but this invitation was issued specifically for ${preview.invited_email}.`,
-                `أنت مسجّل الدخول حاليًا بحساب ${session?.user?.email || "آخر"}، بينما أُرسلت هذه الدعوة خصيصًا إلى ${preview.invited_email}.`,
-              )}
-            />
-            <div className="member-card-footer">
-              <span className="field-help">
-                <AlertCircle size={14} aria-hidden="true" />{" "}
-                {t(
-                  "Forwarded invitations cannot be accepted by a different email.",
-                  "لا يمكن قبول الدعوات المُعاد توجيهها ببريد مختلف.",
-                )}
-              </span>
-              <div className="actions">
-                <Button onClick={handleSignOutAndSwitch}>
-                  <LogOut size={15} />
-                  {t("Switch account", "تبديل الحساب")}
-                </Button>
-                <Button
-                  primary
-                  onClick={async () => {
-                    await handleSignOutAndSwitch();
-                    beginGoogleSignIn(preview.invited_email);
-                  }}
-                >
-                  {t(
-                    `Continue with Google as ${preview.invited_email}`,
-                    `المتابعة عبر Google بحساب ${preview.invited_email}`,
-                  )}
-                </Button>
-              </div>
-            </div>
-          </>
-        ) : phase === "inactive_invitation" ? (
-          <>
-            <DataState
-              state="empty"
-              title={t(
-                preview
-                  ? `Invitation is ${preview.status}`
-                  : "Invitation is no longer active",
-                preview
-                  ? `حالة الدعوة: ${preview.status}`
-                  : "لم تعد الدعوة نشطة",
-              )}
-              description={
-                errorMessage ||
-                t(
-                  "This invitation has expired, been revoked, or already been used. Ask your organization administrator for a fresh invitation if needed.",
-                  "انتهت صلاحية هذه الدعوة أو تم إلغاؤها أو استخدامها مسبقًا. اطلب دعوة جديدة من مسؤول المؤسسة إذا لزم الأمر.",
-                )
-              }
-            />
-            <div className="member-card-footer">
-              <span className="field-help">
-                {t("No membership changes were made.", "لم يتم إجراء أي تغيير على العضوية.")}
-              </span>
-              <Link href="/access" className="button">
-                {t("Account access", "الوصول إلى الحساب")}
-              </Link>
-            </div>
-          </>
-        ) : phase === "ready" && preview ? (
-          <>
-            <div className="member-signin-note">
-              <MailCheck size={16} aria-hidden="true" />
-              <p>
-                {t(
-                  `Signed in and verified as ${session?.user?.email || preview.invited_email}. Click Accept invitation below to join ${preview.organization_name}.`,
-                  `تم التحقق من هويتك عبر ${session?.user?.email || preview.invited_email}. انقر على قبول الدعوة أدناه للانضمام إلى ${preview.organization_name}.`,
-                )}
-              </p>
-            </div>
-            <div className="member-card-footer">
-              <span className="field-help">
-                <ShieldCheck size={14} aria-hidden="true" />{" "}
-                {t(
-                  "One-time secure confirmation",
-                  "تأكيد آمن لمرة واحدة",
-                )}
-              </span>
-              <div className="actions">
-                <Button onClick={() => handleRespond("reject")}>
-                  {t("Decline invitation", "رفض الدعوة")}
-                </Button>
-                <Button primary onClick={() => handleRespond("accept")}>
-                  {t("Accept invitation", "قبول الدعوة")}
-                </Button>
-              </div>
-            </div>
-          </>
-        ) : phase === "accepted" ? (
-          <>
-            <DataState
-              state="empty"
-              title={t(
-                `Welcome to ${acceptedOrgName || "your organization"}`,
-                `مرحبًا بك في ${acceptedOrgName || "مؤسستك"}`,
-              )}
-              description={t(
-                "Your administrator membership is active. Continue to the organization workspace.",
-                "أصبحت عضويتك الإدارية نشطة. انتقل إلى مساحة عمل المؤسسة.",
-              )}
-            />
-            <div className="member-card-footer">
-              <span className="field-help">
-                <CheckCircle2 size={14} aria-hidden="true" />{" "}
-                {t("Invitation token cleared.", "تم مسح رمز الدعوة.")}
-              </span>
-              <Link href={targetOrgHref} className="button primary">
-                {t("Open Admin Portal", "فتح بوابة الإدارة")}
-              </Link>
-            </div>
-          </>
-        ) : phase === "rejected" ? (
-          <>
-            <DataState
-              state="empty"
-              title={t("Invitation declined", "تم رفض الدعوة")}
-              description={t(
-                "You declined this invitation. No organization membership was added to your account.",
-                "تم رفض هذه الدعوة ولم تتم إضافة أي عضوية مؤسسة إلى حسابك.",
-              )}
-            />
-            <div className="member-card-footer">
-              <span className="field-help">
-                {t("Invitation token cleared.", "تم مسح رمز الدعوة.")}
-              </span>
-              <a
-                href="https://hirzexa.com"
-                className="button"
-                rel="noopener noreferrer"
+              <Button
+                disabled={phase === "submitting"}
+                onClick={() => void executeRespond("reject")}
               >
-                {t("Return to HIRZEXA", "العودة إلى هيرزيكسا")}
-              </a>
+                {t("Decline invitation", "رفض الدعوة")}
+              </Button>
             </div>
           </>
-        ) : (
+        ) : null}
+
+        {phase === "unauthenticated" && preview ? (
+          <>
+            <div className="actions">
+              <Button
+                primary
+                onClick={() => void recordExplicitIntent("accept")}
+              >
+                <CheckCircle2 size={16} />
+                {t("Accept invitation", "قبول الدعوة")}
+              </Button>
+              <Button onClick={() => void recordExplicitIntent("decline")}>
+                {t("Decline invitation", "رفض الدعوة")}
+              </Button>
+            </div>
+
+            <div
+              ref={authBoxRef}
+              className={`invite-auth-box${authPanelExpanded ? " active" : ""}`}
+            >
+              <div className="invite-auth-header">
+                <span className="eyebrow">
+                  {pendingIntent === "accept"
+                    ? t("VERIFY TO ACCEPT INVITATION", "تحقّق لقبول الدعوة")
+                    : pendingIntent === "decline"
+                      ? t("VERIFY TO DECLINE INVITATION", "تحقّق لرفض الدعوة")
+                      : isNewUser
+                        ? t("VERIFY YOUR INVITED EMAIL", "تحقّق من بريدك المدعو")
+                        : t("SIGN IN TO CONTINUE", "سجّل الدخول للمتابعة")}
+                </span>
+                <p className="field-help" style={{ margin: 0 }}>
+                  {pendingIntent === "accept"
+                    ? t(
+                        `Confirm ownership of ${preview.invited_email} to automatically complete your acceptance.`,
+                        `أكّد ملكية ${preview.invited_email} لإكمال قبول الدعوة تلقائيًا.`,
+                      )
+                    : isNewUser
+                      ? t(
+                          `No HIRZEXA Flow account found yet for ${preview.invited_email}. Verify with a 6-digit email code or continue with Google — no password required.`,
+                          `لا يوجد حساب هيرزيكسا فلو بعد للبريد ${preview.invited_email}. تحقّق عبر رمز مكوّن من 6 أرقام أو تابع عبر Google دون الحاجة لكلمة مرور.`,
+                        )
+                      : t(
+                          `Verify ${preview.invited_email} to accept or decline this invitation.`,
+                          `تحقّق من ${preview.invited_email} لقبول هذه الدعوة أو رفضها.`,
+                        )}
+                </p>
+              </div>
+
+              <div className="invite-locked-email">
+                <LockKeyhole size={15} aria-hidden="true" />
+                <span>{t("Invited account:", "الحساب المدعو:")}</span>
+                <strong>
+                  <bdi>{preview.invited_email}</bdi>
+                </strong>
+              </div>
+
+              {otpEnabled && emailPasswordEnabled ? (
+                <div className="invite-auth-tabs" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMethod === "otp"}
+                    className={authMethod === "otp" ? "active" : ""}
+                    onClick={() => {
+                      setAuthMethod("otp");
+                      setPasswordError(null);
+                    }}
+                  >
+                    <MailCheck size={14} aria-hidden="true" />{" "}
+                    {t("6-digit email code", "رمز بريد من 6 أرقام")}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMethod === "password"}
+                    className={authMethod === "password" ? "active" : ""}
+                    onClick={() => {
+                      setAuthMethod("password");
+                      setOtpError(null);
+                    }}
+                  >
+                    <KeyRound size={14} aria-hidden="true" />{" "}
+                    {isNewUser
+                      ? t("Email & password", "البريد وكلمة المرور")
+                      : t("Use password", "استخدام كلمة المرور")}
+                  </button>
+                </div>
+              ) : null}
+
+              {authMethod === "otp" && otpEnabled ? (
+                <div className="invite-otp-panel">
+                  {isNewUser && !otpRequested ? (
+                    <div className="field">
+                      <label htmlFor="invite-otp-name">
+                        {t("Full name (optional)", "الاسم الكامل (اختياري)")}
+                      </label>
+                      <input
+                        id="invite-otp-name"
+                        type="text"
+                        autoComplete="name"
+                        value={displayNameInput}
+                        onChange={(e) => setDisplayNameInput(e.target.value)}
+                        placeholder={t("Your name", "اسمك الكامل")}
+                      />
+                    </div>
+                  ) : null}
+
+                  {!otpRequested ? (
+                    <div className="actions">
+                      <Button
+                        primary
+                        disabled={otpSending || otpCooldown > 0}
+                        onClick={() => void handleSendOtp()}
+                      >
+                        <MailCheck size={16} />
+                        {otpSending
+                          ? t("Sending 6-digit code…", "جارٍ إرسال الرمز…")
+                          : t("Send 6-digit verification code", "إرسال رمز تحقق من 6 أرقام")}
+                      </Button>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleVerifyOtp} className="invite-auth-form">
+                      <div className="field">
+                        <label>
+                          {t("Enter 6-digit verification code", "أدخل رمز التحقق المكوّن من 6 أرقام")}
+                        </label>
+                        <SixDigitOtpInput
+                          value={otpCode}
+                          onChange={setOtpCode}
+                          disabled={otpVerifying}
+                          ariaLabel={t("Verification code digit", "رقم رمز التحقق")}
+                        />
+                      </div>
+
+                      <div className="actions">
+                        <Button
+                          primary
+                          type="submit"
+                          disabled={otpVerifying || otpCode.length < 6}
+                        >
+                          <ShieldCheck size={16} />
+                          {otpVerifying
+                            ? t("Verifying code…", "جارٍ التحقق من الرمز…")
+                            : pendingIntent === "accept"
+                              ? t("Verify & accept invitation", "التحقق وقبول الدعوة")
+                              : t("Verify code", "تأكيد الرمز")}
+                        </Button>
+                        <Button
+                          type="button"
+                          disabled={otpSending || otpCooldown > 0}
+                          onClick={() => void handleSendOtp()}
+                        >
+                          <RefreshCw size={15} />
+                          {otpCooldown > 0
+                            ? t(`Resend in ${otpCooldown}s`, `إعادة الإرسال خلال ${otpCooldown} ث`)
+                            : t("Resend code", "إعادة إرسال الرمز")}
+                        </Button>
+                      </div>
+                    </form>
+                  )}
+
+                  {otpNotice ? (
+                    <div className="draft-result" role="status">
+                      {otpNotice === "sent"
+                        ? t(
+                            `We sent a 6-digit verification code to ${preview.invited_email}. Enter it below to verify your account.`,
+                            `أرسلنا رمز تحقق مكوّنًا من 6 أرقام إلى ${preview.invited_email}. أدخله أدناه لتأكيد حسابك.`,
+                          )
+                        : otpNotice}
+                    </div>
+                  ) : null}
+                  {otpError ? (
+                    <div className="draft-result" role="alert">
+                      <AlertCircle size={15} aria-hidden="true" /> {otpError}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {authMethod === "password" && emailPasswordEnabled ? (
+                <form onSubmit={handlePasswordAuth} className="invite-auth-form">
+                  <div className="invite-submode-row">
+                    <button
+                      type="button"
+                      className={`text-link${passwordMode === "sign_in" ? " active" : ""}`}
+                      onClick={() => {
+                        setPasswordMode("sign_in");
+                        setPasswordError(null);
+                      }}
+                    >
+                      {t("Sign in to existing account", "تسجيل الدخول لحساب حالي")}
+                    </button>
+                    <span>·</span>
+                    <button
+                      type="button"
+                      className={`text-link${passwordMode === "sign_up" ? " active" : ""}`}
+                      onClick={() => {
+                        setPasswordMode("sign_up");
+                        setPasswordError(null);
+                      }}
+                    >
+                      {t("Create account with password", "إنشاء حساب بكلمة مرور")}
+                    </button>
+                  </div>
+
+                  {passwordMode === "sign_up" ? (
+                    <div className="field">
+                      <label htmlFor="invite-name">{t("Full name", "الاسم الكامل")}</label>
+                      <input
+                        id="invite-name"
+                        type="text"
+                        autoComplete="name"
+                        value={displayNameInput}
+                        onChange={(e) => setDisplayNameInput(e.target.value)}
+                        placeholder={t("Your name", "اسمك الكامل")}
+                      />
+                    </div>
+                  ) : null}
+
+                  <div className="field">
+                    <label htmlFor="invite-password">{t("Password", "كلمة المرور")}</label>
+                    <input
+                      id="invite-password"
+                      type="password"
+                      required
+                      minLength={8}
+                      autoComplete={
+                        passwordMode === "sign_up" ? "new-password" : "current-password"
+                      }
+                      value={passwordInput}
+                      onChange={(e) => setPasswordInput(e.target.value)}
+                      placeholder={t("At least 8 characters", "8 أحرف على الأقل")}
+                    />
+                  </div>
+
+                  {passwordError ? (
+                    <div className="draft-result" role="alert">
+                      <AlertCircle size={15} aria-hidden="true" /> {passwordError}
+                    </div>
+                  ) : null}
+                  {passwordNotice ? (
+                    <div className="draft-result" role="status">
+                      {passwordNotice}
+                    </div>
+                  ) : null}
+
+                  <div className="actions">
+                    <Button primary type="submit" disabled={passwordSubmitting}>
+                      <ShieldCheck size={16} />
+                      {passwordSubmitting
+                        ? t("Verifying…", "جارٍ التحقق…")
+                        : passwordMode === "sign_up"
+                          ? t("Create account & continue", "إنشاء الحساب والمتابعة")
+                          : t("Sign in & continue", "تسجيل الدخول والمتابعة")}
+                    </Button>
+                  </div>
+                </form>
+              ) : null}
+
+              {googleEnabled ? (
+                <>
+                  <div className="invite-auth-divider">
+                    <span>{t("or continue with", "أو المتابعة باستخدام")}</span>
+                  </div>
+                  <div className="actions">
+                    <Button onClick={() => beginGoogleSignIn()}>
+                      <ShieldCheck size={16} />
+                      {t("Continue with Google", "المتابعة باستخدام Google")}
+                    </Button>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          </>
+        ) : null}
+
+        {phase === "email_mismatch" && preview ? (
+          <>
+            <div className="member-signin-note">
+              <AlertCircle size={16} aria-hidden="true" />
+              <p>
+                {t(
+                  `You are signed in as ${signedInEmail || ""}, but this invitation was issued for ${preview.invited_email}. Switch to the invited account to accept.`,
+                  `أنت مسجّل الدخول بحساب ${signedInEmail || ""}، لكن هذه الدعوة مخصّصة للبريد ${preview.invited_email}. بدّل الحساب إلى البريد المدعو للقبول.`,
+                )}
+              </p>
+            </div>
+            <div className="actions">
+              <Button primary onClick={() => void handleSwitchAccount()}>
+                <LogOut size={16} />
+                {t("Switch to invited account", "التبديل إلى الحساب المدعو")}
+              </Button>
+              {googleEnabled ? (
+                <Button
+                  onClick={async () => {
+                    await fetch("/admin.flow/api/auth/logout", {
+                      method: "POST",
+                      credentials: "same-origin",
+                    });
+                    beginGoogleSignIn({ selectAccount: true });
+                  }}
+                >
+                  {t("Choose Google account", "اختيار حساب Google")}
+                </Button>
+              ) : null}
+            </div>
+          </>
+        ) : null}
+
+        {phase === "inactive_invitation" ? (
           <>
             <DataState
-              state="error"
-              title={t("Unable to verify invitation", "تعذّر التحقق من الدعوة")}
-              description={
-                errorMessage ||
-                t(
-                  "This invitation link may be invalid, expired, or revoked.",
-                  "قد يكون رابط الدعوة غير صالح أو منتهي الصلاحية أو ملغى.",
-                )
-              }
+              state="empty"
+              title={inactiveCopy.title}
+              description={inactiveCopy.description}
             />
-            <div className="member-card-footer">
-              <span className="field-help">
-                {t("No membership changes were made.", "لم يتم إجراء أي تغيير على العضوية.")}
-              </span>
-              <Link href="/access" className="button">
-                {t("Account access", "الوصول إلى الحساب")}
+            <div className="actions">
+              {preview?.status === "accepted" ? (
+                <Link href="/member/welcome" className="button primary">
+                  {t("Open HIRZEXA Flow welcome", "فتح صفحة الترحيب")}
+                </Link>
+              ) : (
+                <a href="https://hirzexa.com/download" className="button">
+                  {t("Download HIRZEXA Flow", "تحميل هيرزيكسا فلو")}
+                </a>
+              )}
+            </div>
+          </>
+        ) : null}
+
+        {phase === "accepted" ? (
+          <>
+            <DataState
+              state="empty"
+              title={t("Membership confirmed", "تم تأكيد العضوية")}
+              description={t(
+                `You joined ${acceptedOrgName || preview?.organization_name || "the organization"}. Redirecting you now…`,
+                `لقد انضممت إلى ${acceptedOrgName || preview?.organization_name || "المؤسسة"}. جارٍ توجيهك الآن…`,
+              )}
+            />
+            <div className="actions">
+              <Link
+                href={
+                  acceptedOrgSlug && preview?.admin_portal_eligible_on_accept
+                    ? `/orgs/${encodeURIComponent(acceptedOrgSlug)}`
+                    : "/member/welcome"
+                }
+                className="button primary"
+              >
+                {t("Continue", "متابعة")}
               </Link>
             </div>
           </>
-        )}
+        ) : null}
+
+        {phase === "rejected" ? (
+          <DataState
+            state="empty"
+            title={t("Invitation declined", "تم رفض الدعوة")}
+            description={t(
+              "You declined this organization invitation. No membership was created.",
+              "لقد رفضت دعوة الانضمام إلى المؤسسة ولم يتم إنشاء أي عضوية.",
+            )}
+          />
+        ) : null}
+
+        {phase === "error" ? (
+          <DataState
+            state="error"
+            title={t("Unable to verify invitation", "تعذّر التحقق من الدعوة")}
+            description={
+              errorMessage ||
+              t(
+                "The invitation token is invalid, expired, or revoked.",
+                "رمز الدعوة غير صالح أو منتهي الصلاحية أو ملغى.",
+              )
+            }
+          />
+        ) : null}
+
+        <div className="member-card-footer">
+          <span className="field-help">
+            {t(
+              "Protected by HIRZEXA Flow identity verification. Opening an invitation never activates membership without your confirmation.",
+              "محمية بالتحقق من الهوية عبر هيرزيكسا فلو. فتح الدعوة لا يفعّل العضوية أبدًا دون تأكيدك.",
+            )}
+          </span>
+        </div>
       </Panel>
     </div>
   );

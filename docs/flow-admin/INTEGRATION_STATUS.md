@@ -4,19 +4,19 @@ Updated: 29 November 2026 (Europe/Istanbul). Owner: website engineering. Backend
 
 ## Contract intake
 
-Approved Flow Teams integration contract package **`v1.3.0`** (Flow commit `b127c70`, superseding `v1.2.0`) received from `C:/Users/Hassan/Hirzexa-flow/docs/integration/teams/`. Live staging (`https://hirzexa-flow-api.onrender.com`, `status: ready`, `teams_enabled: true`, `email_delivery_provider: resend`, `email_delivery_configured: true`) is online; confirm `v1.3.0` rollout on Render staging so `native_app_launch` and `admin_portal_eligible` are served live.
+Approved Flow Teams integration contract package **`v1.4.0`** (Flow commit `bcc4295`, superseding `v1.3.0`) received from `C:/Users/Hassan/Hirzexa-flow/docs/integration/teams/` and verified live on Render staging (`https://hirzexa-flow-api.onrender.com`, `GET /api/v1/auth/portal/config` returning `v1.4.0` capabilities: `teams_enabled: true`, `supabase_email_auth_enabled: true`, `supabase_email_otp_enabled: true`, `supabase_magic_link_enabled: true`, `invitation_preview_endpoint`, `portal_email_auth_endpoint`, `portal_magic_link_start_endpoint`, `portal_magic_link_verify_endpoint`).
 
 | Artifact | Receipt | Version/approval | Consequence |
 | --- | --- | --- | --- |
-| `openapi.json` | Received | `v1.3.0` (API `0.4.0`) | Exact portal auth, email auth (`POST /api/v1/auth/supabase/email`), organizations, RBAC roles, members, entitlements, and invitation operations implemented in portal BFF. |
-| `AUTH_CONTRACT.md` | Received | `v1.3.0` | Standards-based OAuth2 PKCE S256 BFF flow (`/admin.flow/api/auth/login` with optional `login_hint`, `/admin.flow/auth/callback`, `/admin.flow/api/auth/email`, `/admin.flow/api/auth/session`, `/admin.flow/api/auth/logout`) implemented with host-only `Path=/admin.flow` HttpOnly cookie `hirzexa_flow_portal_sid`. Approved native deep link `hirzexa-flow://team?org=<slug>&account=<encoded_email>` wired with zero tokens/fragments. |
-| `RBAC_MATRIX.md` | Received | `v1.3.0` | Server-side route guard, `admin_portal:access` + authoritative permission checks (`GET /api/v1/organizations/{org_id}/roles`), deny-by-default SSR/API authorization, and member onboarding isolation (`/admin.flow/member/welcome`). |
-| `TEAM_DATA_MODEL.md` | Received | `v1.3.0` | Two-phase outbox delivery statuses (`queued`/`sent`/`failed`/`suppressed_test`/`suppressed_dev_guard`) and organization/seat/invitation models mapped cleanly. |
-| `INTEGRATION_GUIDE.md` | Received | `v1.3.0` | Staging base URL `https://hirzexa-flow-api.onrender.com` configured via server-side `FLOW_API_BASE_URL`; standalone invitation onboarding (`/admin.flow/invitations/accept` and `/admin.flow/invite/accept`) and member welcome (`/admin.flow/member/welcome`) aligned to `v1.3.0`. |
-| `INTEGRATION_STATUS.md` from backend | Received | `v1.3.0` | Backend implemented capabilities verified against portal BFF routes. |
-| `CHANGELOG.md` | Not separately packaged | Covered in `v1.3.0` docs | Contract compatibility updated to `v1.3.0` with backward compatibility for `v1.2.0` staging payloads. |
+| `openapi.json` | Received | `v1.4.0` | Exact schemas integrated for `POST /api/v1/invitations/preview`, `POST /api/v1/auth/portal/session/email`, `POST /api/v1/auth/portal/session/magic-link/start`, `POST /api/v1/auth/portal/session/magic-link/verify`, `POST /api/v1/invitations/accept`, and `GET /api/v1/organizations/me/access`. |
+| `AUTH_CONTRACT.md` | Received | `v1.4.0` | Portal-scoped JWT audience (`aud="hirzexa-flow-portal"`) enforced across exchange, email auth, OTP verify, and refresh; legacy `/api/v1/auth/supabase/email` and `/api/v1/auth/logout` fallbacks removed. Server-side short-lived AES-GCM encrypted `HttpOnly` cookie (`hirzexa_flow_invite_ctx`, `Path=/admin.flow/api/invitations`, 10-min TTL) replaces `sessionStorage` for invitation continuation. |
+| `RBAC_MATRIX.md` | Received | `v1.4.0` | Server-side route guard and `/member/welcome` consume authoritative `GET /api/v1/organizations/me/access`, `admin_portal_eligible`, and `admin_portal:access` deny-by-default. |
+| `TEAM_DATA_MODEL.md` | Received | `v1.4.0` | Two-phase outbox delivery statuses, single-use atomic acceptance, and live `entitlement` sync mapped cleanly. |
+| `INTEGRATION_GUIDE.md` | Received | `v1.4.0` | Pre-auth scanner-safe invitation preview, prioritized inline 6-digit Email OTP (prefilled email, zero re-typing, explicit acceptance intent), Google OAuth PKCE (`login_hint` + `prompt=select_account`), and Windows `hirzexa-flow://team?org=<slug>&account=<email>` deep-link launch integrated. |
+| `INTEGRATION_STATUS.md` from backend | Received | `v1.4.0` | All implemented endpoints verified against live staging and BFF routes. |
+| `CHANGELOG.md` | Received | `v1.4.0` | Full `v1.0.0`–`v1.4.0` changelog received and tracked. |
 
-Approved package version: **`1.3.0`**. Live staging origin: **`https://hirzexa-flow-api.onrender.com`**. Automated onboarding, RBAC security, E2E BFF, production routing, CSRF, cookie/env isolation, and build verification suites pass locally before production deploy approval.
+Approved package version: **`1.4.0`**. Live staging origin: **`https://hirzexa-flow-api.onrender.com`** (verified live on `v1.4.0`). Automated 16-scenario `v1.4.0` onboarding, 8-account RBAC security, BFF E2E, production build/routing, and Playwright inline OTP visual verification pass locally before production deploy approval.
 
 ## Status rules
 

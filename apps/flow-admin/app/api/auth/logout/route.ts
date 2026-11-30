@@ -20,20 +20,11 @@ export async function POST(request: Request) {
 
   const { session } = await resolvePortalSession(request);
   if (session?.access_token) {
-    const portalLogout = await flowApiRequest(
-      "/api/v1/auth/portal/session/logout",
-      {
-        method: "POST",
-        accessToken: session.access_token,
-      },
-    );
-    // Email-authenticated sessions may hold client audience; revoke via standard logout fallback.
-    if (portalLogout.status === 403) {
-      await flowApiRequest("/api/v1/auth/logout", {
-        method: "POST",
-        accessToken: session.access_token,
-      });
-    }
+    // Contract v1.4.0: all portal auth flows issue aud="hirzexa-flow-portal".
+    await flowApiRequest("/api/v1/auth/portal/session/logout", {
+      method: "POST",
+      accessToken: session.access_token,
+    });
   }
 
   const response = NextResponse.json(

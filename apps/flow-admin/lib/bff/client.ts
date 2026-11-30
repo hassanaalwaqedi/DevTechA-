@@ -4,6 +4,9 @@ import { hasAdminPortalAccess, hasAnyPermission } from "./authorization";
 import {
   getFlowApiBaseUrl,
   PORTAL_BASE_PATH,
+  PORTAL_INVITE_CONTINUATION_COOKIE,
+  PORTAL_INVITE_CONTINUATION_MAX_AGE_SECONDS,
+  PORTAL_INVITE_CONTINUATION_PATH,
   PORTAL_MEMBER_JOINED_COOKIE,
   PORTAL_MEMBER_JOINED_MAX_AGE_SECONDS,
   PORTAL_OAUTH_STATE_COOKIE,
@@ -11,7 +14,7 @@ import {
   PORTAL_SESSION_MAX_AGE_SECONDS,
   shouldUseSecureCookie,
 } from "./config";
-import { sealPayload, unsealPayload } from "./crypto";
+import { isValidPortalAccessToken, sealPayload, unsealPayload } from "./crypto";
 
 export interface PortalAuthConfig {
   environment: string;
@@ -22,11 +25,25 @@ export interface PortalAuthConfig {
   oidc_client_id: string | null;
   supabase_google_authorize_url: string | null;
   supabase_email_auth_enabled: boolean;
+  supabase_magic_link_enabled?: boolean;
+  supabase_email_otp_enabled?: boolean;
+  invitation_preview_endpoint?: string;
+  portal_email_auth_endpoint?: string;
+  portal_magic_link_start_endpoint?: string;
+  portal_magic_link_verify_endpoint?: string;
   allowed_portal_redirect_uris: string[];
   token_audience: string;
   access_token_ttl_seconds: number;
   refresh_token_ttl_days: number;
   cookie_isolation_requirements: Record<string, unknown>;
+}
+
+export type InviteContinuationIntent = "view" | "accept" | "decline";
+
+export interface SealedInviteContinuation {
+  token: string;
+  intent: InviteContinuationIntent;
+  issued_at_ms: number;
 }
 
 export interface PortalSessionUser {
@@ -65,6 +82,7 @@ export interface FlowApiCallResult<T> {
     details?: Record<string, unknown>;
   } | null;
   correlationId: string;
+  retryAfterSeconds?: number;
 }
 
 const ALLOWED_FLOW_API_PREFIX = "/api/v1/";
@@ -127,6 +145,13 @@ export async function flowApiRequest<T>(
       };
     }
 
+    const retryAfterRaw = response.headers.get("retry-after");
+    const retryAfterParsed = retryAfterRaw ? Number.parseInt(retryAfterRaw, 10) : NaN;
+    const retryAfterSeconds =
+      Number.isFinite(retryAfterParsed) && retryAfterParsed > 0
+        ? retryAfterParsed
+        : undefined;
+
     const envelope = (parsed as { error?: { code?: string; message?: string; correlation_id?: string; details?: Record<string, unknown> } } | null)?.error;
     return {
       ok: false,
@@ -141,6 +166,7 @@ export async function flowApiRequest<T>(
         details: envelope?.details,
       },
       correlationId,
+      retryAfterSeconds,
     };
   } catch {
     return {
@@ -223,6 +249,7 @@ export function setMemberJoinedCookie(
     organization_id: string;
     organization_name: string;
     organization_slug?: string;
+    invited_email?: string;
     role: string;
     joined_at: string;
     user_id: string;
@@ -251,6 +278,68 @@ export function clearMemberJoinedCookie(
     secure: shouldUseSecureCookie(request),
     sameSite: "lax",
     path: PORTAL_BASE_PATH,
+    maxAge: 0,
+  });
+}
+
+/**
+ * Short-lived server-side invitation continuation cookie (encrypted AES-256-GCM,
+ * HttpOnly, host-only, Path=/admin.flow/api/invitations, 10-minute TTL).
+ * Keeps raw invitation tokens out of browser storage, URLs, and logs across auth redirects.
+ */
+export function readInviteContinuationCookie(
+  request: Request,
+): SealedInviteContinuation | null {
+  const raw = readCookieFromRequest(request, PORTAL_INVITE_CONTINUATION_COOKIE);
+  const parsed = unsealPayload<SealedInviteContinuation>(raw);
+  if (!parsed || typeof parsed.token !== "string" || parsed.token.length < 8) {
+    return null;
+  }
+  const ageMs = Date.now() - (typeof parsed.issued_at_ms === "number" ? parsed.issued_at_ms : 0);
+  if (ageMs < 0 || ageMs > PORTAL_INVITE_CONTINUATION_MAX_AGE_SECONDS * 1000) {
+    return null;
+  }
+  const intent: InviteContinuationIntent =
+    parsed.intent === "accept" || parsed.intent === "decline" ? parsed.intent : "view";
+  return {
+    token: parsed.token,
+    intent,
+    issued_at_ms: parsed.issued_at_ms,
+  };
+}
+
+export function setInviteContinuationCookie(
+  response: NextResponse,
+  payload: { token: string; intent: InviteContinuationIntent },
+  request: Request,
+): void {
+  const sealed: SealedInviteContinuation = {
+    token: payload.token,
+    intent: payload.intent,
+    issued_at_ms: Date.now(),
+  };
+  response.cookies.set({
+    name: PORTAL_INVITE_CONTINUATION_COOKIE,
+    value: sealPayload(sealed),
+    httpOnly: true,
+    secure: shouldUseSecureCookie(request),
+    sameSite: "lax",
+    path: PORTAL_INVITE_CONTINUATION_PATH,
+    maxAge: PORTAL_INVITE_CONTINUATION_MAX_AGE_SECONDS,
+  });
+}
+
+export function clearInviteContinuationCookie(
+  response: NextResponse,
+  request: Request,
+): void {
+  response.cookies.set({
+    name: PORTAL_INVITE_CONTINUATION_COOKIE,
+    value: "",
+    httpOnly: true,
+    secure: shouldUseSecureCookie(request),
+    sameSite: "lax",
+    path: PORTAL_INVITE_CONTINUATION_PATH,
     maxAge: 0,
   });
 }
@@ -297,7 +386,12 @@ export async function resolvePortalSession(request: Request): Promise<{
 }> {
   const raw = readCookieFromRequest(request, PORTAL_SESSION_COOKIE);
   const current = unsealPayload<SealedPortalSession>(raw);
-  if (!current || !current.access_token || !current.refresh_token) {
+  if (
+    !current ||
+    !current.access_token ||
+    !current.refresh_token ||
+    !isValidPortalAccessToken(current.access_token)
+  ) {
     return { session: null, refreshed: false, invalidated: Boolean(raw) };
   }
 
@@ -319,7 +413,11 @@ export async function resolvePortalSession(request: Request): Promise<{
     },
   });
 
-  if (!refreshResult.ok || !refreshResult.data) {
+  if (
+    !refreshResult.ok ||
+    !refreshResult.data ||
+    !isValidPortalAccessToken(refreshResult.data.access_token)
+  ) {
     return { session: null, refreshed: false, invalidated: true };
   }
 
@@ -375,7 +473,11 @@ export async function flowAuthedRequest<T>(
       session_fingerprint: session.session_fingerprint,
     },
   });
-  if (!refresh.ok || !refresh.data) {
+  if (
+    !refresh.ok ||
+    !refresh.data ||
+    !isValidPortalAccessToken(refresh.data.access_token)
+  ) {
     return { result: first, session, refreshed: false, invalidated: true };
   }
 

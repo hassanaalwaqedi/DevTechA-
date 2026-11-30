@@ -67,16 +67,15 @@ No endpoint spelling, auth token format, permission key, price or trial eligibil
 
 W1 shell approval has now been received and implemented. The local customer portal is available at `http://localhost:3001/admin.flow`, with all seven page layouts and no backend operations. Authentication, tenant authorization and data integration still require this package. The shell's successful local verification does not establish that the Flow API is ready. See `W1_DELIVERY.md` for implemented behavior.
 
-## Follow-up handoff after v1.3.0 intake (Frictionless Invitation Onboarding)
+## Status after v1.4.0 intake (`bcc4295`, 30 November 2026)
 
-Added 30 November 2026 after integrating `v1.3.0` (`b127c70`) into `apps/flow-admin`:
+All three v1.3.0 follow-up blockers have been delivered by Repository A (`bcc4295`) and verified live on `https://hirzexa-flow-api.onrender.com`:
 
-1. **Unauthenticated non-consuming invitation preview (`POST /api/v1/invitations/preview`):**
-   - Currently `POST /api/v1/invitations/inspect` requires `Depends(get_current_principal)` (`401` when signed out).
-   - Because signed-out invitees opening an invitation email must see organization name, invited email, and assigned role on `/admin.flow/invitations/accept` *before* authenticating (without consuming the invitation and with strict rate limiting), please expose `POST /api/v1/invitations/preview` (body `{ "token": "..." }`) returning `{ invitation_id, organization_name, organization_slug, invited_email, role, status, expires_at }`.
-   - `apps/flow-admin/app/api/invitations/inspect/route.ts` already probes `POST /api/v1/invitations/preview` when unauthenticated and falls back gracefully until deployed.
-2. **Portal-scoped email authentication & passwordless Magic Link / Email OTP:**
-   - Currently `POST /api/v1/auth/supabase/email` issues default client-audience JWTs (`aud: "hirzexa-flow-client"`) rather than `aud: "hirzexa-flow-portal"`, causing `POST /api/v1/auth/portal/session/logout` to return `403` (portal BFF currently falls back to `POST /api/v1/auth/logout`). Please issue `aud: "hirzexa-flow-portal"` when `platform === "web_portal"`.
-   - To eliminate password friction completely for invited employees, please evaluate and expose a portal-scoped passwordless Magic Link or Email OTP flow via Supabase Auth (e.g., `POST /api/v1/auth/portal/otp/send` and `POST /api/v1/auth/portal/otp/verify`) with `redirect_to` pinned to `https://hirzexa.com/admin.flow/auth/callback` and `aud: "hirzexa-flow-portal"`.
-3. **Confirm `v1.3.0` (`b127c70`) staging deployment on Render:**
-   - Live `GET https://hirzexa-flow-api.onrender.com/api/v1/auth/portal/config` returned the `v1.2.0` payload during verification (without `native_app_launch`). Please deploy `v1.3.0` to Render staging so `native_app_launch`, `admin_portal_eligible`, `recommended_next_step`, `organization_slug`, and `native_app_deep_link` are active in production/staging responses.
+1. **Pre-auth invitation preview (`POST /api/v1/invitations/preview`):** Delivered and integrated into `apps/flow-admin/app/api/invitations/preview/route.ts` with scanner-safe `405` on `GET` verified live.
+2. **Portal-scoped email & passwordless OTP auth (`POST /api/v1/auth/portal/session/email`, `/magic-link/start`, `/magic-link/verify`):** Delivered and integrated with strict `aud="hirzexa-flow-portal"` validation; legacy `/api/v1/auth/supabase/email` and `/api/v1/auth/logout` dependencies removed.
+3. **Render staging deployment of v1.4.0:** Verified live via `GET /api/v1/auth/portal/config`, `POST /api/v1/invitations/preview`, `POST /api/v1/auth/portal/session/email`, `/magic-link/start`, `/magic-link/verify`, and `GET /api/v1/organizations/me/access`.
+
+### Remaining Supabase Configuration Verification (Operational)
+- Verify in Supabase Auth (`wlyqgwtzfswklezwaezn.supabase.co`) that the Email OTP template renders `{{ .Token }}` (6-digit code) clearly and that custom SMTP/deliverability limits are configured for production volume (Supabase's default built-in mailer is strictly rate-limited).
+- Keep dedicated Magic Link UI gated behind `FLOW_PORTAL_MAGIC_LINK_VERIFIED=true` until live Supabase Magic Link email delivery + PKCE callback behavior is verified end-to-end with a real inbox.
+- Ensure `https://hirzexa.com/admin.flow/auth/callback` is present in Supabase Auth Redirect URLs allowlist alongside Google OAuth redirect config.

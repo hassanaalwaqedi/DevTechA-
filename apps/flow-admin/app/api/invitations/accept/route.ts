@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { hasAdminPortalAccess } from "@/lib/bff/authorization";
 import {
+  clearInviteContinuationCookie,
   clearPortalSessionCookie,
   flowAuthedRequest,
+  readInviteContinuationCookie,
   resolvePortalSession,
   setMemberJoinedCookie,
   setPortalSessionCookie,
@@ -18,6 +20,7 @@ interface AcceptUpstreamPayload {
   organization_id: string;
   organization_name: string;
   organization_slug?: string | null;
+  invited_email?: string | null;
   role: string;
   status: string;
   membership_id: string;
@@ -25,6 +28,7 @@ interface AcceptUpstreamPayload {
   admin_portal_eligible?: boolean;
   recommended_next_step?: "admin_portal" | "member_onboarding";
   native_app_deep_link?: string | null;
+  entitlement?: Record<string, unknown> | null;
 }
 
 export async function POST(request: Request) {
@@ -49,13 +53,12 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as { token?: unknown; invitation_id?: unknown };
   } catch {
-    return NextResponse.json(
-      { error: { code: "invalid_json", message: "Invalid JSON payload." } },
-      { status: 400, headers: portalSecurityHeaders() },
-    );
+    body = {};
   }
 
-  const token = typeof body.token === "string" ? body.token.trim() : "";
+  const continuation = readInviteContinuationCookie(request);
+  const bodyToken = typeof body.token === "string" ? body.token.trim() : "";
+  const token = bodyToken || continuation?.token || "";
   const invitationId =
     typeof body.invitation_id === "string" ? body.invitation_id.trim() : "";
   if (!token && !invitationId) {
@@ -80,6 +83,9 @@ export async function POST(request: Request) {
       { error: call.result.error },
       { status: call.result.status, headers: portalSecurityHeaders() },
     );
+    if (call.result.status === 409 || call.result.status === 404) {
+      clearInviteContinuationCookie(res, request);
+    }
     if (call.invalidated) clearPortalSessionCookie(res, request);
     else if (refreshed || call.refreshed) {
       setPortalSessionCookie(res, call.session, request);
@@ -88,7 +94,7 @@ export async function POST(request: Request) {
   }
 
   const accepted = call.result.data;
-  // Use authoritative v1.3.0 admin_portal_eligible when provided, verified by live /roles check.
+  // Use authoritative v1.4.0 admin_portal_eligible when provided, verified by live /roles fallback if absent.
   let hasAdminAccess = false;
   let rolesRefreshed = false;
   let latestSession = call.session;
@@ -110,6 +116,7 @@ export async function POST(request: Request) {
   }
 
   const orgSlug = accepted.organization_slug || null;
+  const invitedEmail = accepted.invited_email || latestSession.user.email;
   const postAcceptDestination = hasAdminAccess
     ? orgSlug
       ? `/orgs/${encodeURIComponent(orgSlug)}`
@@ -119,15 +126,24 @@ export async function POST(request: Request) {
   const response = NextResponse.json(
     {
       ...accepted,
+      organization_slug: orgSlug,
+      invited_email: invitedEmail,
       has_admin_access: hasAdminAccess,
       admin_portal_eligible: hasAdminAccess,
       recommended_next_step: hasAdminAccess
         ? "admin_portal"
         : "member_onboarding",
+      native_app_deep_link:
+        accepted.native_app_deep_link ||
+        (orgSlug ? `hirzexa-flow://team?org=${encodeURIComponent(orgSlug)}` : "hirzexa-flow://team"),
+      entitlement: accepted.entitlement ?? null,
       post_accept_destination: postAcceptDestination,
     },
     { status: 200, headers: portalSecurityHeaders() },
   );
+
+  // Immediately clear the short-lived server-side invitation continuation cookie.
+  clearInviteContinuationCookie(response, request);
 
   if (!hasAdminAccess) {
     setMemberJoinedCookie(
@@ -136,6 +152,7 @@ export async function POST(request: Request) {
         organization_id: accepted.organization_id,
         organization_name: accepted.organization_name,
         organization_slug: orgSlug || undefined,
+        invited_email: invitedEmail,
         role: accepted.role,
         joined_at: accepted.joined_at,
         user_id: latestSession.user.id,
@@ -143,7 +160,6 @@ export async function POST(request: Request) {
       request,
     );
   }
-
   if (refreshed || call.refreshed || rolesRefreshed) {
     setPortalSessionCookie(response, latestSession, request);
   }

@@ -1801,15 +1801,109 @@ th {
   border: 1px solid var(--line);
 }
 .invite-auth-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 8px 12px;
   border-radius: 6px;
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
 }
-.invite-auth-tabs button.is-active {
+.invite-auth-tabs button.is-active,
+.invite-auth-tabs button.active {
   background: var(--action);
   color: var(--inverse);
+}
+.invite-auth-box.active {
+  border-color: var(--ink);
+}
+.invite-auth-header {
+  display: grid;
+  gap: 6px;
+}
+.invite-locked-email {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.invite-locked-email strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.invite-otp-panel {
+  display: grid;
+  gap: 12px;
+}
+.invite-otp-panel .field,
+.invite-auth-form .field {
+  display: grid;
+  gap: 6px;
+}
+.invite-otp-panel .field label,
+.invite-auth-form .field label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.invite-otp-panel .field > input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+.otp-digit-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 340px;
+}
+.otp-digit-box {
+  height: 48px;
+  width: 100%;
+  padding: 0 !important;
+  text-align: center;
+  font-size: 1.25rem !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+}
+.otp-digit-box:focus {
+  border-color: var(--ink);
+}
+.invite-submode-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.invite-submode-row .text-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--muted);
+}
+.invite-submode-row .text-link.active {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
 }
 .invite-auth-form {
   display: grid;

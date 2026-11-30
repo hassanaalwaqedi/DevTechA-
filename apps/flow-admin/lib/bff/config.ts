@@ -1,18 +1,22 @@
 /**
- * Server-side BFF configuration for HIRZEXA Flow Admin Portal (Contract v1.2.0).
+ * Server-side BFF configuration for HIRZEXA Flow Admin Portal (Contract v1.4.0).
  *
  * Strictly server-only. Never exposes FLOW_API_BASE_URL or session secrets to
  * browser JavaScript, and never touches corporate CRM/Supabase/Resend secrets.
  */
 
 export const PORTAL_BASE_PATH = "/admin.flow";
+export const PORTAL_TOKEN_AUDIENCE = "hirzexa-flow-portal";
 export const PORTAL_SESSION_COOKIE = "hirzexa_flow_portal_sid";
 export const PORTAL_OAUTH_STATE_COOKIE = "hirzexa_flow_oauth_state";
 export const PORTAL_CSRF_COOKIE = "hirzexa_flow_csrf";
 export const PORTAL_MEMBER_JOINED_COOKIE = "hirzexa_flow_member_joined";
+export const PORTAL_INVITE_CONTINUATION_COOKIE = "hirzexa_flow_invite_ctx";
+export const PORTAL_INVITE_CONTINUATION_PATH = "/admin.flow/api/invitations";
 export const PORTAL_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days (matches refresh_token_ttl_days)
 export const PORTAL_OAUTH_STATE_MAX_AGE_SECONDS = 600; // 10 minutes
 export const PORTAL_MEMBER_JOINED_MAX_AGE_SECONDS = 900; // 15 minutes
+export const PORTAL_INVITE_CONTINUATION_MAX_AGE_SECONDS = 600; // 10 minutes
 
 const DEFAULT_STAGING_FLOW_API = "https://hirzexa-flow-api.onrender.com";
 

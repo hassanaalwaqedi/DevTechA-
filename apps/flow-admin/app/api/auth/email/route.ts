@@ -3,17 +3,18 @@ import {
   flowApiRequest,
   setPortalSessionCookie,
   verifyMutationOrigin,
+  type PortalAuthConfig,
   type PortalSessionUser,
   type SealedPortalSession,
 } from "@/lib/bff/client";
 import { getPortalBaseUrl, portalSecurityHeaders } from "@/lib/bff/config";
-import { generateRandomToken } from "@/lib/bff/crypto";
+import { generateRandomToken, isValidPortalAccessToken } from "@/lib/bff/crypto";
 
 export const dynamic = "force-dynamic";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-interface SupabaseEmailUpstream {
+interface PortalEmailUpstream {
   status: "authenticated" | "confirmation_required";
   email: string;
   message: string;
@@ -26,12 +27,11 @@ interface SupabaseEmailUpstream {
 }
 
 /**
- * Streamlined Flow Email Sign-In / Simplified Account Creation BFF.
+ * Portal Email+Password Sign-In / Simplified Sign-Up BFF (Contract v1.4.0).
  *
- * Delegates authentication strictly to HIRZEXA Flow's existing Supabase Auth
- * endpoint (`POST /api/v1/auth/supabase/email` with `platform: "web_portal"`).
- * Never stores passwords, never creates a parallel auth system, and seals
- * returned tokens strictly inside the host-only Path=/admin.flow HttpOnly cookie.
+ * Delegates authentication strictly to Flow's portal-scoped endpoint
+ * (`POST /api/v1/auth/portal/session/email`), verifies `aud="hirzexa-flow-portal"`,
+ * and seals returned tokens inside the host-only Path=/admin.flow HttpOnly cookie.
  */
 export async function POST(request: Request) {
   if (!verifyMutationOrigin(request)) {
@@ -80,26 +80,32 @@ export async function POST(request: Request) {
     );
   }
 
-  const sessionFingerprint = generateRandomToken(24);
   const portalBase = getPortalBaseUrl(request.url);
+  const candidateRedirectUri = `${portalBase}/auth/callback`;
+  const configResult = await flowApiRequest<PortalAuthConfig>(
+    "/api/v1/auth/portal/config",
+    { timeoutMs: 15000 },
+  );
+  const allowedRedirects = configResult.data?.allowed_portal_redirect_uris || [];
+  const redirectUri = allowedRedirects.includes(candidateRedirectUri)
+    ? candidateRedirectUri
+    : allowedRedirects[0] || candidateRedirectUri;
+
+  const sessionFingerprint = generateRandomToken(24);
   const upstreamPayload: Record<string, string> = {
     mode,
     email,
     password,
-    device_fingerprint: sessionFingerprint,
-    device_name: "HIRZEXA Flow Web Portal",
-    platform: "web_portal",
-    app_version: "1.3.0",
+    redirect_uri: redirectUri,
+    session_fingerprint: sessionFingerprint,
+    client_label: "HIRZEXA Flow Web Portal",
   };
   if (mode === "sign_up" && displayName.length >= 1 && displayName.length <= 160) {
     upstreamPayload.display_name = displayName;
   }
-  if (mode === "sign_up") {
-    upstreamPayload.redirect_uri = `${portalBase}/auth/callback`;
-  }
 
-  const upstream = await flowApiRequest<SupabaseEmailUpstream>(
-    "/api/v1/auth/supabase/email",
+  const upstream = await flowApiRequest<PortalEmailUpstream>(
+    "/api/v1/auth/portal/session/email",
     {
       method: "POST",
       body: upstreamPayload,
@@ -108,9 +114,16 @@ export async function POST(request: Request) {
   );
 
   if (!upstream.ok || !upstream.data) {
+    const headers = portalSecurityHeaders();
+    if (upstream.retryAfterSeconds) {
+      headers["Retry-After"] = String(upstream.retryAfterSeconds);
+    }
     return NextResponse.json(
-      { error: upstream.error },
-      { status: upstream.status, headers: portalSecurityHeaders() },
+      {
+        error: upstream.error,
+        retry_after_seconds: upstream.retryAfterSeconds,
+      },
+      { status: upstream.status, headers },
     );
   }
 
@@ -124,32 +137,52 @@ export async function POST(request: Request) {
         email: upstream.data.email || email,
         message:
           upstream.data.message ||
-          "Account created. Please check your inbox and confirm your email address, then sign in.",
+          "Check your email to confirm your account, then return to accept your invitation.",
       },
       { status: 200, headers: portalSecurityHeaders() },
     );
   }
 
   const bundle = upstream.data.token_bundle;
-  const session: SealedPortalSession = {
+  if (!isValidPortalAccessToken(bundle.access_token)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "invalid_portal_token_audience",
+          message: "Portal session token audience verification failed.",
+        },
+      },
+      { status: 502, headers: portalSecurityHeaders() },
+    );
+  }
+
+  const sealedSession: SealedPortalSession = {
     access_token: bundle.access_token,
     refresh_token: bundle.refresh_token,
     session_fingerprint: sessionFingerprint,
-    expires_at_ms: Date.now() + bundle.expires_in * 1000,
-    user: bundle.user,
+    expires_at_ms: Date.now() + (bundle.expires_in || 900) * 1000,
+    user: {
+      id: bundle.user.id,
+      email: bundle.user.email,
+      display_name: bundle.user.display_name,
+      avatar_url: bundle.user.avatar_url || null,
+      auth_provider: bundle.user.auth_provider || "email",
+    },
   };
 
   const response = NextResponse.json(
     {
       status: "authenticated",
+      email: sealedSession.user.email,
       user: {
-        id: bundle.user.id,
-        email: bundle.user.email,
-        display_name: bundle.user.display_name,
+        id: sealedSession.user.id,
+        email: sealedSession.user.email,
+        display_name: sealedSession.user.display_name,
+        avatar_url: sealedSession.user.avatar_url || null,
       },
     },
     { status: 200, headers: portalSecurityHeaders() },
   );
-  setPortalSessionCookie(response, session, request);
+  setPortalSessionCookie(response, sealedSession, request);
   return response;
 }

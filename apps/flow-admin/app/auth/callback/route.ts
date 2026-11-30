@@ -16,6 +16,7 @@ import {
 import {
   constantTimeEquals,
   generateRandomToken,
+  isValidPortalAccessToken,
   sanitizePortalReturnPath,
   unsealPayload,
 } from "@/lib/bff/crypto";
@@ -89,8 +90,15 @@ export async function GET(request: Request) {
     },
   });
 
-  if (!exchange.ok || !exchange.data?.access_token || !exchange.data?.refresh_token) {
-    return errorRedirect(exchange.error?.code || "session_exchange_failed");
+  if (
+    !exchange.ok ||
+    !exchange.data?.access_token ||
+    !exchange.data?.refresh_token ||
+    !isValidPortalAccessToken(exchange.data.access_token)
+  ) {
+    return errorRedirect(
+      exchange.error?.code || "invalid_portal_token_audience",
+    );
   }
 
   const session: SealedPortalSession = {

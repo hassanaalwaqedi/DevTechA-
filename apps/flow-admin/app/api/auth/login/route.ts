@@ -29,6 +29,7 @@ export async function GET(request: Request) {
   const loginHint = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawLoginHint)
     ? rawLoginHint
     : null;
+  const selectAccount = url.searchParams.get("prompt") === "select_account";
 
   const configResult = await flowApiRequest<PortalAuthConfig>(
     "/api/v1/auth/portal/config",
@@ -65,6 +66,9 @@ export async function GET(request: Request) {
   authorizeUrl.searchParams.set("code_challenge_method", "S256");
   if (loginHint) {
     authorizeUrl.searchParams.set("login_hint", loginHint);
+  }
+  if (selectAccount) {
+    authorizeUrl.searchParams.set("prompt", "select_account");
   }
 
   const preAuth: SealedOAuthState = {

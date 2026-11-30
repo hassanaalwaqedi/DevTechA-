@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import {
+  clearInviteContinuationCookie,
   clearPortalSessionCookie,
-  flowApiRequest,
+  flowAuthedRequest,
+  readInviteContinuationCookie,
   resolvePortalSession,
   setPortalSessionCookie,
   verifyMutationOrigin,
@@ -32,13 +34,12 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as { token?: unknown; invitation_id?: unknown };
   } catch {
-    return NextResponse.json(
-      { error: { code: "invalid_json", message: "Invalid JSON payload." } },
-      { status: 400, headers: portalSecurityHeaders() },
-    );
+    body = {};
   }
 
-  const token = typeof body.token === "string" ? body.token.trim() : "";
+  const continuation = readInviteContinuationCookie(request);
+  const bodyToken = typeof body.token === "string" ? body.token.trim() : "";
+  const token = bodyToken || continuation?.token || "";
   const invitationId =
     typeof body.invitation_id === "string" ? body.invitation_id.trim() : "";
   if (!token && !invitationId) {
@@ -52,17 +53,22 @@ export async function POST(request: Request) {
   if (token) payload.token = token;
   if (invitationId) payload.invitation_id = invitationId;
 
-  const upstream = await flowApiRequest("/api/v1/invitations/reject", {
+  const call = await flowAuthedRequest(session, "/api/v1/invitations/reject", {
     method: "POST",
-    accessToken: session.access_token,
     body: payload,
   });
 
   const response = NextResponse.json(
-    upstream.ok ? upstream.data : { error: upstream.error },
-    { status: upstream.status, headers: portalSecurityHeaders() },
+    call.result.ok ? call.result.data : { error: call.result.error },
+    { status: call.result.status, headers: portalSecurityHeaders() },
   );
-  if (refreshed) setPortalSessionCookie(response, session, request);
-  if (upstream.status === 401) clearPortalSessionCookie(response, request);
+  if (call.result.ok || call.result.status === 409 || call.result.status === 404) {
+    clearInviteContinuationCookie(response, request);
+  }
+  if (call.invalidated || call.result.status === 401) {
+    clearPortalSessionCookie(response, request);
+  } else if (refreshed || call.refreshed) {
+    setPortalSessionCookie(response, call.session, request);
+  }
   return response;
 }
