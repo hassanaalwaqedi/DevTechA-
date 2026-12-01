@@ -89,12 +89,12 @@ try {
   await ready(ingress);
   const response = await fetch(`${base}/admin.flow/team`, { headers: {
     authorization: "Bearer fake-corporate-credential",
-    cookie: "hirzexa_sv=fake; sb-project-auth-token=fake; devtech_locale=ar; hirzexa_flow_locale=ar; hirzexa_flow_theme=dark; hirzexa_flow_portal_sid=iv123.tag456.cipher789",
+    cookie: "hirzexa_sv=fake; sb-project-auth-token=fake; devtech_locale=ar; hirzexa_flow_locale=ar; hirzexa_flow_theme=dark; hirzexa_flow_portal_sid=iv123.tag456.cipher789; hirzexa_flow_invite_ctx=iv999.tag888.cipher777",
   } });
   assert.equal(response.status, 200);
   const forwarded = requests.at(-1);
   assert.equal(forwarded.authorization, undefined);
-  assert.equal(forwarded.cookie, "hirzexa_flow_locale=ar; hirzexa_flow_theme=dark; hirzexa_flow_portal_sid=iv123.tag456.cipher789");
+  assert.equal(forwarded.cookie, "hirzexa_flow_locale=ar; hirzexa_flow_theme=dark; hirzexa_flow_portal_sid=iv123.tag456.cipher789; hirzexa_flow_invite_ctx=iv999.tag888.cipher777");
   console.log(JSON.stringify({ production: "passed", assets: assets.length, credentialIsolation: "passed", occupiedPortGuard: "passed", shutdown: "passed" }, null, 2));
 } finally {
   for (const child of children) await stop(child);

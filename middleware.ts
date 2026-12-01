@@ -13,6 +13,7 @@ export function middleware(request: NextRequest) {
       "hirzexa_flow_oauth_state",
       "hirzexa_flow_csrf",
       "hirzexa_flow_member_joined",
+      "hirzexa_flow_invite_ctx",
     ]);
     const forwardedCookies = request.cookies
       .getAll()

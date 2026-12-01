@@ -219,6 +219,24 @@ export function InvitationAcceptFlow() {
 
   const authBoxRef = useRef<HTMLDivElement | null>(null);
   const autoResumedRef = useRef(false);
+  const bootstrappedRef = useRef(false);
+  const inMemoryTokenRef = useRef<string | null>(null);
+  const previewRef = useRef<PreviewPayload | null>(null);
+  const tRef = useRef(t);
+
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
+
+  useEffect(() => {
+    previewRef.current = preview;
+  }, [preview]);
+
+  useEffect(() => {
+    return () => {
+      inMemoryTokenRef.current = null;
+    };
+  }, []);
 
   // Cooldown timer for OTP resend & 429 rate-limit handling
   useEffect(() => {
@@ -229,98 +247,105 @@ export function InvitationAcceptFlow() {
     return () => window.clearInterval(id);
   }, [otpCooldown]);
 
-  const executeRespond = useCallback(
-    async (action: "accept" | "reject") => {
-      setPhase("submitting");
-      setErrorMessage(null);
-      try {
-        const res = await fetch(
-          action === "accept"
-            ? "/admin.flow/api/invitations/accept"
-            : "/admin.flow/api/invitations/reject",
-          {
-            method: "POST",
-            credentials: "same-origin",
-            cache: "no-store",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({}),
-          },
-        );
-        const body = await res.json();
-        if (!res.ok) {
-          const code = body?.error?.code || "";
-          if (code === "invitation_email_mismatch") {
-            setPhase("email_mismatch");
-            return;
-          }
-          if (
-            code === "invitation_already_used" ||
-            code === "invitation_expired" ||
-            code === "invitation_revoked"
-          ) {
-            setPreview((prev) =>
-              prev
-                ? {
-                    ...prev,
-                    is_actionable: false,
-                    status:
-                      code === "invitation_expired"
-                        ? "expired"
-                        : code === "invitation_revoked"
-                          ? "revoked"
-                          : "accepted",
-                  }
-                : prev,
-            );
-            setPhase("inactive_invitation");
-            return;
-          }
-          setErrorMessage(
-            body?.error?.message ||
-              t(
-                "Could not process this invitation. Please try again.",
-                "تعذّرت معالجة هذه الدعوة. يرجى المحاولة مرة أخرى.",
-              ),
-          );
-          setPhase("error");
+  const executeRespond = useCallback(async (action: "accept" | "reject") => {
+    const tr = tRef.current;
+    const currentPreview = previewRef.current;
+    setPhase("submitting");
+    setErrorMessage(null);
+    try {
+      const payload: Record<string, string> = {};
+      if (inMemoryTokenRef.current) {
+        payload.token = inMemoryTokenRef.current;
+      }
+      const res = await fetch(
+        action === "accept"
+          ? "/admin.flow/api/invitations/accept"
+          : "/admin.flow/api/invitations/reject",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
+      const body = await res.json();
+      if (!res.ok) {
+        const code = body?.error?.code || "";
+        if (code === "invitation_email_mismatch") {
+          setPhase("email_mismatch");
           return;
         }
-
-        if (action === "accept") {
-          const orgName =
-            body.organization_name || preview?.organization_name || "Organization";
-          const destination =
-            typeof body.post_accept_destination === "string"
-              ? body.post_accept_destination
-              : body.admin_portal_eligible
-                ? body.organization_slug
-                  ? `/orgs/${encodeURIComponent(body.organization_slug)}`
-                  : "/"
-                : "/member/welcome";
-          setAcceptedOrgName(orgName);
-          setAcceptedOrgSlug(body.organization_slug || preview?.organization_slug || null);
-          setPhase("accepted");
-          window.location.assign(`/admin.flow${destination}`);
-        } else {
-          setPhase("rejected");
+        if (
+          code === "invitation_already_used" ||
+          code === "invitation_expired" ||
+          code === "invitation_revoked"
+        ) {
+          inMemoryTokenRef.current = null;
+          setPreview((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  is_actionable: false,
+                  status:
+                    code === "invitation_expired"
+                      ? "expired"
+                      : code === "invitation_revoked"
+                        ? "revoked"
+                        : "accepted",
+                }
+              : prev,
+          );
+          setPhase("inactive_invitation");
+          return;
         }
-      } catch {
         setErrorMessage(
-          t(
-            "Unable to reach the HIRZEXA Flow service right now.",
-            "تعذّر الاتصال بخدمة هيرزيكسا فلو حاليًا.",
-          ),
+          body?.error?.message ||
+            tr(
+              "Could not process this invitation. Please try again.",
+              "تعذّرت معالجة هذه الدعوة. يرجى المحاولة مرة أخرى.",
+            ),
         );
         setPhase("error");
+        return;
       }
-    },
-    [preview?.organization_name, preview?.organization_slug, t],
-  );
+
+      inMemoryTokenRef.current = null;
+      if (action === "accept") {
+        const orgName =
+          body.organization_name || currentPreview?.organization_name || "Organization";
+        const destination =
+          typeof body.post_accept_destination === "string"
+            ? body.post_accept_destination
+            : body.admin_portal_eligible
+              ? body.organization_slug
+                ? `/orgs/${encodeURIComponent(body.organization_slug)}`
+                : "/"
+              : "/member/welcome";
+        setAcceptedOrgName(orgName);
+        setAcceptedOrgSlug(body.organization_slug || currentPreview?.organization_slug || null);
+        setPhase("accepted");
+        window.location.assign(`/admin.flow${destination}`);
+      } else {
+        setPhase("rejected");
+      }
+    } catch {
+      setErrorMessage(
+        tr(
+          "Unable to reach the HIRZEXA Flow service right now.",
+          "تعذّر الاتصال بخدمة هيرزيكسا فلو حاليًا.",
+        ),
+      );
+      setPhase("error");
+    }
+  }, []);
 
   const loadPreview = useCallback(
     async (options?: { token?: string | null; intent?: "view" | "accept" | "decline" }) => {
+      const tr = tRef.current;
       const payload: Record<string, string> = {};
-      if (options?.token) payload.token = options.token;
+      const activeToken = options?.token || inMemoryTokenRef.current;
+      if (activeToken) payload.token = activeToken;
       if (options?.intent) payload.intent = options.intent;
 
       const res = await fetch("/admin.flow/api/invitations/preview", {
@@ -340,7 +365,7 @@ export function InvitationAcceptFlow() {
         if (res.status === 429) {
           const retry = Number(body?.retry_after_seconds) || 60;
           setErrorMessage(
-            t(
+            tr(
               `Too many requests. Please wait ${retry} seconds and reload this invitation link.`,
               `تم إرسال طلبات كثيرة. يرجى الانتظار ${retry} ثانية ثم إعادة تحميل رابط الدعوة.`,
             ),
@@ -350,7 +375,7 @@ export function InvitationAcceptFlow() {
         }
         setErrorMessage(
           body?.error?.message ||
-            t(
+            tr(
               "This invitation link could not be verified or is no longer active.",
               "تعذّر التحقق من رابط الدعوة أو لم يعد نشطًا.",
             ),
@@ -360,6 +385,7 @@ export function InvitationAcceptFlow() {
       }
 
       const data = body as PreviewPayload;
+      previewRef.current = data;
       setPreview(data);
       const resolvedIntent = data.pending_intent || "view";
       setPendingIntent(resolvedIntent);
@@ -378,6 +404,7 @@ export function InvitationAcceptFlow() {
       }
 
       if (!data.is_actionable || data.status !== "pending") {
+        inMemoryTokenRef.current = null;
         setPhase("inactive_invitation");
         return data;
       }
@@ -406,17 +433,22 @@ export function InvitationAcceptFlow() {
       setPhase("unauthenticated");
       return data;
     },
-    [executeRespond, t],
+    [executeRespond],
   );
 
   useEffect(() => {
-    let active = true;
+    if (bootstrappedRef.current) return;
+    bootstrappedRef.current = true;
 
     // 1. Extract token strictly from URL fragment (#token=...) and strip immediately.
-    // Raw token is NEVER stored in localStorage/sessionStorage or URL query strings.
+    // Never persisted to browser storage or URL query strings; held in server HttpOnly
+    // continuation cookie (and ephemeral JS memory ref during this page lifecycle only).
     let extracted: string | null = null;
     if (typeof window !== "undefined") {
       extracted = extractTokenFromHash(window.location.hash);
+      if (extracted) {
+        inMemoryTokenRef.current = extracted;
+      }
       if (window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname);
       }
@@ -430,14 +462,12 @@ export function InvitationAcceptFlow() {
           cache: "no-store",
         });
         const sessionData = (await sessionRes.json()) as SessionPayload;
-        if (!active) return;
         setSession(sessionData);
 
         await loadPreview({ token: extracted });
       } catch {
-        if (!active) return;
         setErrorMessage(
-          t(
+          tRef.current(
             "Unable to reach the HIRZEXA Flow service right now.",
             "تعذّر الاتصال بخدمة هيرزيكسا فلو حاليًا.",
           ),
@@ -447,21 +477,22 @@ export function InvitationAcceptFlow() {
     }
 
     void bootstrap();
-    return () => {
-      active = false;
-    };
-  }, [loadPreview, t]);
+  }, [loadPreview]);
 
   async function recordExplicitIntent(intent: "accept" | "decline") {
     setPendingIntent(intent);
     setAuthPanelExpanded(true);
     try {
+      const payload: Record<string, string> = { intent };
+      if (inMemoryTokenRef.current) {
+        payload.token = inMemoryTokenRef.current;
+      }
       await fetch("/admin.flow/api/invitations/preview", {
         method: "POST",
         credentials: "same-origin",
         cache: "no-store",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intent }),
+        body: JSON.stringify(payload),
       });
     } catch {
       // Non-fatal; user can still verify and click Accept explicitly.
