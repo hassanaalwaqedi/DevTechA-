@@ -33,6 +33,6 @@ export function PublicSiteChrome({
     );
   }
 
-  const legal = pathname === "/privacy" || pathname === "/terms" || pathname === "/integrations/google";
-  return <div className={`flow-site${legal ? " flow-legal-shell" : ""}`}><FlowHeader /><VisitorTracker />{children}<CookieConsentBanner />{legal ? <footer className="flow-legal-footer"><span>HIRZEXA Flow · Hassan Alwaqedi</span><a href="/privacy">{locale === "ar" ? "الخصوصية" : "Privacy"}</a><a href="/terms">{locale === "ar" ? "الشروط" : "Terms"}</a><a href="mailto:support@hirzexa.com">support@hirzexa.com</a></footer> : <FlowFooter ar={locale === "ar"} />}</div>;
+  const legal = pathname === "/privacy" || pathname === "/terms" || pathname === "/account-deletion" || pathname === "/integrations/google";
+  return <div className={`flow-site${legal ? " flow-legal-shell" : ""}`}><FlowHeader /><VisitorTracker />{children}<CookieConsentBanner />{legal ? <footer className="flow-legal-footer"><span>HIRZEXA Flow · Hassan Alwaqedi</span><a href="/privacy">{locale === "ar" ? "الخصوصية" : "Privacy"}</a><a href="/terms">{locale === "ar" ? "الشروط" : "Terms"}</a><a href="/account-deletion">{locale === "ar" ? "حذف الحساب" : "Account deletion"}</a><a href="mailto:support@hirzexa.com">support@hirzexa.com</a></footer> : <FlowFooter ar={locale === "ar"} />}</div>;
 }
