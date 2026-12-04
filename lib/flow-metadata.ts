@@ -13,9 +13,11 @@ const titles: Record<string, [string, string]> = {
   "/security": ["Security & privacy", "الأمان والخصوصية"], "/help": ["Help with Flow", "المساعدة في فلو"],
   "/about": ["About HIRZEXA", "عن هيرزيكسا"], "/careers": ["Careers at HIRZEXA", "العمل في هيرزيكسا"],
   "/privacy": ["Privacy Policy", "سياسة الخصوصية"], "/terms": ["Terms of Service", "شروط الخدمة"],
+  "/account-deletion": ["Account & Data Deletion", "حذف الحساب والبيانات"],
   "/integrations/google": ["Google connections and permissions", "ربط Google والصلاحيات"],
 };
 const descriptions: Record<string, [string, string]> = {
+  "/account-deletion": ["Request HIRZEXA Flow account deletion without reinstalling the app, and learn what account data is removed.", "اطلب حذف حساب هيرزيكسا فلو دون إعادة تثبيت التطبيق وتعرّف على البيانات المحذوفة."],
   "/privacy": ["How HIRZEXA Flow handles account, audio, Gmail and Calendar data, cloud AI processing, retention, disconnection and deletion requests.", "كيف تعالج هيرزيكسا فلو بيانات الحساب والصوت وGmail والتقويم، والذكاء الاصطناعي السحابي والاحتفاظ وقطع الربط وطلبات الحذف."],
   "/terms": ["Terms for HIRZEXA Flow: individual operator, development access, content ownership, Google permissions, recording consent and your rights.", "شروط هيرزيكسا فلو: المشغّل الفردي ونسخ التطوير وملكية المحتوى وصلاحيات Google وموافقة التسجيل وحقوقك."],
   "/integrations/google": ["Understand Google Sign-In, Gmail and read-only Calendar access in HIRZEXA Flow, with connection, revocation and deletion guidance.", "تعرّف على تسجيل الدخول وGmail ووصول التقويم للقراءة في فلو، وكيفية الربط وإلغاء الصلاحيات وطلب الحذف."],
