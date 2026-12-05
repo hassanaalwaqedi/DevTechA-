@@ -14,4 +14,4 @@ export const FLOW_PLANS = [
   { name: "Business", en: "Better communication, together.", ar: "تواصل أفضل، معًا.", features: ["dictation", "languages", "meetings", "consultation"] },
 ] as const;
 
-export const flowRoutes = ["/", "/notetaker", "/business", "/pricing", "/lab", "/download", "/integrations", "/integrations/google", "/security", "/help", "/about", "/careers", "/contact", "/privacy", "/terms"];
+export const flowRoutes = ["/", "/notetaker", "/business", "/pricing", "/lab", "/download", "/integrations", "/integrations/google", "/security", "/help", "/about", "/careers", "/contact", "/privacy", "/terms", "/account-deletion"];

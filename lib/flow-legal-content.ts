@@ -23,6 +23,11 @@ export function privacyDocument(ar: boolean): LegalDocument {
         "تُجمع تلقائيًا بيانات الجهاز والنظام وإصدار التطبيق ومعرّفات الجهاز والجلسة، ومقاييس التشغيل مثل المدة وعدد العمليات وحالة الخدمة ورموز الأخطاء. قد تسجل البنية التحتية عنوان IP وبيانات الطلبات. لا يُفعّل حفظ الصوت الخام أو تسجيل نصوص الإملاء في السجلات افتراضيًا؛ وهذا لا يعني أن بيانات التشخيص معدومة.",
         "تجمع نماذج الموقع الاسم والبريد والفئة والرسالة وما تضيفه من تفاصيل شركة. قد تتضمن طلبات التوظيف السيرة الذاتية وخطاب التقديم، ويشمل الحجز تفاصيل الموعد. لا ترسل كلمات مرور أو تسجيلات خاصة في طلب الدعم.",
       ] },
+      { id: "android-permissions", title: "صلاحيات Android وإمكانية الوصول", paragraphs: [
+        "يُستخدم إذن الميكروفون عند بدء الإملاء أو تسجيل اجتماع بإجراء منك. يسمح عرض التطبيق فوق التطبيقات الأخرى بإظهار عناصر التحكم العائمة وشريط الإجراءات.",
+        "تُستخدم خدمة إمكانية الوصول لرصد حقل نص قابل للتحرير وإدراج النص الذي طلبته فيه. يحجب التطبيق حقول كلمات المرور والدفع المعروفة ولا يرسل الرسائل تلقائيًا؛ تحقق من الحقل النشط قبل الإدراج.",
+        "تتطلب ميزة الاستماع الذكي إذن التقاط صوت تشغيل الجهاز لكل جلسة من نظام Android، وتبدأ بطلب منك. تطبيقات Android وiOS لا تطلب إذن التقويم ولا تبدأ ربط Google Calendar من الجهاز الجوال؛ تكامل التقويم متاح في تطبيق سطح المكتب بحسب إعدادات الإصدار.",
+      ] },
       { id: "purposes", title: "٣. أغراض الاستخدام", paragraphs: [
         "نستخدم البيانات لتسجيل الدخول وحماية الجلسات، وتحويل الكلام إلى نص وتحسين الصياغة، وإنشاء ملاحظات الاجتماعات والرد على أسئلتك بشأنها، وتنفيذ إجراءات البريد التي تعتمدها وعرض المواعيد المصرح بها. كما نستخدم بيانات التشغيل لمعالجة الأخطاء ومنع إساءة الاستخدام، وبيانات التواصل للرد على الطلبات وإدارة الحجز والتوظيف.",
         "تحدد اختياراتك وإعدادات الميزة البيانات اللازمة. ربط Google اختياري ولا يتيح تلقائيًا كل خدماته. لا نطلب وصول Gmail أو التقويم لمجرد تسجيل الدخول. الإذن التقني الواسع لا يبرر استخدام البيانات لغرض غير مرتبط بالميزة المعروضة.",
@@ -106,6 +111,11 @@ export function privacyDocument(ar: boolean): LegalDocument {
       "When you sign in or connect a service, we process account identifiers, authentication information, your name, email and profile image when supplied, granted permissions, and access and refresh tokens. Other Google data depends on the feature you authorize, as described below.",
       "Automatically collected information includes device and operating system details, app version, device and session identifiers, and operational measurements such as duration, operation counts, service status and error codes. Infrastructure may record IP addresses and request metadata. Raw audio storage and dictated-text logging are not enabled by default; this does not mean that no diagnostic information is collected.",
       "Website forms collect your name, email, selected category, message and any company details you provide. Job applications may include a CV and cover letter; booking requests include appointment details. Do not send passwords or private recordings with a support inquiry.",
+    ] },
+    { id: "android-permissions", title: "Android permissions and Accessibility Service", paragraphs: [
+      "Microphone access is used when you initiate dictation or meeting recording. Display over other apps shows the floating controls and post-dictation action bar.",
+      "The Accessibility Service detects a focused editable field and inserts text you request. The app blocks known password and payment fields and does not send messages automatically; check the active field before insertion.",
+      "Smart Listen requires Android's per-session playback capture consent and starts on your request. The Android and iOS apps do not request calendar permission or initiate Google Calendar connection on the mobile device; calendar integration is available in the desktop app where enabled.",
     ] },
     { id: "purposes", title: "3. Why we use information", paragraphs: [
       "We use information to authenticate and protect sessions; transcribe speech and refine writing; produce meeting notes and answer your questions about them; perform email actions you approve; and display authorized calendar information. We use operational information to troubleshoot and prevent abuse, and inquiry details to respond, manage bookings and process recruitment requests.",
