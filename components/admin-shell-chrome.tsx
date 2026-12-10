@@ -17,6 +17,7 @@ import {
   Home,
   LogOut,
   Menu,
+  Moon,
   Package,
   PanelLeftClose,
   PanelLeftOpen,
@@ -25,6 +26,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Sun,
   Users,
   X,
   Zap,
@@ -93,6 +95,7 @@ const ICONS = {
 } as const;
 
 const SIDEBAR_STORAGE_KEY = "hirzexa_sidebar_collapsed";
+const THEME_STORAGE_KEY = "hirzexa_admin_theme";
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -146,6 +149,7 @@ export function AdminShellChrome({
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
@@ -172,8 +176,21 @@ export function AdminShellChrome({
     try {
       const saved = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
       if (saved === "1") setCollapsed(true);
+
+      const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme);
     } catch {}
   }, []);
+
+  function toggleTheme() {
+    setTheme((current) => {
+      const next = current === "dark" ? "light" : "dark";
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {}
+      return next;
+    });
+  }
 
   function toggleSidebar() {
     setCollapsed((prev) => {
@@ -312,7 +329,7 @@ export function AdminShellChrome({
   ).length;
 
   return (
-    <div className={`hz-shell ${collapsed ? "is-collapsed" : ""}`}>
+    <div className={`hz-shell ${collapsed ? "is-collapsed" : ""}`} data-theme={theme}>
       {mobileNavOpen ? (
         <div
           className="hz-overlay"
@@ -460,6 +477,16 @@ export function AdminShellChrome({
           </div>
 
           <div className="hz-topbar-right">
+            <button
+              type="button"
+              className="hz-icon-btn hz-theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            >
+              {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+
             {canViewSettings ? (
               <Link
                 href="/admin/settings"

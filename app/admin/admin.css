@@ -7034,3 +7034,260 @@
     align-items: flex-start;
   }
 }
+
+/* ============================================================================
+ * 8. Calm dashboard pass + theme variants
+ * ============================================================================ */
+
+/* Reduce visual competition between the overview sections. The information stays
+ * available, but the page now reads as one clear sequence: context, metrics, work. */
+.hz-content-cc {
+  padding-top: 20px;
+  padding-bottom: 36px;
+}
+
+.hz-cc-root {
+  gap: 15px;
+}
+
+.hz-cc-atmosphere {
+  opacity: 0.28;
+}
+
+.hz-cc-briefing {
+  padding: 17px 19px;
+  border-radius: 14px;
+  background: var(--hz-surface);
+  box-shadow: var(--hz-shadow-sm);
+}
+
+.hz-cc-briefing-grid {
+  gap: 18px;
+}
+
+.hz-cc-briefing-right {
+  gap: 10px;
+}
+
+.hz-cc-kpi-grid {
+  gap: 10px;
+}
+
+.hz-cc-kpi-card,
+.hz-cc-panel {
+  background: var(--hz-surface);
+  box-shadow: var(--hz-shadow-sm);
+}
+
+.hz-cc-panel {
+  padding: 16px;
+}
+
+.hz-cc-split {
+  gap: 14px;
+}
+
+.hz-theme-toggle {
+  flex-shrink: 0;
+}
+
+/* Light mode is scoped to the interactive shell so public pages remain unchanged. */
+.hz-shell[data-theme="light"] {
+  --hz-bg: #f6f7f9;
+  --hz-bg-sidebar: #ffffff;
+  --hz-surface: #ffffff;
+  --hz-surface-2: #f0f2f5;
+  --hz-surface-hover: #e9edf2;
+  --hz-surface-inset: #f7f8fa;
+  --hz-border: rgba(15, 23, 42, 0.12);
+  --hz-border-subtle: rgba(15, 23, 42, 0.08);
+  --hz-border-strong: rgba(15, 23, 42, 0.2);
+  --hz-border-focus: rgba(37, 99, 235, 0.55);
+  --hz-text: #334155;
+  --hz-text-strong: #0f172a;
+  --hz-text-secondary: #64748b;
+  --hz-text-muted: #94a3b8;
+  --hz-blue: #2563eb;
+  --hz-blue-hover: #1d4ed8;
+  --hz-blue-soft: rgba(37, 99, 235, 0.1);
+  --hz-violet: #6366f1;
+  --hz-violet-soft: rgba(99, 102, 241, 0.1);
+  --hz-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  color: var(--hz-text);
+  background: var(--hz-bg);
+}
+
+.hz-shell[data-theme="light"] .hz-sidebar,
+.hz-shell[data-theme="light"] .hz-main-column {
+  background: var(--hz-bg);
+}
+
+.hz-shell[data-theme="light"] .hz-sidebar {
+  background: var(--hz-bg-sidebar);
+  border-inline-end-color: var(--hz-border);
+}
+
+.hz-shell[data-theme="light"] .hz-topbar {
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom-color: var(--hz-border);
+}
+
+.hz-shell[data-theme="light"] .hz-brand-name,
+.hz-shell[data-theme="light"] .hz-page-header-copy h1,
+.hz-shell[data-theme="light"] .admin-top h1,
+.hz-shell[data-theme="light"] .hz-cc-header h1,
+.hz-shell[data-theme="light"] .hz-cc-briefing-intro h2,
+.hz-shell[data-theme="light"] .hz-cc-date-block strong,
+.hz-shell[data-theme="light"] .hz-cc-bullet-list strong,
+.hz-shell[data-theme="light"] .hz-cc-panel-title-group h2,
+.hz-shell[data-theme="light"] .hz-cc-row-copy strong {
+  color: var(--hz-text-strong);
+}
+
+.hz-shell[data-theme="light"] .hz-brand-pill,
+.hz-shell[data-theme="light"] .hz-eyebrow,
+.hz-shell[data-theme="light"] .hz-cc-eyebrow {
+  color: var(--hz-text-secondary);
+}
+
+.hz-shell[data-theme="light"] .hz-nav-item {
+  color: var(--hz-text-secondary);
+}
+
+.hz-shell[data-theme="light"] .hz-nav-item:hover {
+  background: var(--hz-surface-2);
+  color: var(--hz-text-strong);
+}
+
+.hz-shell[data-theme="light"] .hz-nav-item.active {
+  background: var(--hz-blue-soft);
+  color: var(--hz-blue-hover);
+  box-shadow: none;
+}
+
+.hz-shell[data-theme="light"] .hz-nav-item.active svg {
+  color: var(--hz-blue);
+}
+
+.hz-shell[data-theme="light"] .hz-sidebar-ask-btn,
+.hz-shell[data-theme="light"] .hz-global-search,
+.hz-shell[data-theme="light"] .hz-icon-btn,
+.hz-shell[data-theme="light"] .hz-avatar-btn,
+.hz-shell[data-theme="light"] .hz-operator-card,
+.hz-shell[data-theme="light"] .hz-cc-date-block,
+.hz-shell[data-theme="light"] .hz-cc-source-pill,
+.hz-shell[data-theme="light"] .hz-cc-count-pill,
+.hz-shell[data-theme="light"] .hz-cc-ai-pill {
+  background: var(--hz-surface);
+  border-color: var(--hz-border);
+  color: var(--hz-text);
+}
+
+.hz-shell[data-theme="light"] .hz-sidebar-ask-btn:hover,
+.hz-shell[data-theme="light"] .hz-global-search:hover,
+.hz-shell[data-theme="light"] .hz-icon-btn:hover,
+.hz-shell[data-theme="light"] .hz-avatar-btn:hover,
+.hz-shell[data-theme="light"] .hz-operator-card:hover,
+.hz-shell[data-theme="light"] .hz-cc-source-pill:hover {
+  background: var(--hz-surface-hover);
+  border-color: var(--hz-border-strong);
+  color: var(--hz-text-strong);
+  box-shadow: none;
+}
+
+.hz-shell[data-theme="light"] .hz-sidebar-ask-btn kbd,
+.hz-shell[data-theme="light"] .hz-global-search kbd {
+  background: var(--hz-surface-2);
+  border-color: var(--hz-border);
+  color: var(--hz-text-secondary);
+}
+
+.hz-shell[data-theme="light"] .hz-operator-name,
+.hz-shell[data-theme="light"] .hz-cc-date-block span,
+.hz-shell[data-theme="light"] .hz-cc-header p,
+.hz-shell[data-theme="light"] .hz-cc-briefing-intro p,
+.hz-shell[data-theme="light"] .hz-cc-panel-title-group p,
+.hz-shell[data-theme="light"] .hz-cc-row-copy small,
+.hz-shell[data-theme="light"] .hz-cc-kpi-head,
+.hz-shell[data-theme="light"] .hz-cc-kpi-sub {
+  color: var(--hz-text-secondary);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-atmosphere {
+  opacity: 0.08;
+}
+
+.hz-shell[data-theme="light"] .hz-cc-arc-glow {
+  border-top-color: rgba(37, 99, 235, 0.2);
+  box-shadow: 0 -18px 70px rgba(37, 99, 235, 0.12);
+  background: radial-gradient(ellipse at 52% 0%, rgba(37, 99, 235, 0.08), transparent 72%);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-briefing,
+.hz-shell[data-theme="light"] .hz-cc-kpi-card,
+.hz-shell[data-theme="light"] .hz-cc-panel,
+.hz-shell[data-theme="light"] .hz-cc-ops-drawer {
+  border-color: var(--hz-border);
+  background: var(--hz-surface);
+  box-shadow: var(--hz-shadow-sm);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-bullet-list,
+.hz-shell[data-theme="light"] .hz-cc-synthesis-box {
+  color: var(--hz-text);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-synthesis-box,
+.hz-shell[data-theme="light"] .hz-cc-priority-row,
+.hz-shell[data-theme="light"] .hz-cc-insight-row {
+  background: var(--hz-surface-inset);
+  border-color: var(--hz-border-subtle);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-priority-row:hover,
+.hz-shell[data-theme="light"] .hz-cc-insight-row:hover,
+.hz-shell[data-theme="light"] .hz-cc-kpi-card:hover {
+  background: var(--hz-surface-hover);
+  border-color: var(--hz-border-strong);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-kpi-val-wrap strong,
+.hz-shell[data-theme="light"] .hz-health-ok {
+  color: var(--hz-text-strong);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-link {
+  color: var(--hz-blue-hover);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-link:hover {
+  color: var(--hz-blue);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-briefing-left {
+  border-inline-end-color: var(--hz-border);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-sources-bar {
+  border-top-color: var(--hz-border-subtle);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-sources-title,
+.hz-shell[data-theme="light"] .hz-cc-updated-btn {
+  color: var(--hz-text-secondary);
+}
+
+.hz-shell[data-theme="light"] .hz-cc-updated-btn:hover {
+  color: var(--hz-text-strong);
+  background: var(--hz-surface-hover);
+}
+
+@media (max-width: 760px) {
+  .hz-content-cc {
+    padding: 16px 14px 28px;
+  }
+
+  .hz-cc-briefing {
+    padding: 15px;
+  }
+}
