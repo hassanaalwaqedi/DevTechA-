@@ -15,12 +15,14 @@ const titles: Record<string, [string, string]> = {
   "/privacy": ["Privacy Policy", "سياسة الخصوصية"], "/terms": ["Terms of Service", "شروط الخدمة"],
   "/account-deletion": ["Account & Data Deletion", "حذف الحساب والبيانات"],
   "/integrations/google": ["Google connections and permissions", "ربط Google والصلاحيات"],
+  "/docs/zoom": ["Zoom integration guide", "دليل تكامل Zoom"],
 };
 const descriptions: Record<string, [string, string]> = {
   "/account-deletion": ["Request HIRZEXA Flow account deletion without reinstalling the app, and learn what account data is removed.", "اطلب حذف حساب هيرزيكسا فلو دون إعادة تثبيت التطبيق وتعرّف على البيانات المحذوفة."],
   "/privacy": ["How HIRZEXA Flow handles account, audio, Gmail and Calendar data, cloud AI processing, retention, disconnection and deletion requests.", "كيف تعالج هيرزيكسا فلو بيانات الحساب والصوت وGmail والتقويم، والذكاء الاصطناعي السحابي والاحتفاظ وقطع الربط وطلبات الحذف."],
   "/terms": ["Terms for HIRZEXA Flow: individual operator, development access, content ownership, Google permissions, recording consent and your rights.", "شروط هيرزيكسا فلو: المشغّل الفردي ونسخ التطوير وملكية المحتوى وصلاحيات Google وموافقة التسجيل وحقوقك."],
   "/integrations/google": ["Understand Google Sign-In, Gmail and read-only Calendar access in HIRZEXA Flow, with connection, revocation and deletion guidance.", "تعرّف على تسجيل الدخول وGmail ووصول التقويم للقراءة في فلو، وكيفية الربط وإلغاء الصلاحيات وطلب الحذف."],
+  "/docs/zoom": ["Step-by-step guide to adding, using, and removing the read-only Zoom integration in HIRZEXA Flow.", "دليل خطوة بخطوة لإضافة واستخدام وإزالة تكامل Zoom للقراءة فقط في هيرزيكسا فلو."],
   "/": ["Arabic-first voice dictation, writing refinement, and meeting intelligence. Discover HIRZEXA Flow. Public release in preparation.", "الإملاء الصوتي وصياغة النصوص وذكاء الاجتماعات، بتجربة تبدأ بالعربية. اكتشف هيرزيكسا فلو. الإصدار العام قيد الإعداد."],
   "/notetaker": ["Explore meeting transcripts, structured summaries, decisions, and action items in the Flow Windows development experience.", "استكشف نصوص الاجتماعات وملخصاتها وقراراتها ومهامها ضمن تجربة فلو في ويندوز قيد التطوير."],
   "/business": ["Voice productivity for Saudi, Gulf, and international teams. Book a conversation about HIRZEXA Flow.", "الإنتاجية بالصوت للفرق السعودية والخليجية والدولية. احجز محادثة حول هيرزيكسا فلو."],
