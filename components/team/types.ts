@@ -117,6 +117,7 @@ export const MODULE_LABELS: Record<PermissionModule, string> = {
   recruitment: "Recruitment",
   interviews: "Interviews",
   jobs: "Jobs",
+  certificates: "Certificates",
   products: "Products",
   demonstrations: "Interactive Demos",
   tasks: "Tasks",

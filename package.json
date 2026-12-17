@@ -12,14 +12,18 @@
     "lint": "tsc --noEmit",
     "lint:eslint": "eslint app components lib",
     "test:contact": "node scripts/verify-contact.mjs",
+    "test:certificates": "node scripts/verify-certificates.mjs",
     "test:intelligence": "node --conditions=react-server scripts/verify-intelligence.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.31.0",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.53.0",
+    "@types/qrcode": "^1.5.6",
     "lucide-react": "^0.468.0",
     "next": "^15.5.29",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "sharp": "^0.35.5",

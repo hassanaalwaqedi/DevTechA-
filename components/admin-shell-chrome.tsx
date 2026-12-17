@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   AudioLines,
+  Award,
   Bell,
   BriefcaseBusiness,
   Calendar,
@@ -58,6 +59,7 @@ export interface ShellNavItem {
     | "applications"
     | "interviews"
     | "jobs"
+    | "certificates"
     | "products"
     | "demonstrations"
     | "team"
@@ -87,6 +89,7 @@ const ICONS = {
   applications: Users,
   interviews: Calendar,
   jobs: BriefcaseBusiness,
+  certificates: Award,
   products: Package,
   demonstrations: PlayCircle,
   team: Users,

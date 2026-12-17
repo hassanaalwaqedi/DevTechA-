@@ -59,6 +59,16 @@ export async function AdminShell({
     primary.push({ id: "products", label: "Products", href: "/admin/products", icon: "products" });
   }
 
+  const hrOperations: ShellNavGroup["items"] = [];
+  if (hasPermission(actor, "certificates", "view")) {
+    hrOperations.push({
+      id: "certificates",
+      label: "Certificates",
+      href: "/admin/certificates",
+      icon: "certificates",
+    });
+  }
+
   const management: ShellNavGroup["items"] = [];
   if (hasPermission(actor, "demonstrations", "view")) {
     management.push({
@@ -92,6 +102,7 @@ export async function AdminShell({
 
   const navGroups: ShellNavGroup[] = [
     ...(primary.length > 0 ? [{ label: "Primary", items: primary }] : []),
+    ...(hrOperations.length > 0 ? [{ label: "HR & Operations", items: hrOperations }] : []),
     ...(management.length > 0 ? [{ label: "Management", items: management }] : []),
     ...(system.length > 0 ? [{ label: "System", items: system }] : []),
   ];
