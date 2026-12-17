@@ -64,8 +64,15 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // Separate Next application. Never proxy customer requests into /admin.
     // Explicitly match both bare /admin.flow (dotted path) and /admin.flow/:path*.
-    // Render runs both applications. Serverless Vercel previews use the public shell.
-    const portalOrigin = process.env.VERCEL === "1" ? "https://hirzexa.com" : "http://127.0.0.1:3002";
+    // On Vercel, proxy to the dedicated Flow portal origin (never hirzexa.com itself,
+    // which would cause an infinite 508 Loop Detected rewrite).
+    const configuredPortalOrigin = (process.env.FLOW_ADMIN_ORIGIN || "").trim().replace(/\/+$/, "");
+    const portalOrigin =
+      configuredPortalOrigin && configuredPortalOrigin !== "https://hirzexa.com" && configuredPortalOrigin !== "https://www.hirzexa.com"
+        ? configuredPortalOrigin
+        : process.env.VERCEL === "1"
+          ? "https://devtecha.onrender.com"
+          : "http://127.0.0.1:3002";
     return {
       beforeFiles: [
         { source: "/admin.flow", destination: `${portalOrigin}/admin.flow` },

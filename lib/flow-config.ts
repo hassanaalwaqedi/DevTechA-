@@ -1,8 +1,19 @@
-/** Public release gates. Change only after signed artifacts and commercial terms are approved. */
+/** Public release configuration for HIRZEXA Flow website. */
+export const FLOW_WINDOWS_RELEASE = {
+  version: "0.1.2",
+  channel: "Public Beta",
+  fileName: "HirzexaFlow-Setup-0.1.2.exe",
+  sizeLabel: "60.5 MB",
+  sha256: "12b14b9e6af4829246de4eec4c1f85dad96e75e7d0264984e9defe3b8a967a05",
+  downloadPath: "/download/windows",
+  releaseUrl:
+    "https://github.com/HIRZEXA/hirzexa-flow-releases/releases/download/v0.1.2/HirzexaFlow-Setup-0.1.2.exe",
+} as const;
+
 export const FLOW_RELEASE = {
-  publicDownloads: false,
+  publicDownloads: true,
   billingEnabled: false,
-  windows: "development",
+  windows: "public-beta",
   android: "development",
   macos: "planned",
   ios: "planned",
@@ -14,4 +25,4 @@ export const FLOW_PLANS = [
   { name: "Business", en: "Better communication, together.", ar: "تواصل أفضل، معًا.", features: ["dictation", "languages", "meetings", "consultation"] },
 ] as const;
 
-export const flowRoutes = ["/", "/notetaker", "/business", "/pricing", "/lab", "/download", "/integrations", "/integrations/google", "/security", "/help", "/about", "/careers", "/contact", "/privacy", "/terms", "/account-deletion"];
+export const flowRoutes = ["/", "/notetaker", "/business", "/pricing", "/lab", "/download", "/integrations", "/integrations/google", "/docs/zoom", "/security", "/help", "/about", "/careers", "/contact", "/privacy", "/terms", "/account-deletion"];

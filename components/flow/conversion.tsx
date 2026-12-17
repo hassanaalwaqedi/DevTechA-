@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Monitor, Smartphone, Check } from "lucide-react";
-import { FLOW_PLANS, FLOW_RELEASE } from "@/lib/flow-config";
+import { Monitor, Smartphone, Check, Download } from "lucide-react";
+import { FLOW_PLANS, FLOW_RELEASE, FLOW_WINDOWS_RELEASE } from "@/lib/flow-config";
 import { COMPANY_EMAILS } from "@/lib/company-emails";
 import { FAQ } from "./experiences";
 import { FlowButton } from "./primitives";
@@ -26,7 +26,161 @@ export function DownloadPage({ ar }: { ar: boolean }) {
       setReference(result.reference); setStatus("success");
     } catch { setStatus("error"); }
   }
-  return <main id="flow-main" className="flow-page"><section className="flow-hero flow-short-hero"><p className="flow-eyebrow">HIRZEXA FLOW</p><h1>{ar ? "مساحة جديدة" : "Make room"}<br /><em>{ar ? "لصوتك." : "for your voice."}</em></h1><p className="flow-hero-copy">{ar ? "نعمل على تجهيز الإصدار العام. سجّل اهتمامك لنتواصل معك بشأن الإتاحة." : "We’re preparing the public release. Register your interest to hear about availability."}</p></section><section className="flow-download-layout flow-wrap"><div><h2>{ar ? "اختر منصتك." : "Your platform."}</h2><div className="flow-platforms">{["Windows", "Android", "macOS", "iOS"].map(name => <button key={name} onClick={() => setPlatform(name)} aria-pressed={platform === name}>{name === "Windows" || name === "macOS" ? <Monitor /> : <Smartphone />}<span>{name}<small>{ar ? "قريبًا" : "Coming soon"}</small></span>{platform === name ? <Check size={18} /> : null}</button>)}</div><p className="flow-small">{ar ? "ويندوز: تم التحقق من إصدار التطوير. أندرويد: قيد التطوير. لم تُعلن مواعيد ماك وآيفون. لا تتوفر مثبتات عامة بعد." : "Windows: development build verified. Android: in development. Mac and iPhone timelines are unannounced. No public installers are available yet."}</p></div><form className="flow-interest-form" onSubmit={submit}><h2>{ar ? "كن على اطلاع." : "Stay in the loop."}</h2><p>{ar ? `أرسل استفسار إتاحة لمنصة ${platform}. لا يتضمن ذلك تسجيل حساب أو اشتراكًا مدفوعًا.` : `Send an availability inquiry for ${platform}. This does not create an account or a paid subscription.`}</p><label htmlFor="flow-name">{ar ? "الاسم" : "Your name"}</label><input id="flow-name" name="name" autoComplete="name" required maxLength={100} /><label htmlFor="flow-email">{ar ? "البريد الإلكتروني" : "Email address"}</label><input id="flow-email" name="email" type="email" autoComplete="email" required maxLength={254} dir="ltr" /><div className="flow-honeypot" aria-hidden="true"><label htmlFor="flow-website">Website</label><input id="flow-website" name="website" tabIndex={-1} autoComplete="off" /></div><label className="flow-consent"><input type="checkbox" required /><span>{ar ? "أوافق على التواصل معي بشأن إتاحة فلو وفق " : "I agree to be contacted about Flow availability under the "}<Link href="/privacy">{ar ? "بيان الخصوصية." : "privacy notice."}</Link></span></label><button className="flow-button" disabled={status === "sending" || status === "success"} type="submit">{status === "sending" ? (ar ? "جارٍ الإرسال…" : "Sending…") : status === "success" ? (ar ? "تم إرسال الاستفسار" : "Inquiry sent") : (ar ? "سجّل اهتمامي" : "Register my interest")}</button><div aria-live="polite" className={`flow-form-status ${status}`}>{status === "success" ? <p>{ar ? "تم استلام استفسارك. المرجع: " : "Your inquiry was received. Reference: "}<bdi>{reference}</bdi></p> : status === "error" ? <p>{ar ? "تعذّر تأكيد إرسال استفسارك. حاول مجددًا أو راسلنا مباشرة: " : "We couldn’t confirm delivery. Try again or email us directly: "}<a href={`mailto:${COMPANY_EMAILS.general}?subject=HIRZEXA%20Flow%20availability`}>{COMPANY_EMAILS.general}</a></p> : null}</div></form></section><FAQ ar={ar} /></main>;
+  return (
+    <main id="flow-main" className="flow-page">
+      <section className="flow-hero flow-short-hero">
+        <p className="flow-eyebrow">HIRZEXA FLOW</p>
+        <h1>
+          {ar ? "مساحة جديدة" : "Make room"}
+          <br />
+          <em>{ar ? "لصوتك." : "for your voice."}</em>
+        </h1>
+        <p className="flow-hero-copy">
+          {ar
+            ? "الإصدار التجريبي العام لويندوز متاح الآن للتنزيل المباشر. اختر منصتك للبدء."
+            : "HIRZEXA Flow for Windows Public Beta is available now. Choose your platform to get started."}
+        </p>
+      </section>
+      <section className="flow-download-layout flow-wrap">
+        <div>
+          <h2>{ar ? "اختر منصتك." : "Your platform."}</h2>
+          <div className="flow-platforms">
+            {["Windows", "Android", "macOS", "iOS"].map((name) => {
+              const isWindows = name === "Windows";
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => setPlatform(name)}
+                  aria-pressed={platform === name}
+                >
+                  {name === "Windows" || name === "macOS" ? <Monitor /> : <Smartphone />}
+                  <span>
+                    {name}
+                    <small>
+                      {isWindows
+                        ? ar
+                          ? `تجريبي عام · v${FLOW_WINDOWS_RELEASE.version}`
+                          : `Public Beta · v${FLOW_WINDOWS_RELEASE.version}`
+                        : ar
+                          ? "قريبًا"
+                          : "Coming soon"}
+                    </small>
+                  </span>
+                  {platform === name ? <Check size={18} /> : null}
+                </button>
+              );
+            })}
+          </div>
+          <p className="flow-small">
+            {ar
+              ? `ويندوز: متاح الآن كنسخة تجريبية عامة (v${FLOW_WINDOWS_RELEASE.version}) لأنظمة Windows 10 و 11 (64-bit). أندرويد: قيد التطوير. ماك وآيفون: قريبًا.`
+              : `Windows: available now in Public Beta (v${FLOW_WINDOWS_RELEASE.version}) for Windows 10 & 11 (64-bit). Android: in development. macOS & iOS: coming soon.`}
+          </p>
+        </div>
+        {platform === "Windows" ? (
+          <div className="flow-interest-form">
+            <p className="flow-eyebrow" style={{ margin: 0 }}>
+              {ar
+                ? `النسخة التجريبية العامة · v${FLOW_WINDOWS_RELEASE.version}`
+                : `PUBLIC BETA · v${FLOW_WINDOWS_RELEASE.version}`}
+            </p>
+            <h2 style={{ marginTop: 10 }}>
+              {ar ? "حمّل لويندوز." : "Download for Windows."}
+            </h2>
+            <p>
+              {ar
+                ? "مثبّت مستقل بالكامل لنظامي Windows 10 و Windows 11 (64-bit) — لا يتطلب تثبيت .NET أو صلاحية مسؤول."
+                : "Self-contained installer for Windows 10 & 11 (64-bit). No separate .NET runtime or administrator privileges required."}
+            </p>
+            <a
+              className="flow-button"
+              href={FLOW_WINDOWS_RELEASE.downloadPath}
+              download={FLOW_WINDOWS_RELEASE.fileName}
+              style={{ width: "100%", gap: 10, marginTop: 8 }}
+            >
+              <Download size={18} aria-hidden="true" />
+              <span>
+                {ar
+                  ? `تنزيل ${FLOW_WINDOWS_RELEASE.fileName} (${FLOW_WINDOWS_RELEASE.sizeLabel})`
+                  : `Download for Windows (.exe · ${FLOW_WINDOWS_RELEASE.sizeLabel})`}
+              </span>
+            </a>
+            <p className="flow-small" style={{ marginTop: 18, lineHeight: 1.65 }}>
+              {ar
+                ? "حالة التكاملات في النسخة التجريبية: Outlook و MCP (Gemini و Claude و Cursor و ChatGPT) يعملان للجميع الآن. Google Calendar و Zoom في مرحلة المراجعة الرسمية وسيتفعّلان تلقائياً دون إعادة التثبيت."
+                : "Public Beta connectors: Microsoft Outlook & MCP (Gemini, Claude, Cursor, ChatGPT) are live for all users. Google Calendar & Zoom are completing official marketplace verification and will unlock automatically."}
+            </p>
+            <p className="flow-small" style={{ marginTop: 10, lineHeight: 1.65 }}>
+              {ar
+                ? "ملاحظة التثبيت: إذا ظهر تنبيه Windows SmartScreen في أول تشغيل، اضغط More info ثم Run anyway."
+                : "First-run note: if Windows SmartScreen appears during beta, click More info → Run anyway."}
+            </p>
+            <p
+              className="flow-small"
+              dir="ltr"
+              style={{ marginTop: 12, fontFamily: "monospace", fontSize: "0.72rem", overflowWrap: "anywhere" }}
+            >
+              SHA-256: {FLOW_WINDOWS_RELEASE.sha256}
+            </p>
+          </div>
+        ) : (
+          <form className="flow-interest-form" onSubmit={submit}>
+            <h2>{ar ? "كن على اطلاع." : "Stay in the loop."}</h2>
+            <p>
+              {ar
+                ? `أرسل استفسار إتاحة لمنصة ${platform}. لا يتضمن ذلك تسجيل حساب أو اشتراكًا مدفوعًا.`
+                : `Send an availability inquiry for ${platform}. This does not create an account or a paid subscription.`}
+            </p>
+            <label htmlFor="flow-name">{ar ? "الاسم" : "Your name"}</label>
+            <input id="flow-name" name="name" autoComplete="name" required maxLength={100} />
+            <label htmlFor="flow-email">{ar ? "البريد الإلكتروني" : "Email address"}</label>
+            <input id="flow-email" name="email" type="email" autoComplete="email" required maxLength={254} dir="ltr" />
+            <div className="flow-honeypot" aria-hidden="true">
+              <label htmlFor="flow-website">Website</label>
+              <input id="flow-website" name="website" tabIndex={-1} autoComplete="off" />
+            </div>
+            <label className="flow-consent">
+              <input type="checkbox" required />
+              <span>
+                {ar ? "أوافق على التواصل معي بشأن إتاحة فلو وفق " : "I agree to be contacted about Flow availability under the "}
+                <Link href="/privacy">{ar ? "بيان الخصوصية." : "privacy notice."}</Link>
+              </span>
+            </label>
+            <button className="flow-button" disabled={status === "sending" || status === "success"} type="submit">
+              {status === "sending"
+                ? ar
+                  ? "جارٍ الإرسال…"
+                  : "Sending…"
+                : status === "success"
+                  ? ar
+                    ? "تم إرسال الاستفسار"
+                    : "Inquiry sent"
+                  : ar
+                    ? "سجّل اهتمامي"
+                    : "Register my interest"}
+            </button>
+            <div aria-live="polite" className={`flow-form-status ${status}`}>
+              {status === "success" ? (
+                <p>
+                  {ar ? "تم استلام استفسارك. المرجع: " : "Your inquiry was received. Reference: "}
+                  <bdi>{reference}</bdi>
+                </p>
+              ) : status === "error" ? (
+                <p>
+                  {ar ? "تعذّر تأكيد إرسال استفسارك. حاول مجددًا أو راسلنا مباشرة: " : "We couldn’t confirm delivery. Try again or email us directly: "}
+                  <a href={`mailto:${COMPANY_EMAILS.general}?subject=HIRZEXA%20Flow%20availability`}>
+                    {COMPANY_EMAILS.general}
+                  </a>
+                </p>
+              ) : null}
+            </div>
+          </form>
+        )}
+      </section>
+      <FAQ ar={ar} />
+    </main>
+  );
 }
 
 export function PricingPage({ ar }: { ar: boolean }) {
