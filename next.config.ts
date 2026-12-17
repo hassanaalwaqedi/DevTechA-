@@ -71,7 +71,7 @@ const nextConfig: NextConfig = {
       configuredPortalOrigin && configuredPortalOrigin !== "https://hirzexa.com" && configuredPortalOrigin !== "https://www.hirzexa.com"
         ? configuredPortalOrigin
         : process.env.VERCEL === "1"
-          ? "https://devtecha.onrender.com"
+          ? "https://hirzexa-flow-admin.vercel.app"
           : "http://127.0.0.1:3002";
     return {
       beforeFiles: [
