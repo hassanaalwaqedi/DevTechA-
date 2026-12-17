@@ -7,6 +7,7 @@ import { optionalUrl, requiredText, validateCv, validateDocument } from "@/lib/v
 import { getApplications } from "@/lib/db";
 import { requirePermissionApi } from "@/lib/auth";
 import { emitBusinessEvent } from "@/lib/intelligence/events";
+import { CANDIDATE_SOURCES } from "@/lib/recruitment/types";
 import { RbacDeniedError } from "@/lib/rbac";
 import { randomInt } from "node:crypto";
 
@@ -80,9 +81,15 @@ export async function POST(request: Request) {
       if (coverUpload.error) throw coverUpload.error;
     }
 
+    const rawSource = String(form.get("source") || "website").trim().toLowerCase();
+    const resolvedSource = (CANDIDATE_SOURCES as readonly string[]).includes(rawSource)
+      ? rawSource
+      : "website";
+
     const {error} = await privilegedClient.from("job_applications").insert({
       reference_id: reference,
       job_id: job.id,
+      candidate_source: resolvedSource,
       full_name: requiredText(form.get("name"), "Full name"),
       email,
       phone: form.get("phone") || null,

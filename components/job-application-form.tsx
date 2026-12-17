@@ -218,7 +218,15 @@ function normalizeUrlValue(raw: string | undefined): string {
   return "";
 }
 
-export function JobApplicationForm({job, locale}: {job: Job; locale: "en" | "ar"}) {
+export function JobApplicationForm({
+  job,
+  locale,
+  initialSource = "website",
+}: {
+  job: Job;
+  locale: "en" | "ar";
+  initialSource?: string;
+}) {
   const ar = locale === "ar";
   const t = copy[locale];
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -388,6 +396,7 @@ export function JobApplicationForm({job, locale}: {job: Job; locale: "en" | "ar"
     </div>
 
     <form ref={formRef} className="application-form" onSubmit={submit} onInput={(event) => setCompletion(completionFor(event.currentTarget))} onChange={(event) => setCompletion(completionFor(event.currentTarget))} noValidate>
+      <input type="hidden" name="source" value={initialSource} />
       <fieldset className="form-section" id="personal-details"><legend><SectionLegend number="01" title={t.personal} icon={<UserRound size={18}/>} /></legend><p className="form-section-intro">{t.personalIntro}</p><div className="field-grid"><div className="field"><label htmlFor="name">{t.name}</label><input required id="name" name="name" autoComplete="name" /></div><div className="field"><label htmlFor="email">{t.email}</label><input required type="email" id="email" name="email" autoComplete="email" /></div><div className="field"><label htmlFor="phone">{t.phone}</label><input id="phone" name="phone" type="tel" autoComplete="tel" /></div><div className="field"><label htmlFor="country">{t.country}</label><input required id="country" name="country" autoComplete="country-name" /></div><div className="field full"><label htmlFor="location">{t.location}</label><input required id="location" name="location" autoComplete="address-level2" placeholder={t.locationPlaceholder} /></div></div></fieldset>
 
       <fieldset className="form-section" id="experience-background"><legend><SectionLegend number="02" title={t.experience} icon={<BriefcaseBusiness size={18}/>} /></legend><p className="form-section-intro">{t.experienceIntro}</p><div className="field-grid"><div className="field"><label htmlFor="role">{t.currentRole}</label><input required id="role" name="role" placeholder={t.rolePlaceholder} /></div><div className="field"><label htmlFor="experience">{t.level}</label><select required id="experience" name="experience" defaultValue=""><option value="" disabled>{t.select}</option><option value="Student / entry-level">{ar ? "طالب / مبتدئ" : "Student / entry-level"}</option><option value="1–2 years">{ar ? "1–2 سنة" : "1–2 years"}</option><option value="2–3 years">{ar ? "2–3 سنوات" : "2–3 years"}</option><option value="4–6 years">{ar ? "4–6 سنوات" : "4–6 years"}</option><option value="7+ years">{ar ? "+7 سنوات" : "7+ years"}</option></select></div><div className="field full"><label htmlFor="education">{t.education}</label><input id="education" name="education" placeholder={t.educationPlaceholder} /></div><div className="field full"><label htmlFor="technologies">{t.technologies}</label><textarea required id="technologies" name="technologies" placeholder={t.technologiesPlaceholder} /></div><div className="field"><label htmlFor="linkedin">{t.linkedin}</label><input type="url" id="linkedin" name="linkedin" placeholder="https://linkedin.com/in/..." /></div><div className="field"><label htmlFor="github">{t.github}</label><input type="url" id="github" name="github" placeholder="https://github.com/..." /></div><div className="field full"><label htmlFor="portfolio">{t.portfolio}</label><input type="url" id="portfolio" name="portfolio" placeholder="https://" /></div></div></fieldset>

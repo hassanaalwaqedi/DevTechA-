@@ -192,6 +192,7 @@ export interface CreateExternalCandidateInput {
   country?: string | null;
   currentRole?: string | null;
   experience?: string | null;
+  technologies?: string | null;
   internalNotes?: string | null;
   cvFile?: File | null;
   dedupeAction?: "check" | "merge" | "create_separate";
@@ -349,6 +350,12 @@ export async function createExternalCandidate(
       if (input.country?.trim() && (!existingRow.country || existingRow.country === "Not specified")) {
         patch.country = input.country.trim();
       }
+      if (
+        input.technologies?.trim() &&
+        (!existingRow.technologies || existingRow.technologies === "External profile")
+      ) {
+        patch.technologies = input.technologies.trim();
+      }
       if (uploadedCvPath) patch.cv_path = uploadedCvPath;
       if (resolvedJobId && !existingRow.job_id) {
         patch.job_id = resolvedJobId;
@@ -464,7 +471,7 @@ export async function createExternalCandidate(
     linkedin: linkedinUrl || undefined,
     role: currentRole,
     experience,
-    technologies: "",
+    technologies: input.technologies?.trim() || "",
     workAuthorization: "Not specified",
     sponsorshipRequired: false,
     whyJoin: `Added manually from ${source} by ${actor.fullName}.`,
@@ -499,7 +506,7 @@ export async function createExternalCandidate(
       cv_path: cvPath,
       current_role: currentRole,
       experience,
-      technologies: "External profile",
+      technologies: input.technologies?.trim() || "External profile",
       work_authorization: "Not specified",
       sponsorship_required: false,
       why_join: newRecord.whyJoin,

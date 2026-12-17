@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, EyeOff, Plus, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, EyeOff, Plus, Sparkles, X } from "lucide-react";
 import type { Job, JobAccent, JobVisualCategory } from "@/lib/data";
 import { defaultVisualVariant, jobVisualAccents, jobVisualCategories, jobVisualCategoryLabels, jobVisualVariants, visualVariantsForCategory, type JobVisualVariant } from "@/lib/job-visuals";
 import { JobShareActions } from "@/components/job-share-actions";
@@ -78,6 +78,18 @@ export function AdminJobsClient() {
   const [slugEdited, setSlugEdited] = useState(false);
   const [lastGeneratedTitle, setLastGeneratedTitle] = useState("");
   const [draftNotice, setDraftNotice] = useState("");
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+
+  function copyLinkedInApplyLink(slug: string) {
+    const origin =
+      typeof window !== "undefined" && window.location.origin.startsWith("https://")
+        ? window.location.origin
+        : "https://hirzexa.com";
+    const url = `${origin}/careers/${slug}/apply?source=linkedin`;
+    navigator.clipboard?.writeText(url);
+    setCopiedSlug(slug);
+    setTimeout(() => setCopiedSlug(null), 2000);
+  }
 
   async function load() {
     const response = await fetch("/api/jobs?admin=true", {cache: "no-store"});
@@ -308,6 +320,6 @@ export function AdminJobsClient() {
 
       <div className="form-actions"><button className="button-dark" disabled={saving || generatingDraft} aria-busy={saving} onClick={save}>{saving ? "Saving…" : editing ? "Save changes" : "Save as draft"} {!saving && <ArrowUpRight size={15}/>}</button><p>Publish the role from the status control after reviewing the public page.</p></div>
     </div>}
-    <div className="admin-panel"><h2>All jobs <span style={{color: "var(--muted)", fontSize: 13, fontFamily: "var(--sans)"}}>({visibleItems.length})</span></h2><table className="admin-table"><thead><tr><th>Position</th><th>Department</th><th>Visual</th><th>Location</th><th>Status</th><th>Published</th><th>Share</th><th></th></tr></thead><tbody>{visibleItems.map((job) => <tr key={job.id}><td><strong>{job.title}</strong><br/><span style={{color: "var(--muted)", fontSize: 11}}>/{job.slug}</span></td><td>{job.department}</td><td><span className="status">{titleCase(job.visualCategory)}</span></td><td>{job.location}</td><td><select className="button-small" value={job.status} onChange={(event) => setStatus(job.id, event.target.value as Job["status"])}><option>draft</option><option>open</option><option>paused</option><option>closed</option></select></td><td>{job.publishedAt || "—"}</td><td><JobShareActions slug={job.slug} title={job.title} compact /></td><td><button className="button-small" onClick={() => startEdit(job)}>Edit</button></td></tr>)}</tbody></table></div>
+    <div className="admin-panel"><h2>All jobs <span style={{color: "var(--muted)", fontSize: 13, fontFamily: "var(--sans)"}}>({visibleItems.length})</span></h2><table className="admin-table"><thead><tr><th>Position</th><th>Department</th><th>Visual</th><th>Location</th><th>Status</th><th>Published</th><th>Share</th><th></th></tr></thead><tbody>{visibleItems.map((job) => <tr key={job.id}><td><strong>{job.title}</strong><br/><span style={{color: "var(--muted)", fontSize: 11}}>/{job.slug}</span></td><td>{job.department}</td><td><span className="status">{titleCase(job.visualCategory)}</span></td><td>{job.location}</td><td><select className="button-small" value={job.status} onChange={(event) => setStatus(job.id, event.target.value as Job["status"])}><option>draft</option><option>open</option><option>paused</option><option>closed</option></select></td><td>{job.publishedAt || "—"}</td><td><div style={{display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap"}}><JobShareActions slug={job.slug} title={job.title} compact /><button type="button" className="button-small" onClick={() => copyLinkedInApplyLink(job.slug)} title="Copy External Apply URL for LinkedIn Jobs (?source=linkedin)">{copiedSlug === job.slug ? <Check size={12}/> : <Copy size={12}/>}{copiedSlug === job.slug ? "Copied!" : "LinkedIn Link"}</button></div></td><td><button className="button-small" onClick={() => startEdit(job)}>Edit</button></td></tr>)}</tbody></table></div>
   </>;
 }

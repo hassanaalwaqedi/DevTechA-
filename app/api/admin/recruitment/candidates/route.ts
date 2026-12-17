@@ -66,6 +66,7 @@ export async function POST(request: NextRequest) {
     let country: string | null = null;
     let currentRole: string | null = null;
     let experience: string | null = null;
+    let technologies: string | null = null;
     let internalNotes: string | null = null;
     let cvFile: File | null = null;
     let dedupeAction: "check" | "merge" | "create_separate" = "check";
@@ -87,6 +88,7 @@ export async function POST(request: NextRequest) {
       country = form.get("country") ? String(form.get("country")).trim() : null;
       currentRole = form.get("currentRole") ? String(form.get("currentRole")).trim() : null;
       experience = form.get("experience") ? String(form.get("experience")).trim() : null;
+      technologies = form.get("technologies") ? String(form.get("technologies")).trim() : null;
       internalNotes = form.get("internalNotes") ? String(form.get("internalNotes")).trim() : null;
       const rawAction = String(form.get("dedupeAction") || "check");
       if (rawAction === "merge" || rawAction === "create_separate") {
@@ -120,6 +122,7 @@ export async function POST(request: NextRequest) {
       country = body.country ? String(body.country).trim() : null;
       currentRole = body.currentRole ? String(body.currentRole).trim() : null;
       experience = body.experience ? String(body.experience).trim() : null;
+      technologies = body.technologies ? String(body.technologies).trim() : null;
       internalNotes = body.internalNotes ? String(body.internalNotes).trim() : null;
       const rawAction = String(body.dedupeAction || "check");
       if (rawAction === "merge" || rawAction === "create_separate") {
@@ -142,6 +145,7 @@ export async function POST(request: NextRequest) {
       country,
       currentRole,
       experience,
+      technologies,
       internalNotes,
       cvFile,
       dedupeAction,

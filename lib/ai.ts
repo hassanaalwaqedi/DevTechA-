@@ -204,6 +204,112 @@ function extractPdfLinks(buffer: Buffer): string[] {
   return Array.from(links).slice(0, 25);
 }
 
+function extractReadablePdfText(buffer: Buffer): string {
+  try {
+    const latin = buffer.toString("latin1");
+    // Pull parenthesized PDF literal text chunks + readable email/phone/url runs
+    const chunks: string[] = [];
+    const litMatches = latin.matchAll(/\(([^\r\n()\\]{3,160})\)/g);
+    for (const m of litMatches) {
+      const cleaned = m[1].replace(/[^\x20-\x7E]/g, " ").trim();
+      if (cleaned && /[a-zA-Z0-9@]/.test(cleaned)) {
+        chunks.push(cleaned);
+      }
+      if (chunks.length >= 400) break;
+    }
+    const asciiRuns = latin.match(/[a-zA-Z0-9._%+\-:/@(),\s]{12,}/g) || [];
+    return `${chunks.join(" ")}\n${asciiRuns.slice(0, 200).join(" ")}`.slice(0, 24_000);
+  } catch {
+    return "";
+  }
+}
+
+function inferNameFromFilename(fileName: string): string {
+  const base = fileName
+    .replace(/\.(pdf|docx)$/i, "")
+    .replace(/^(profile|resume|cv|curriculum[\s_-]*vitae|linkedin)[\s_-]*/i, "")
+    .replace(/[\s_-]*(cv|resume|profile|linkedin|202\d)$/i, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!base || base.length < 2 || /^\d+$/.test(base)) return "";
+  return base
+    .split(" ")
+    .slice(0, 4)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+/**
+ * Zero-dependency deterministic fallback when Gemini AI is unavailable or unconfigured.
+ * Extracts real embedded email, phone, LinkedIn/GitHub URLs, and clean filename name
+ * without ever inventing credentials.
+ */
+export function extractCvFallbackDeterministic(options: {
+  fileBuffer: Buffer;
+  fileName: string;
+  mimeType: string;
+}): CvExtractedProfile {
+  const isPdf =
+    options.mimeType === "application/pdf" ||
+    options.fileName.toLowerCase().endsWith(".pdf");
+
+  let text = "";
+  let links: string[] = [];
+  if (isPdf) {
+    links = extractPdfLinks(options.fileBuffer);
+    text = extractReadablePdfText(options.fileBuffer);
+  } else {
+    const docx = extractDocxTextAndLinks(options.fileBuffer);
+    text = docx.text;
+    links = docx.links;
+  }
+
+  const combined = `${links.join(" ")}\n${text}`;
+  const emailMatch = combined.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/);
+  const email =
+    emailMatch && !/noreply|example\./i.test(emailMatch[0]) ? emailMatch[0].toLowerCase() : "";
+
+  const phoneMatch = text.match(/(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,4}\d{3,4}/);
+  const phone = phoneMatch && phoneMatch[0].replace(/\D/g, "").length >= 8 ? phoneMatch[0].trim() : "";
+
+  const liMatch =
+    links.find((u) => /linkedin\.com\/in\//i.test(u)) ||
+    combined.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9._%-]+/i)?.[0] ||
+    "";
+  const linkedinUrl = liMatch
+    ? liMatch.startsWith("http")
+      ? liMatch.replace(/[.,;)]+$/, "")
+      : `https://${liMatch.replace(/[.,;)]+$/, "")}`
+    : "";
+
+  const ghMatch =
+    links.find((u) => /github\.com\/[A-Za-z0-9_-]+/i.test(u)) ||
+    combined.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[A-Za-z0-9_-]+/i)?.[0] ||
+    "";
+  const githubUrl = ghMatch
+    ? ghMatch.startsWith("http")
+      ? ghMatch.replace(/[.,;)]+$/, "")
+      : `https://${ghMatch.replace(/[.,;)]+$/, "")}`
+    : "";
+
+  return {
+    fullName: inferNameFromFilename(options.fileName),
+    email,
+    phone,
+    country: "",
+    currentLocation: "",
+    currentRole: "",
+    experienceLevel: "",
+    education: "",
+    technologies: "",
+    linkedinUrl,
+    githubUrl,
+    portfolioUrl: "",
+    whyFit: "",
+  };
+}
+
 export async function extractCvProfile(options: {
   key: string;
   fileBuffer: Buffer;
@@ -212,9 +318,10 @@ export async function extractCvProfile(options: {
   jobTitle?: string;
   jobDepartment?: string;
   locale?: "en" | "ar";
+  limit?: number;
 }): Promise<CvExtractedProfile> {
   if (!configured()) throw new Error("AI features are not configured.");
-  if (!checkRateLimit(`ai:cv:${options.key}`, 12, 60 * 60 * 1000)) {
+  if (!checkRateLimit(`ai:cv:${options.key}`, options.limit ?? 12, 60 * 60 * 1000)) {
     throw new Error("AI auto-fill limit reached. Please fill the fields manually or try again later.");
   }
 

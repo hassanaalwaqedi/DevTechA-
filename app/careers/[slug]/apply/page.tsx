@@ -50,10 +50,26 @@ export async function generateMetadata({
   };
 }
 
-export default async function ApplyPage({params}: {params: Promise<{slug: string}>}) {
-  const [{slug}, locale] = await Promise.all([params, getLocale()]);
+export default async function ApplyPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ source?: string; utm_source?: string }>;
+}) {
+  const [{ slug }, resolvedSearch, locale] = await Promise.all([
+    params,
+    searchParams,
+    getLocale(),
+  ]);
   const job = await getJobBySlug(slug);
   if (!job) notFound();
+  const rawSource = (resolvedSearch.source || resolvedSearch.utm_source || "")
+    .trim()
+    .toLowerCase();
+  const initialSource = ["linkedin", "email", "referral", "other"].includes(rawSource)
+    ? rawSource
+    : "website";
   const ar = locale === "ar";
 
   const steps = ar
@@ -95,7 +111,7 @@ export default async function ApplyPage({params}: {params: Promise<{slug: string
           </nav>
           <div className="application-trust"><ShieldCheck size={18}/><p>{ar ? "تُراجع الطلبات من فريق التوظيف فقط. لا نستخدم قرارات توظيف آلية. للاستفسار راسلنا على " : "Applications are reviewed only by the hiring team. We do not make automated hiring decisions. Questions: "}<a dir="ltr" href={companyMailto("careers", `Application question: ${job.title}`)} style={{textDecoration: "underline"}}>{COMPANY_EMAILS.careers}</a></p></div>
         </aside>
-        <JobApplicationForm job={job} locale={locale}/>
+        <JobApplicationForm job={job} locale={locale} initialSource={initialSource}/>
       </div>
     </section>
   </main>;
