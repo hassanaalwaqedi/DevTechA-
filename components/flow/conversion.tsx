@@ -37,8 +37,8 @@ export function DownloadPage({ ar }: { ar: boolean }) {
         </h1>
         <p className="flow-hero-copy">
           {ar
-            ? "الإصدار التجريبي العام لويندوز متاح الآن للتنزيل المباشر. اختر منصتك للبدء."
-            : "HIRZEXA Flow for Windows Public Beta is available now. Choose your platform to get started."}
+            ? "تحدّث بطبيعتك، ودع فلو يكتب عنك في كل تطبيق على جهازك."
+            : "Speak naturally and write everywhere on your computer."}
         </p>
       </section>
       <section className="flow-download-layout flow-wrap">
@@ -60,8 +60,8 @@ export function DownloadPage({ ar }: { ar: boolean }) {
                     <small>
                       {isWindows
                         ? ar
-                          ? `تجريبي عام · v${FLOW_WINDOWS_RELEASE.version}`
-                          : `Public Beta · v${FLOW_WINDOWS_RELEASE.version}`
+                          ? "متاح الآن"
+                          : "Available now"
                         : ar
                           ? "قريبًا"
                           : "Coming soon"}
@@ -74,24 +74,22 @@ export function DownloadPage({ ar }: { ar: boolean }) {
           </div>
           <p className="flow-small">
             {ar
-              ? `ويندوز: متاح الآن كنسخة تجريبية عامة (v${FLOW_WINDOWS_RELEASE.version}) لأنظمة Windows 10 و 11 (64-bit). أندرويد: قيد التطوير. ماك وآيفون: قريبًا.`
-              : `Windows: available now in Public Beta (v${FLOW_WINDOWS_RELEASE.version}) for Windows 10 & 11 (64-bit). Android: in development. macOS & iOS: coming soon.`}
+              ? "متاح الآن على ويندوز. نسخ أندرويد وماك وآيفون قريبًا."
+              : "Available now on Windows. Android, macOS, and iOS are coming soon."}
           </p>
         </div>
         {platform === "Windows" ? (
           <div className="flow-interest-form">
             <p className="flow-eyebrow" style={{ margin: 0 }}>
-              {ar
-                ? `النسخة التجريبية العامة · v${FLOW_WINDOWS_RELEASE.version}`
-                : `PUBLIC BETA · v${FLOW_WINDOWS_RELEASE.version}`}
+              {ar ? "HIRZEXA FLOW لويندوز" : "HIRZEXA FLOW FOR WINDOWS"}
             </p>
             <h2 style={{ marginTop: 10 }}>
               {ar ? "حمّل لويندوز." : "Download for Windows."}
             </h2>
             <p>
               {ar
-                ? "مثبّت مستقل بالكامل لنظامي Windows 10 و Windows 11 (64-bit) — لا يتطلب تثبيت .NET أو صلاحية مسؤول."
-                : "Self-contained installer for Windows 10 & 11 (64-bit). No separate .NET runtime or administrator privileges required."}
+                ? "متوافق مع Windows 10 و Windows 11. يثبّت في ثوانٍ."
+                : "Ready for Windows 10 & 11. Installs in seconds."}
             </p>
             <a
               className="flow-button"
@@ -101,27 +99,13 @@ export function DownloadPage({ ar }: { ar: boolean }) {
             >
               <Download size={18} aria-hidden="true" />
               <span>
-                {ar
-                  ? `تنزيل ${FLOW_WINDOWS_RELEASE.fileName} (${FLOW_WINDOWS_RELEASE.sizeLabel})`
-                  : `Download for Windows (.exe · ${FLOW_WINDOWS_RELEASE.sizeLabel})`}
+                {ar ? "تنزيل لويندوز" : "Download for Windows"}
               </span>
             </a>
-            <p className="flow-small" style={{ marginTop: 18, lineHeight: 1.65 }}>
+            <p className="flow-small" style={{ marginTop: 16 }}>
               {ar
-                ? "حالة التكاملات في النسخة التجريبية: Outlook و MCP (Gemini و Claude و Cursor و ChatGPT) يعملان للجميع الآن. Google Calendar و Zoom في مرحلة المراجعة الرسمية وسيتفعّلان تلقائياً دون إعادة التثبيت."
-                : "Public Beta connectors: Microsoft Outlook & MCP (Gemini, Claude, Cursor, ChatGPT) are live for all users. Google Calendar & Zoom are completing official marketplace verification and will unlock automatically."}
-            </p>
-            <p className="flow-small" style={{ marginTop: 10, lineHeight: 1.65 }}>
-              {ar
-                ? "ملاحظة التثبيت: إذا ظهر تنبيه Windows SmartScreen في أول تشغيل، اضغط More info ثم Run anyway."
-                : "First-run note: if Windows SmartScreen appears during beta, click More info → Run anyway."}
-            </p>
-            <p
-              className="flow-small"
-              dir="ltr"
-              style={{ marginTop: 12, fontFamily: "monospace", fontSize: "0.72rem", overflowWrap: "anywhere" }}
-            >
-              SHA-256: {FLOW_WINDOWS_RELEASE.sha256}
+                ? "Windows 10 و 11 (64-bit) · ابدأ مجانًا"
+                : "Windows 10 & 11 (64-bit) · Free to start"}
             </p>
           </div>
         ) : (

@@ -1,7 +1,7 @@
 /** Public release configuration for HIRZEXA Flow website. */
 export const FLOW_WINDOWS_RELEASE = {
   version: "0.1.2",
-  channel: "Public Beta",
+  channel: "Stable",
   fileName: "HirzexaFlow-Setup-0.1.2.exe",
   sizeLabel: "60.5 MB",
   sha256: "12b14b9e6af4829246de4eec4c1f85dad96e75e7d0264984e9defe3b8a967a05",
@@ -13,7 +13,7 @@ export const FLOW_WINDOWS_RELEASE = {
 export const FLOW_RELEASE = {
   publicDownloads: true,
   billingEnabled: false,
-  windows: "public-beta",
+  windows: "available",
   android: "development",
   macos: "planned",
   ios: "planned",
