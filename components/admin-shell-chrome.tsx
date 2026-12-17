@@ -120,7 +120,6 @@ export function AdminShellChrome({
   notifications,
   actor,
   canUseAgent,
-  canViewCrm = true,
   canViewAudit = true,
   canViewSettings = false,
   canManageTeam = false,
@@ -346,7 +345,7 @@ export function AdminShellChrome({
         aria-label="HIRZEXA Workspace Navigation"
       >
         <div className="hz-sidebar-head">
-          <Link href="/admin" className="hz-brand-link" title="HIRZEXA Intelligence">
+          <Link href="/admin" className="hz-brand-link" title="HIRZEXA Admin">
             <Image
               className="hz-brand-mark"
               src={HIRZEXA_BRAND.markPng}
@@ -357,7 +356,7 @@ export function AdminShellChrome({
             {!collapsed ? (
               <span className="hz-brand-stack">
                 <span className="hz-brand-name">HIRZEXA</span>
-                <span className="hz-brand-pill">INTELLIGENCE</span>
+                <span className="hz-brand-pill">ADMIN</span>
               </span>
             ) : null}
           </Link>
@@ -374,42 +373,40 @@ export function AdminShellChrome({
           ) : null}
         </div>
 
-        {/* Featured Sidebar Ask HIRZEXA Trigger (Matches Reference) */}
-        {canUseAgent ? (
-          <div className="hz-sidebar-cta-wrap">
-            <button
-              type="button"
-              className="hz-sidebar-ask-btn"
-              onClick={() => {
-                setDrawerPrompt(undefined);
-                setDrawerOpen(true);
-              }}
-              title="Ask HIRZEXA (Ctrl K)"
-            >
-              <span className="hz-sidebar-ask-left">
-                <Sparkles size={14} color="#818CF8" />
-                {!collapsed ? <span>Ask HIRZEXA</span> : null}
-              </span>
-              {!collapsed ? <kbd>Ctrl K</kbd> : null}
-            </button>
-          </div>
-        ) : null}
-
         <nav className="hz-sidebar-nav" aria-label="Authorized Modules">
-          {allNavItems.map((item) => {
-            const Icon = ICONS[item.icon];
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                className={`hz-nav-item ${active === item.id ? "active" : ""}`}
-                title={collapsed ? item.label : undefined}
-              >
-                <Icon size={16} />
-                {!collapsed ? <span>{item.label}</span> : null}
-              </Link>
-            );
-          })}
+          {navGroups.map((group, groupIdx) => (
+            <div key={group.label} style={{ marginTop: groupIdx === 0 ? 4 : 14 }}>
+              {!collapsed ? (
+                <div
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: 600,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    color: "var(--hz-text-muted)",
+                    padding: "4px 10px 6px",
+                    opacity: 0.72,
+                  }}
+                >
+                  {group.label}
+                </div>
+              ) : null}
+              {group.items.map((item) => {
+                const Icon = ICONS[item.icon];
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    className={`hz-nav-item ${active === item.id ? "active" : ""}`}
+                    title={collapsed ? item.label : undefined}
+                  >
+                    <Icon size={16} />
+                    {!collapsed ? <span>{item.label}</span> : null}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="hz-sidebar-foot">
@@ -580,17 +577,6 @@ export function AdminShellChrome({
               ) : null}
             </div>
 
-            {canViewCrm ? (
-              <Link
-                href="/admin/crm"
-                className="hz-icon-btn hz-hide-xs"
-                aria-label="Discovery calls and CRM schedule"
-                title="Discovery Calls & Sales CRM"
-              >
-                <Calendar size={15} />
-              </Link>
-            ) : null}
-
             {canViewAudit ? (
               <Link
                 href="/admin/audit"
@@ -600,20 +586,6 @@ export function AdminShellChrome({
               >
                 <Zap size={15} />
               </Link>
-            ) : null}
-
-            {canUseAgent ? (
-              <button
-                type="button"
-                className="hz-ask-topbar-btn"
-                onClick={() => {
-                  setDrawerPrompt(undefined);
-                  setDrawerOpen(true);
-                }}
-              >
-                <Sparkles size={14} />
-                <span>Ask HIRZEXA</span>
-              </button>
             ) : null}
 
             {/* Account & Security Popover */}

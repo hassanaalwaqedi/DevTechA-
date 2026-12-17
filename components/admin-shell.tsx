@@ -1,7 +1,5 @@
 import { requireAdmin } from "@/lib/auth";
-import { getWorkspaceProfileForActor } from "@/lib/authorization";
-import { listBusinessEvents } from "@/lib/intelligence/events";
-import { listRegisteredToolsMetadata } from "@/lib/intelligence/tools";
+import { listAuditLogs } from "@/lib/intelligence/audit";
 import { hasPermission } from "@/lib/rbac";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import {
@@ -9,7 +7,6 @@ import {
   type ShellNavGroup,
   type ShellNotification,
 } from "@/components/admin-shell-chrome";
-import type { AgentToolInspectorItem } from "@/components/admin-agent-workspace";
 
 export async function AdminShell({
   children,
@@ -19,25 +16,20 @@ export async function AdminShell({
   active: string;
 }) {
   const { actor } = await requireAdmin();
-  const workspace = getWorkspaceProfileForActor(actor);
 
-  const primary: ShellNavGroup["items"] = [];
+  const overview: ShellNavGroup["items"] = [];
   if (hasPermission(actor, "dashboard", "view")) {
-    primary.push({
+    overview.push({
       id: "overview",
-      label: workspace.navLabelEn,
+      label: "Overview",
       href: "/admin",
       icon: "overview",
     });
   }
-  if (hasPermission(actor, "agent", "view")) {
-    primary.push({ id: "agent", label: "AI Agent & Voice", href: "/admin/agent", icon: "agent" });
-  }
-  if (hasPermission(actor, "crm", "view") || hasPermission(actor, "bookings", "view")) {
-    primary.push({ id: "crm", label: "Sales CRM", href: "/admin/crm", icon: "crm" });
-  }
+
+  const hrTalent: ShellNavGroup["items"] = [];
   if (hasPermission(actor, "recruitment", "view")) {
-    primary.push({
+    hrTalent.push({
       id: "applications",
       label: "Recruitment",
       href: "/admin/applications",
@@ -45,7 +37,7 @@ export async function AdminShell({
     });
   }
   if (hasPermission(actor, "interviews", "view")) {
-    primary.push({
+    hrTalent.push({
       id: "interviews",
       label: "Interviews",
       href: "/admin/interviews",
@@ -53,15 +45,10 @@ export async function AdminShell({
     });
   }
   if (hasPermission(actor, "jobs", "view")) {
-    primary.push({ id: "jobs", label: "Jobs", href: "/admin/jobs", icon: "jobs" });
+    hrTalent.push({ id: "jobs", label: "Jobs", href: "/admin/jobs", icon: "jobs" });
   }
-  if (hasPermission(actor, "products", "view")) {
-    primary.push({ id: "products", label: "Products", href: "/admin/products", icon: "products" });
-  }
-
-  const hrOperations: ShellNavGroup["items"] = [];
   if (hasPermission(actor, "certificates", "view")) {
-    hrOperations.push({
+    hrTalent.push({
       id: "certificates",
       label: "Certificates",
       href: "/admin/certificates",
@@ -69,17 +56,9 @@ export async function AdminShell({
     });
   }
 
-  const management: ShellNavGroup["items"] = [];
-  if (hasPermission(actor, "demonstrations", "view")) {
-    management.push({
-      id: "demonstrations",
-      label: "Interactive Demos",
-      href: "/admin/website/demonstrations",
-      icon: "demonstrations",
-    });
-  }
+  const operations: ShellNavGroup["items"] = [];
   if (hasPermission(actor, "team", "view")) {
-    management.push({
+    operations.push({
       id: "team",
       label: "Team & RBAC",
       href: "/admin/team",
@@ -87,34 +66,38 @@ export async function AdminShell({
     });
   }
   if (hasPermission(actor, "audit", "view")) {
-    management.push({
+    operations.push({
       id: "audit",
       label: "Audit Logs",
       href: "/admin/audit",
       icon: "audit",
     });
   }
-
-  const system: ShellNavGroup["items"] = [];
   if (hasPermission(actor, "settings", "view")) {
-    system.push({ id: "settings", label: "Settings", href: "/admin/settings", icon: "settings" });
+    operations.push({
+      id: "settings",
+      label: "Settings",
+      href: "/admin/settings",
+      icon: "settings",
+    });
   }
 
   const navGroups: ShellNavGroup[] = [
-    ...(primary.length > 0 ? [{ label: "Primary", items: primary }] : []),
-    ...(hrOperations.length > 0 ? [{ label: "HR & Operations", items: hrOperations }] : []),
-    ...(management.length > 0 ? [{ label: "Management", items: management }] : []),
-    ...(system.length > 0 ? [{ label: "System", items: system }] : []),
+    ...(overview.length > 0 ? [{ label: "Overview", items: overview }] : []),
+    ...(hrTalent.length > 0 ? [{ label: "HR & Talent", items: hrTalent }] : []),
+    ...(operations.length > 0 ? [{ label: "Operations", items: operations }] : []),
   ];
 
-  // Real authorized business events for top-bar notifications (zero fabricated data)
-  const rawEvents = await listBusinessEvents(actor, { limit: 8 }).catch(() => []);
-  const notifications: ShellNotification[] = rawEvents.map((evt) => ({
+  // Lightweight operational activity for the top-bar notification popover
+  const recentAudit = hasPermission(actor, "audit", "view")
+    ? await listAuditLogs({ limit: 8 }).catch(() => [])
+    : [];
+  const notifications: ShellNotification[] = recentAudit.map((evt) => ({
     id: evt.id,
-    title: evt.title,
+    title: `${evt.module} · ${evt.action}`,
     summary: evt.summary,
-    href: evt.sourceHref,
-    severity: evt.severity,
+    href: evt.module === "certificates" ? "/admin/certificates" : "/admin/audit",
+    severity: evt.outcome === "denied" || evt.outcome === "error" ? "attention" : "info",
     module: evt.module,
     createdAt: evt.createdAt,
   }));
@@ -125,23 +108,18 @@ export async function AdminShell({
       : "Supabase Live"
     : "Local Mode";
 
-  const agentTools: AgentToolInspectorItem[] = listRegisteredToolsMetadata().map((t) => ({
-    ...t,
-    allowed: hasPermission(actor, t.module, t.action),
-  }));
-
   return (
     <AdminShellChrome
       active={active}
       navGroups={navGroups}
       notifications={notifications}
-      canUseAgent={hasPermission(actor, "agent", "view")}
-      canViewCrm={hasPermission(actor, "crm", "view") || hasPermission(actor, "bookings", "view")}
+      canUseAgent={false}
+      canViewCrm={false}
       canViewAudit={hasPermission(actor, "audit", "view")}
       canViewSettings={hasPermission(actor, "settings", "view")}
       canManageTeam={hasPermission(actor, "team", "manage")}
-      searchPlaceholder={workspace.searchPlaceholderEn}
-      agentTools={agentTools}
+      searchPlaceholder="Search candidates, jobs, certificates, team…"
+      agentTools={[]}
       envStatus={envStatus}
       actor={{
         fullName: actor.fullName,

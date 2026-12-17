@@ -1,17 +1,11 @@
-import { AdminShell } from "@/components/admin-shell";
 import { AdminCommandCenterClient } from "@/components/admin-command-center-client";
+import { AdminShell } from "@/components/admin-shell";
 import { requirePermission } from "@/lib/auth";
-import {
-  getScopedMetrics,
-  getWorkspaceProfileForActor,
-} from "@/lib/authorization";
-import { listAuthorizedCrmLeads } from "@/lib/crm";
-import { getAdminJobs, getAdminProducts, getApplications } from "@/lib/db";
+import { listCertificates } from "@/lib/certificates/service";
+import { getAdminJobs, getApplications } from "@/lib/db";
+import { listAuditLogs } from "@/lib/intelligence/audit";
 import { listEmployees } from "@/lib/intelligence/employees";
-import { buildMorningBriefing, listBusinessEvents } from "@/lib/intelligence/events";
-import { listTasks } from "@/lib/intelligence/tasks";
 import { hasPermission } from "@/lib/rbac";
-import { isSupabaseConfigured } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -25,87 +19,53 @@ export default async function AdminPage({
     searchParams,
   ]);
 
-  const workspace = getWorkspaceProfileForActor(actor);
-
-  const canCrm = hasPermission(actor, "crm", "view");
-  const canCrmAssign = hasPermission(actor, "crm", "assign");
-  const canBookings = hasPermission(actor, "bookings", "view");
   const canRecruitment = hasPermission(actor, "recruitment", "view");
   const canJobs = hasPermission(actor, "jobs", "view");
-  const canProducts = hasPermission(actor, "products", "view");
-  const canDemonstrations = hasPermission(actor, "demonstrations", "view");
-  const canTasks = hasPermission(actor, "tasks", "view");
+  const canCertificates = hasPermission(actor, "certificates", "view");
   const canTeam = hasPermission(actor, "team", "view");
   const canAudit = hasPermission(actor, "audit", "view");
-  const canAgent = hasPermission(actor, "agent", "view");
-  const canSettings = hasPermission(actor, "settings", "view");
 
-  // Fetch strictly ONLY the data the authenticated actor is permitted to view.
-  // Never serialize prohibited records or metrics into the page payload.
-  const [
-    briefing,
-    tasks,
-    events,
-    rawLeads,
-    metrics,
-    applications,
-    jobs,
-    products,
-    employees,
-  ] = await Promise.all([
-    buildMorningBriefing(actor),
-    canTasks ? listTasks(actor, { status: "all" }) : Promise.resolve([]),
-    listBusinessEvents(actor, { limit: 14 }),
-    canCrm || canBookings ? listAuthorizedCrmLeads(actor) : Promise.resolve([]),
-    getScopedMetrics(actor),
+  const [applications, jobs, certData, employees, auditLogs] = await Promise.all([
     canRecruitment ? getApplications().catch(() => []) : Promise.resolve([]),
     canJobs ? getAdminJobs().catch(() => []) : Promise.resolve([]),
-    canProducts ? getAdminProducts().catch(() => []) : Promise.resolve([]),
+    canCertificates
+      ? listCertificates().catch(() => ({
+          items: [],
+          stats: { totalIssued: 0, validCount: 0, revokedCount: 0, issuedThisMonth: 0 },
+        }))
+      : Promise.resolve({
+          items: [],
+          stats: { totalIssued: 0, validCount: 0, revokedCount: 0, issuedThisMonth: 0 },
+        }),
     canTeam ? listEmployees().catch(() => []) : Promise.resolve([]),
+    canAudit ? listAuditLogs({ limit: 6 }).catch(() => []) : Promise.resolve([]),
   ]);
 
-  // Scrub confidential commercial values/notes for roles with hideCommercialValues (e.g. Marketing)
-  const leads = workspace.hideCommercialValues
-    ? rawLeads.map((l) => ({
-        ...l,
-        budgetRange: undefined,
-        notes: "",
-      }))
-    : rawLeads;
-
-  const applicationSummaries = applications.slice(0, 8).map((a) => ({
-    id: a.id,
-    name: a.name,
-    jobTitle: a.jobTitle,
-    status: a.status,
-    experience: a.experience,
-    country: a.country,
-    createdAt: a.createdAt,
+  const recentApplications = applications.slice(0, 5).map((app) => ({
+    id: app.id,
+    name: app.name,
+    jobTitle: app.jobTitle,
+    status: app.status,
+    country: app.country,
+    createdAt: app.createdAt,
   }));
 
-  const jobSummaries = jobs.slice(0, 8).map((j) => ({
-    id: j.id,
-    title: j.title,
-    department: j.department,
-    status: j.status,
-    location: j.location,
+  const recentCertificates = certData.items.slice(0, 5).map((cert) => ({
+    id: cert.id,
+    certificateNumber: cert.certificateNumber,
+    internName: cert.internNameSnapshot,
+    department: cert.departmentSnapshot,
+    status: cert.status,
+    issueDate: cert.issueDate,
   }));
 
-  const productSummaries = products.slice(0, 8).map((p) => ({
-    slug: p.slug,
-    name: p.name,
-    status: p.status,
-    eyebrow: p.eyebrow,
+  const recentActivity = auditLogs.slice(0, 6).map((entry) => ({
+    id: entry.id,
+    module: entry.module,
+    action: entry.action,
+    summary: entry.summary,
+    createdAt: entry.createdAt,
   }));
-
-  const teamSummary = canTeam
-    ? {
-        total: employees.length,
-        active: employees.filter((e) => e.status === "active").length,
-        invited: employees.filter((e) => e.status === "invited").length,
-        suspended: employees.filter((e) => e.status === "suspended").length,
-      }
-    : null;
 
   const deniedParam = resolvedSearch.denied?.trim();
   const deniedModuleLabel =
@@ -126,49 +86,40 @@ export default async function AdminPage({
           }}
         >
           <span>
-            <strong>Access Denied:</strong> Your role ({actor.roleLabel},{" "}
-            {actor.scope} scope) does not have permission to access{" "}
+            <strong>Access Denied:</strong> Your role ({actor.roleLabel}, {actor.scope} scope) does
+            not have permission to access{" "}
             {deniedModuleLabel ? `the "${deniedModuleLabel}" module` : "that workspace"}. This
-            attempt was logged to the security audit trail.
+            attempt was logged.
           </span>
         </div>
       ) : null}
 
       <AdminCommandCenterClient
         actorName={actor.fullName}
-        actorRole={actor.roleLabel}
-        actorRoleKey={actor.roleKey}
-        actorScope={actor.scope}
-        actorDepartment={actor.department}
-        workspace={workspace}
-        supabaseConnected={isSupabaseConfigured()}
-        aiConfigured={Boolean(
-          process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY
-        )}
-        initialBriefing={briefing}
-        initialTasks={tasks}
-        initialEvents={events}
-        leads={leads}
-        applications={applicationSummaries}
-        jobs={jobSummaries}
-        products={productSummaries}
-        teamSummary={teamSummary}
-        metrics={metrics}
+        kpis={{
+          openRoles: jobs.filter((j) => j.status === "open").length,
+          totalRoles: jobs.length,
+          candidatesInReview: applications.filter((a) =>
+            ["new", "reviewing", "shortlisted", "interview"].includes(a.status)
+          ).length,
+          totalApplications: applications.length,
+          certificatesIssued: certData.stats.totalIssued,
+          certificatesValid: certData.stats.validCount,
+          certificatesThisMonth: certData.stats.issuedThisMonth,
+          teamActive: employees.filter((e) => e.status === "active").length,
+          teamInvited: employees.filter((e) => e.status === "invited").length,
+        }}
+        recentApplications={recentApplications}
+        recentCertificates={recentCertificates}
+        recentActivity={recentActivity}
         permissions={{
-          crm: canCrm,
-          crmAssign: canCrmAssign,
-          bookings: canBookings,
           recruitment: canRecruitment,
           jobs: canJobs,
-          products: canProducts,
-          demonstrations: canDemonstrations,
-          tasksView: canTasks,
-          tasksCreate: hasPermission(actor, "tasks", "create"),
-          tasksEdit: hasPermission(actor, "tasks", "edit"),
+          jobsCreate: hasPermission(actor, "jobs", "create"),
+          certificates: canCertificates,
+          certificatesCreate: hasPermission(actor, "certificates", "create"),
           team: canTeam,
           audit: canAudit,
-          agent: canAgent,
-          settings: canSettings,
         }}
       />
     </AdminShell>

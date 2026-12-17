@@ -284,9 +284,9 @@ export function AdminCertificatesClient({
   return (
     <>
       <PageHeader
-        eyebrow="HR & Operations · Global Internship Program"
-        title="Internship Certificates"
-        description="Issue, preview, verify, and manage immutable HIRZEXA internship credentials with locally generated QR verification."
+        eyebrow="HR & Talent"
+        title="Certificates"
+        description="Issue, preview, and verify official HIRZEXA internship credentials."
         actions={
           permissions.canCreate ? (
             <button
@@ -639,9 +639,9 @@ export function AdminCertificatesClient({
         <div style={{ display: "grid", gridTemplateColumns: "minmax(320px, 430px) 1fr", gap: 20, alignItems: "start" }}>
           <div className="hz-card" style={{ padding: 20, display: "grid", gap: 14 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: 17 }}>Three-Input Certificate Generator</h3>
+              <h3 style={{ margin: 0, fontSize: 17 }}>Issue Certificate</h3>
               <p style={{ margin: "6px 0 0", fontSize: 12.5, opacity: 0.7 }}>
-                Enter only the intern&apos;s legal name and internship dates. HIRZEXA automatically retrieves department, position, competencies, project, and evaluation records.
+                Enter the intern&apos;s name and dates. Track details are retrieved automatically.
               </p>
             </div>
 
@@ -818,7 +818,7 @@ export function AdminCertificatesClient({
               <EmptyState
                 icon={<FileCheck2 size={28} />}
                 title="Certificate Preview"
-                description="Enter the intern's full name, start date, and end date on the left, then click Generate Preview to inspect the official A4 PDF before issuing."
+                description="Enter name and dates to preview the A4 PDF before issuing."
               />
             )}
           </div>
@@ -829,9 +829,9 @@ export function AdminCertificatesClient({
       {tab === "settings" && permissions.canManage ? (
         <div className="hz-card" style={{ padding: 22, maxWidth: 740, display: "grid", gap: 14 }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: 17 }}>Certificate Issuer Configuration</h3>
+            <h3 style={{ margin: 0, fontSize: 17 }}>Issuer Settings</h3>
             <p style={{ margin: "4px 0 0", fontSize: 12.5, opacity: 0.7 }}>
-              Configured once and embedded automatically as a historical snapshot into every issued certificate.
+              Configured once and embedded into every newly issued certificate.
             </p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
