@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
+  FileSignature,
   FileText,
   Mail,
   MessageSquare,
@@ -519,10 +520,20 @@ export function AdminApplicationsClient({
                   </td>
                   <td style={{ textAlign: "end", whiteSpace: "nowrap" }}>
                     <div style={{ display: "inline-flex", gap: 6 }}>
+                      {canEdit &&
+                      ["shortlisted", "interview", "accepted"].includes(app.status) ? (
+                        <Link
+                          href={`/admin/offers?new=1&name=${encodeURIComponent(app.name)}&email=${encodeURIComponent(app.email)}&role=${encodeURIComponent(app.jobTitle)}&appId=${encodeURIComponent(app.id)}`}
+                          className="hz-btn hz-btn-secondary hz-btn-sm"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <FileSignature size={12} /> Offer
+                        </Link>
+                      ) : null}
                       {canInviteInterview ? (
                         <button
                           type="button"
-                          className="hz-btn hz-btn-primary hz-btn-sm"
+                          className="hz-btn hz-btn-secondary hz-btn-sm"
                           onClick={(e) => {
                             e.stopPropagation();
                             setInviteCandidate({
@@ -579,10 +590,18 @@ export function AdminApplicationsClient({
         headerActions={
           selected ? (
             <div style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
+              {canEdit ? (
+                <Link
+                  href={`/admin/offers?new=1&name=${encodeURIComponent(selected.name)}&email=${encodeURIComponent(selected.email)}&role=${encodeURIComponent(selected.jobTitle)}&appId=${encodeURIComponent(selected.id)}`}
+                  className="hz-btn hz-btn-primary hz-btn-sm"
+                >
+                  <FileSignature size={12} /> Send Offer
+                </Link>
+              ) : null}
               {canInviteInterview ? (
                 <button
                   type="button"
-                  className="hz-btn hz-btn-primary hz-btn-sm"
+                  className="hz-btn hz-btn-secondary hz-btn-sm"
                   onClick={() =>
                     setInviteCandidate({
                       applicationReferenceId: selected.id,

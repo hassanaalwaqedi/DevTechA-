@@ -14,7 +14,9 @@ import {
   BriefcaseBusiness,
   Calendar,
   ChevronDown,
+  ChevronRight,
   Database,
+  FileSignature,
   Home,
   LogOut,
   Menu,
@@ -22,7 +24,6 @@ import {
   Package,
   PanelLeftClose,
   PanelLeftOpen,
-  PlayCircle,
   Search,
   Settings,
   ShieldCheck,
@@ -30,7 +31,7 @@ import {
   Sun,
   Users,
   X,
-  Zap,
+  PlayCircle,
 } from "lucide-react";
 import {
   AdminAgentWorkspace,
@@ -58,6 +59,7 @@ export interface ShellNavItem {
     | "crm"
     | "applications"
     | "interviews"
+    | "offers"
     | "jobs"
     | "certificates"
     | "products"
@@ -88,6 +90,7 @@ const ICONS = {
   crm: Database,
   applications: Users,
   interviews: Calendar,
+  offers: FileSignature,
   jobs: BriefcaseBusiness,
   certificates: Award,
   products: Package,
@@ -120,12 +123,10 @@ export function AdminShellChrome({
   notifications,
   actor,
   canUseAgent,
-  canViewAudit = true,
   canViewSettings = false,
   canManageTeam = false,
-  searchPlaceholder = "Search authorized records or ask HIRZEXA...",
+  searchPlaceholder = "Search workspace…",
   agentTools = [],
-  envStatus = "Production",
   children,
 }: {
   active: string;
@@ -172,6 +173,11 @@ export function AdminShellChrome({
   const allNavItems = useMemo(
     () => navGroups.flatMap((group) => group.items),
     [navGroups]
+  );
+
+  const activeNavItem = useMemo(
+    () => allNavItems.find((item) => item.id === active) || null,
+    [allNavItems, active]
   );
 
   useEffect(() => {
@@ -356,7 +362,7 @@ export function AdminShellChrome({
             {!collapsed ? (
               <span className="hz-brand-stack">
                 <span className="hz-brand-name">HIRZEXA</span>
-                <span className="hz-brand-pill">ADMIN</span>
+                <span className="hz-brand-pill">Workspace</span>
               </span>
             ) : null}
           </Link>
@@ -423,25 +429,23 @@ export function AdminShellChrome({
             </button>
           ) : canViewSettings ? (
             <Link href="/admin/settings" className="hz-operator-card">
-              <div className="hz-operator-top">
-                <span className="hz-live-dot" aria-hidden="true" />
-                <strong className="hz-operator-name">{actor.fullName}</strong>
+              <span className="hz-avatar-circle">{getInitials(actor.fullName)}</span>
+              <div className="hz-operator-meta">
+                <div className="hz-operator-top">
+                  <strong className="hz-operator-name">{actor.fullName}</strong>
+                </div>
+                <div className="hz-operator-role">{actor.roleLabel}</div>
               </div>
-              <div className="hz-operator-role">
-                {actor.roleLabel} · {actor.scope === "all" ? "All Scope" : `${actor.scope} scope`}
-              </div>
-              <div className="hz-operator-email">{formatWorkspaceIdentitySubtitle(actor.email)}</div>
             </Link>
           ) : (
             <div className="hz-operator-card">
-              <div className="hz-operator-top">
-                <span className="hz-live-dot" aria-hidden="true" />
-                <strong className="hz-operator-name">{actor.fullName}</strong>
+              <span className="hz-avatar-circle">{getInitials(actor.fullName)}</span>
+              <div className="hz-operator-meta">
+                <div className="hz-operator-top">
+                  <strong className="hz-operator-name">{actor.fullName}</strong>
+                </div>
+                <div className="hz-operator-role">{actor.roleLabel}</div>
               </div>
-              <div className="hz-operator-role">
-                {actor.roleLabel} · {actor.scope === "all" ? "All Scope" : `${actor.scope} scope`}
-              </div>
-              <div className="hz-operator-email">{formatWorkspaceIdentitySubtitle(actor.email)}</div>
             </div>
           )}
         </div>
@@ -459,9 +463,17 @@ export function AdminShellChrome({
               {mobileNavOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
 
+            <nav className="hz-breadcrumb" aria-label="Breadcrumb">
+              <span>HIRZEXA</span>
+              <ChevronRight size={13} />
+              <strong>{activeNavItem?.label || "Overview"}</strong>
+            </nav>
+          </div>
+
+          <div className="hz-topbar-right">
             <button
               type="button"
-              className="hz-global-search"
+              className="hz-global-search hz-hide-xs"
               onClick={() => {
                 setCommandQuery("");
                 setCommandOpen(true);
@@ -469,14 +481,12 @@ export function AdminShellChrome({
               aria-label="Open global search and quick commands"
             >
               <span className="hz-global-search-inner">
-                <Search size={14} />
+                <Search size={13} />
                 <span>{searchPlaceholder}</span>
               </span>
-              <kbd>/</kbd>
+              <kbd>⌘K</kbd>
             </button>
-          </div>
 
-          <div className="hz-topbar-right">
             <button
               type="button"
               className="hz-icon-btn hz-theme-toggle"
@@ -486,22 +496,6 @@ export function AdminShellChrome({
             >
               {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
             </button>
-
-            {canViewSettings ? (
-              <Link
-                href="/admin/settings"
-                className="hz-env-pill"
-                title="Live runtime environment status"
-              >
-                <span className="hz-live-dot" aria-hidden="true" />
-                <span>{envStatus}</span>
-              </Link>
-            ) : (
-              <span className="hz-env-pill" title="Live runtime environment status">
-                <span className="hz-live-dot" aria-hidden="true" />
-                <span>{envStatus}</span>
-              </span>
-            )}
 
             {/* Real Business Events Notifications Popover */}
             <div className="hz-popover-wrap" ref={notifRef}>
@@ -576,17 +570,6 @@ export function AdminShellChrome({
                 </div>
               ) : null}
             </div>
-
-            {canViewAudit ? (
-              <Link
-                href="/admin/audit"
-                className="hz-icon-btn hz-hide-xs"
-                aria-label="System activity and audit logs"
-                title="Audit Logs & Live Events"
-              >
-                <Zap size={15} />
-              </Link>
-            ) : null}
 
             {/* Account & Security Popover */}
             <div className="hz-popover-wrap" ref={accountRef}>

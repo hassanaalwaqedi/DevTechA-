@@ -43,15 +43,24 @@ export function AdminCertificatesClient({
   initialStats,
   initialSettings,
   initialActivity,
+  initialPrefill,
   permissions,
 }: {
   initialItems: CertificateRecord[];
   initialStats: CertificateDashboardStats;
   initialSettings: CertificateSettings;
   initialActivity: AuditLogEntry[];
+  initialPrefill?: {
+    internFullName?: string;
+    startDate?: string;
+    endDate?: string;
+  };
   permissions: PermissionsProp;
 }) {
-  const [tab, setTab] = useState<"registry" | "issue" | "settings">("registry");
+  const hasPrefill = Boolean(initialPrefill?.internFullName && permissions.canCreate);
+  const [tab, setTab] = useState<"registry" | "issue" | "settings">(
+    hasPrefill ? "issue" : "registry"
+  );
   const [items, setItems] = useState<CertificateRecord[]>(initialItems);
   const [stats, setStats] = useState<CertificateDashboardStats>(initialStats);
   const [settings, setSettings] = useState<CertificateSettings>(initialSettings);
@@ -63,9 +72,9 @@ export function AdminCertificatesClient({
   const [deptFilter, setDeptFilter] = useState("all");
 
   // 3-Input Generator State
-  const [internFullName, setInternFullName] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [internFullName, setInternFullName] = useState(initialPrefill?.internFullName || "");
+  const [startDate, setStartDate] = useState(initialPrefill?.startDate || "");
+  const [endDate, setEndDate] = useState(initialPrefill?.endDate || "");
   const [selectedCandidateKey, setSelectedCandidateKey] = useState<string>("");
   const [certificateType, setCertificateType] = useState<CertificateType | "">("");
   const [manualRecommendationApproved, setManualRecommendationApproved] = useState(false);

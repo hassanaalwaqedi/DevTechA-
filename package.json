@@ -13,6 +13,7 @@
     "lint:eslint": "eslint app components lib",
     "test:contact": "node scripts/verify-contact.mjs",
     "test:certificates": "node scripts/verify-certificates.mjs",
+    "test:offers": "node scripts/verify-offers.mjs",
     "test:intelligence": "node --conditions=react-server scripts/verify-intelligence.mjs"
   },
   "dependencies": {

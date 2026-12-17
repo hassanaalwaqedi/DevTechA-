@@ -2,6 +2,7 @@ import "server-only";
 import { createPrivilegedOrServerSupabaseClient } from "@/lib/supabase/service-role";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { isLocalFallbackAllowed, readLocalCollection } from "@/lib/intelligence/store";
+import { normalizeDepartmentForDocument } from "@/lib/offers/validation";
 import type { InternCandidateMatch, InternLookupResult } from "./types";
 
 function normalizeName(value: string): string {
@@ -57,6 +58,22 @@ interface LocalApplicationFixture {
   jobs?: { title?: string | null; department?: string | null; skills?: string[] | null } | null;
 }
 
+interface LocalOfferLookupRow {
+  id: string;
+  application_id?: string | null;
+  applicationId?: string | null;
+  intern_full_name?: string;
+  internFullName?: string;
+  intern_email?: string | null;
+  internEmail?: string | null;
+  department?: string | null;
+  position_title?: string | null;
+  positionTitle?: string | null;
+  supervisor_name?: string | null;
+  supervisorName?: string | null;
+  status?: string;
+}
+
 /**
  * Searches existing HIRZEXA intern evaluations, employees, and recruitment
  * applications by intern full name. Never silently guesses when duplicate
@@ -109,7 +126,38 @@ export async function lookupInternCandidates(
         });
       }
 
-      // 2. Existing employees directory
+      // 2. Signed internship offers (verified onboarding terms, department, position, supervisor)
+      const { data: offerRows } = await supabase
+        .from("internship_offers")
+        .select("id, application_id, intern_full_name, intern_email, department, position_title, supervisor_name, status")
+        .ilike("intern_full_name", `%${query}%`)
+        .eq("status", "signed")
+        .limit(15);
+
+      for (const offer of (offerRows || []) as LocalOfferLookupRow[]) {
+        const name = (offer.intern_full_name || "").trim();
+        if (!name) continue;
+        collected.push({
+          candidateKey: `offer:${offer.id}`,
+          sourceType: "application",
+          sourceId: offer.application_id || offer.id,
+          internId: offer.application_id || offer.id,
+          fullName: name,
+          email: offer.intern_email || null,
+          department: offer.department ? normalizeDepartmentForDocument(offer.department) : null,
+          position: offer.position_title || null,
+          supervisor: offer.supervisor_name || null,
+          supervisorConfirmed: Boolean(offer.supervisor_name),
+          evaluationScore: null,
+          competencies: [],
+          finalProject: null,
+          projectSubmitted: false,
+          projectRequired: false,
+          matchConfidence: normalizeName(name) === normalizedQuery ? "exact" : "partial",
+        });
+      }
+
+      // 3. Existing employees directory
       const { data: empRows } = await supabase
         .from("employees")
         .select("id, full_name, email, job_title, department, role_key")
@@ -215,6 +263,32 @@ export async function lookupInternCandidates(
         position: emp.job_title || emp.jobTitle || null,
         supervisor: null,
         supervisorConfirmed: false,
+        evaluationScore: null,
+        competencies: [],
+        finalProject: null,
+        projectSubmitted: false,
+        projectRequired: false,
+        matchConfidence: normalizeName(name) === normalizedQuery ? "exact" : "partial",
+      });
+    }
+
+    const localOffers = await readLocalCollection<LocalOfferLookupRow>("internship-offers");
+    for (const offer of localOffers) {
+      if (offer.status !== "signed") continue;
+      const name = (offer.internFullName || offer.intern_full_name || "").trim();
+      if (!name || !normalizeName(name).includes(normalizedQuery)) continue;
+      const appId = offer.applicationId || offer.application_id || offer.id;
+      collected.push({
+        candidateKey: `offer:${offer.id}`,
+        sourceType: "application",
+        sourceId: appId,
+        internId: appId,
+        fullName: name,
+        email: offer.internEmail || offer.intern_email || null,
+        department: offer.department ? normalizeDepartmentForDocument(offer.department) : null,
+        position: offer.positionTitle || offer.position_title || null,
+        supervisor: offer.supervisorName || offer.supervisor_name || null,
+        supervisorConfirmed: Boolean(offer.supervisorName || offer.supervisor_name),
         evaluationScore: null,
         competencies: [],
         finalProject: null,

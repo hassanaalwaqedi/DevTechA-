@@ -7,8 +7,15 @@ import { getCertificateSettings, listCertificates } from "@/lib/certificates/ser
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminCertificatesPage() {
-  const { actor } = await requirePermission("certificates", "view");
+export default async function AdminCertificatesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ name?: string; start?: string; end?: string }>;
+}) {
+  const [{ actor }, resolvedParams] = await Promise.all([
+    requirePermission("certificates", "view"),
+    searchParams,
+  ]);
   const [{ items, stats }, settings, recentActivity] = await Promise.all([
     listCertificates(),
     getCertificateSettings(),
@@ -22,6 +29,15 @@ export default async function AdminCertificatesPage() {
         initialStats={stats}
         initialSettings={settings}
         initialActivity={recentActivity}
+        initialPrefill={
+          resolvedParams.name || resolvedParams.start || resolvedParams.end
+            ? {
+                internFullName: resolvedParams.name || "",
+                startDate: resolvedParams.start || "",
+                endDate: resolvedParams.end || "",
+              }
+            : undefined
+        }
         permissions={{
           canCreate: hasPermission(actor, "certificates", "create"),
           canExport: hasPermission(actor, "certificates", "export"),

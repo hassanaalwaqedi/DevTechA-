@@ -44,6 +44,14 @@ export async function AdminShell({
       icon: "interviews",
     });
   }
+  if (hasPermission(actor, "certificates", "view") || hasPermission(actor, "recruitment", "view")) {
+    hrTalent.push({
+      id: "offers",
+      label: "Offers & Agreements",
+      href: "/admin/offers",
+      icon: "offers",
+    });
+  }
   if (hasPermission(actor, "jobs", "view")) {
     hrTalent.push({ id: "jobs", label: "Jobs", href: "/admin/jobs", icon: "jobs" });
   }
@@ -96,7 +104,12 @@ export async function AdminShell({
     id: evt.id,
     title: `${evt.module} · ${evt.action}`,
     summary: evt.summary,
-    href: evt.module === "certificates" ? "/admin/certificates" : "/admin/audit",
+    href:
+      evt.module === "certificates"
+        ? "/admin/certificates"
+        : evt.module === "offers"
+        ? "/admin/offers"
+        : "/admin/audit",
     severity: evt.outcome === "denied" || evt.outcome === "error" ? "attention" : "info",
     module: evt.module,
     createdAt: evt.createdAt,

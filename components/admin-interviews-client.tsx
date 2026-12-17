@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Clock,
   Eye,
+  FileSignature,
   List,
   Mail,
   Monitor,
@@ -735,6 +736,13 @@ export function AdminInterviewsClient({
                                   </button>
                                 ) : null}
                               </div>
+                            ) : appt.status === "completed" || appt.outcome === "advance" ? (
+                              <Link
+                                href={`/admin/offers?new=1&name=${encodeURIComponent(appt.candidateName)}&email=${encodeURIComponent(appt.candidateEmail || "")}&role=${encodeURIComponent(appt.positionTitle || "")}&appId=${encodeURIComponent(appt.applicationReferenceId || "")}`}
+                                className="hz-btn hz-btn-secondary hz-btn-sm"
+                              >
+                                <FileSignature size={12} /> Send Offer
+                              </Link>
                             ) : null}
                           </td>
                         </tr>

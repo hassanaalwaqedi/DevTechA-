@@ -5,6 +5,7 @@ import { listCertificates } from "@/lib/certificates/service";
 import { getAdminJobs, getApplications } from "@/lib/db";
 import { listAuditLogs } from "@/lib/intelligence/audit";
 import { listEmployees } from "@/lib/intelligence/employees";
+import { listInternshipOffers } from "@/lib/offers/service";
 import { hasPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export default async function AdminPage({
   const canTeam = hasPermission(actor, "team", "view");
   const canAudit = hasPermission(actor, "audit", "view");
 
-  const [applications, jobs, certData, employees, auditLogs] = await Promise.all([
+  const [applications, jobs, certData, offerData, employees, auditLogs] = await Promise.all([
     canRecruitment ? getApplications().catch(() => []) : Promise.resolve([]),
     canJobs ? getAdminJobs().catch(() => []) : Promise.resolve([]),
     canCertificates
@@ -36,6 +37,25 @@ export default async function AdminPage({
       : Promise.resolve({
           items: [],
           stats: { totalIssued: 0, validCount: 0, revokedCount: 0, issuedThisMonth: 0 },
+        }),
+    canCertificates || canRecruitment
+      ? listInternshipOffers().catch(() => ({
+          items: [],
+          stats: {
+            totalOffers: 0,
+            awaitingSignature: 0,
+            signedCount: 0,
+            universityStudentsCount: 0,
+          },
+        }))
+      : Promise.resolve({
+          items: [],
+          stats: {
+            totalOffers: 0,
+            awaitingSignature: 0,
+            signedCount: 0,
+            universityStudentsCount: 0,
+          },
         }),
     canTeam ? listEmployees().catch(() => []) : Promise.resolve([]),
     canAudit ? listAuditLogs({ limit: 6 }).catch(() => []) : Promise.resolve([]),
@@ -57,6 +77,15 @@ export default async function AdminPage({
     department: cert.departmentSnapshot,
     status: cert.status,
     issueDate: cert.issueDate,
+  }));
+
+  const recentOffers = offerData.items.slice(0, 5).map((o) => ({
+    id: o.id,
+    offerNumber: o.offerNumber,
+    internName: o.internFullName,
+    positionTitle: o.positionTitle,
+    compensationType: o.compensationType,
+    status: o.status,
   }));
 
   const recentActivity = auditLogs.slice(0, 6).map((entry) => ({
@@ -103,6 +132,10 @@ export default async function AdminPage({
             ["new", "reviewing", "shortlisted", "interview"].includes(a.status)
           ).length,
           totalApplications: applications.length,
+          interviewsScheduled: applications.filter((a) => a.status === "interview").length,
+          offersTotal: offerData.stats.totalOffers,
+          offersAwaitingSignature: offerData.stats.awaitingSignature,
+          offersSigned: offerData.stats.signedCount,
           certificatesIssued: certData.stats.totalIssued,
           certificatesValid: certData.stats.validCount,
           certificatesThisMonth: certData.stats.issuedThisMonth,
@@ -110,12 +143,15 @@ export default async function AdminPage({
           teamInvited: employees.filter((e) => e.status === "invited").length,
         }}
         recentApplications={recentApplications}
+        recentOffers={recentOffers}
         recentCertificates={recentCertificates}
         recentActivity={recentActivity}
         permissions={{
           recruitment: canRecruitment,
           jobs: canJobs,
           jobsCreate: hasPermission(actor, "jobs", "create"),
+          offers: canCertificates || canRecruitment,
+          offersCreate: hasPermission(actor, "certificates", "create"),
           certificates: canCertificates,
           certificatesCreate: hasPermission(actor, "certificates", "create"),
           team: canTeam,
