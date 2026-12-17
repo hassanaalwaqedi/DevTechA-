@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Monitor, Smartphone, Check, Download } from "lucide-react";
+import { Monitor, Smartphone, Check } from "lucide-react";
 import { FLOW_PLANS, FLOW_RELEASE, FLOW_WINDOWS_RELEASE } from "@/lib/flow-config";
 import { COMPANY_EMAILS } from "@/lib/company-emails";
 import { FAQ } from "./experiences";
-import { FlowButton } from "./primitives";
+import { FlowButton, WindowsMark } from "./primitives";
 
 export function DownloadPage({ ar }: { ar: boolean }) {
   const [platform, setPlatform] = useState("Windows");
@@ -97,7 +97,7 @@ export function DownloadPage({ ar }: { ar: boolean }) {
               download={FLOW_WINDOWS_RELEASE.fileName}
               style={{ width: "100%", gap: 10, marginTop: 8 }}
             >
-              <Download size={18} aria-hidden="true" />
+              <WindowsMark size={15} />
               <span>
                 {ar ? "تنزيل لويندوز" : "Download for Windows"}
               </span>
