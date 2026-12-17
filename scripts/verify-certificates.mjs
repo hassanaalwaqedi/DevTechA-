@@ -71,6 +71,10 @@ const brandSrc = join(repoRoot, "public", "brand", "v2", "hirzexa-mark.png");
 if (existsSync(brandSrc)) {
   await copyFile(brandSrc, join(sandboxDir, "public", "brand", "v2", "hirzexa-mark.png"));
 }
+const sigSrc = join(repoRoot, "public", "brand", "v2", "founder-signature.png");
+if (existsSync(sigSrc)) {
+  await copyFile(sigSrc, join(sandboxDir, "public", "brand", "v2", "founder-signature.png"));
+}
 
 // Switch cwd to temp sandbox BEFORE importing store/service modules
 process.chdir(sandboxDir);
