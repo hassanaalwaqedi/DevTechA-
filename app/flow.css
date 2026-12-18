@@ -174,6 +174,12 @@
 .flow-seo-faq-card h3{font-size:1.0625rem;font-weight:600;margin-bottom:10px;color:#18181b}
 .flow-seo-faq-card p{font-size:.9rem;line-height:1.75;color:#68686e}
 [dir=rtl] .flow-seo-badge{letter-spacing:0;text-transform:none}
+.flow-release-meta{list-style:none;padding:16px 0 0;margin:18px 0 0;border-top:1px solid #18181b18;display:flex;flex-direction:column;gap:10px;font-size:.8125rem;line-height:1.6;color:#56545a}
+.flow-release-meta strong{color:#18181b;font-weight:600}
+.flow-status-pill{display:inline-flex;align-items:center;align-self:flex-start;padding:4px 10px;border-radius:999px;font-size:.6875rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:#e8dedf;color:#18181b}
+.flow-status-pill.is-live{background:#dcfce7;color:#166534}
+.flow-status-pill.is-release{background:#dcebfa;color:#1e3a5f}
+[dir=rtl] .flow-status-pill{letter-spacing:0;text-transform:none}
 @media(max-width:999px){.flow-seo-grid,.flow-seo-grid-2,.flow-seo-example-grid,.flow-seo-faq-grid{grid-template-columns:1fr}.flow-seo-section,.flow-seo-faq{padding-block:60px}.flow-seo-dark{padding:65px 0;border-radius:25px 25px 0 0}}
 .flow-legal-shell .flow-legal-intro>p,.flow-legal-shell .flow-legal-dates dt{color:#444}
 .flow-legal-shell .flow-legal-section{border-color:#d9d9d9}

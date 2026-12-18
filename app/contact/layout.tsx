@@ -3,18 +3,18 @@ import { createPageMetadata } from "@/lib/social-metadata";
 import { COMPANY_EMAILS } from "@/lib/company-emails";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Contact — Discuss Your AI & Software Engineering Project",
+  title: "Contact HIRZEXA — Support, Business & Team Demos",
   description:
-    "Connect with HIRZEXA's engineering team to discuss AI agents, business process automation, custom software platforms, cloud architecture, or AEGIS product demos.",
+    "Contact the HIRZEXA Flow team for Windows app support, team demos, business onboarding, partnerships, or privacy inquiries.",
   path: "/contact",
-  eyebrow: "HIRZEXA / OPEN A CONVERSATION",
-  badge: "DIRECT ENGINEERING CONSULTATION",
-  headline: "Planning an intelligent software system? Let's engineer it.",
+  eyebrow: "HIRZEXA FLOW / OPEN A CONVERSATION",
+  badge: "SUPPORT & TEAM INQUIRIES",
+  headline: "Questions about HIRZEXA Flow? Let's talk.",
   summary:
-    "Talk directly with our AI and software engineers about intelligent automation, custom platforms, cloud integrations, and AEGIS.",
-  chips: ["AI & Software Engineering", "Process Automation", COMPANY_EMAILS.general],
+    "Reach our team directly for Windows support, Arabic & bilingual team deployments, partnerships, and inquiries.",
+  chips: ["HIRZEXA Flow", "Windows & Teams", COMPANY_EMAILS.general],
   scene: "contact",
-  telemetry: "DIRECT ENGINEERING CONSULTATION",
+  telemetry: "DIRECT SUPPORT & TEAM INQUIRIES",
 });
 
 export default function ContactLayout({ children }: { children: React.ReactNode }) {

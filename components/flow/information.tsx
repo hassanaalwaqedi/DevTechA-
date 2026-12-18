@@ -8,15 +8,15 @@ export type InformationKind = "integrations" | "security" | "help" | "about" | "
 const content: Record<InformationKind, { en: [string, string, string, string[][]]; ar: [string, string, string, string[][]] }> = {
   integrations: {
     en: ["YOUR WORKSPACE, WITH A VOICE", "Keep your favorite tools.", "Bring a more natural way of writing into your day.", [
-      ["Compatible Windows text fields", "Dictation has been locally verified with common messaging, email, document, and development text fields. Compatibility depends on the application and field. If insertion cannot be completed safely, use the explicit copy fallback."],
-      ["Meeting audio", "The Windows implementation captures microphone and system audio. This is operating-system audio capture, not a native integration or endorsement by a meeting provider."],
-      ["Calendars", "Google Calendar read-only synchronization is implemented in development builds. Public connector access remains in preparation. See the Google integration guide for permissions and disconnection."],
-      ["Workflow actions", "External actions and deeper integrations are research directions. No third-party automation marketplace is currently available."]]],
+      ["Compatible Windows text fields (Available Now)", "System-wide dictation works today on Windows 10 & 11 across common email, messaging, document, and code editors. If a specific field blocks safe insertion, use the explicit copy recovery option."],
+      ["Meeting audio capture (Available Now)", "HIRZEXA Flow for Windows captures microphone and system audio at the OS level so it works with any online meeting tool without requiring a bot to join your call."],
+      ["External calendars & Gmail connectors (In Review)", "Built-in local scheduling works today. Public Google Calendar, Gmail, and Zoom connectors are currently undergoing provider verification before wide rollout. See the Google integration guide for scope details."],
+      ["Workflow actions (Planned)", "Automated external workflow actions and a broader connector directory are planned for future updates."]]],
     ar: ["صوتك في مساحة عملك", "احتفظ بأدواتك المفضلة.", "وأضف طريقة طبيعية للكتابة إلى يومك.", [
-      ["حقول النص المتوافقة في ويندوز", "تم التحقق محليًا من الإملاء في حقول شائعة للبريد والرسائل والمستندات والبرمجة. يعتمد التوافق على التطبيق والحقل؛ إذا تعذّر الإدخال الآمن، استخدم النسخ اليدوي."],
-      ["صوت الاجتماعات", "يلتقط إصدار ويندوز صوت الميكروفون والجهاز. هذا التقاط صوت على مستوى النظام، وليس تكاملًا أصليًا أو اعتمادًا من مزودي الاجتماعات."],
-      ["التقاويم", "دعم التقويم المحلي منفّذ. مزامنة جوجل ومايكروسوفت الحية قادمة؛ البنية الأولية لربط الحسابات لا توفر مزامنة أحداث فعلية بعد."],
-      ["إجراءات العمل", "الإجراءات الخارجية والتكاملات المتقدمة اتجاهات بحثية. لا يتوفر سوق لأتمتة التطبيقات حاليًا."]]],
+      ["حقول النص المتوافقة في ويندوز (متاح الآن)", "يعمل الإملاء الصوتي اليوم على Windows 10 و 11 في تطبيقات البريد والرسائل والمستندات والبرمجة، مع مسار نسخ احتياطي آمن عند تغيّر التركيز."],
+      ["صوت الاجتماعات (متاح الآن)", "يلتقط تطبيق هيرزيكسا فلو لويندوز صوت الميكروفون والجهاز على مستوى النظام للعمل مع أي منصة اجتماعات دون إدخال بوت داخل المكالمة."],
+      ["موصلات التقاويم وGmail (قيد المراجعة)", "التقويم المحلي متاح اليوم داخل التطبيق؛ بينما موصلات Google Calendar وGmail وZoom العامة تمر حاليًا بمراجعة المزوّدين قبل الإتاحة العامة."],
+      ["إجراءات العمل المتقدمة (مخطط)", "الأتمتة الخارجية وتكاملات التطبيقات الأوسع ضمن التحديثات المستقبلية المخططة."]]],
   },
   security: {
     en: ["CLEAR BY DESIGN", "Your words deserve care.", "Understand what is stored, what is processed, and what remains in development.", [
@@ -33,28 +33,30 @@ const content: Record<InformationKind, { en: [string, string, string, string[][]
       ["ضوابط المؤسسات", "لا ندّعي إتاحة إدارة مركزية أو دخول موحد للمؤسسات أو شهادات امتثال. ناقش متطلباتكم معنا قبل التجربة."]]],
   },
   help: {
-    en: ["A LITTLE GUIDANCE", "Let’s find your flow.", "Practical guidance for the current development experience.", [
-      ["Getting started", "Public installers are not available yet. Register your interest on the Get Flow page. Existing testers should use the build and setup instructions supplied by the team."],
-      ["Windows dictation", "Focus a compatible text field. The default shortcut is Ctrl + Alt + H, though your configuration may differ. Start, speak, and stop. Review the text before sending."],
-      ["When text doesn’t appear", "Check microphone permissions, the selected input device, connection status, and target-field compatibility. Use the explicit copy recovery action if the application focus changed."],
-      ["Recording a meeting", "Get participant consent. Confirm both microphone and system audio capture, start the session, then stop and review the transcript and generated summary."],
-      ["Need a person?", "Email support with your operating system, app build, and a description of the issue. Avoid sending passwords, private recordings, or confidential transcripts."]]],
-    ar: ["مساعدة في وقتها", "لنجد إيقاعك مع فلو.", "إرشادات عملية لتجربة التطوير الحالية.", [
-      ["البدء", "لا تتوفر مثبتات عامة بعد. سجّل اهتمامك من صفحة الحصول على فلو. على المشاركين الحاليين في الاختبار اتباع تعليمات الإصدار التي يرسلها الفريق."],
-      ["الإملاء في ويندوز", "حدد حقل نص متوافقًا. الاختصار الافتراضي Ctrl + Alt + H، وقد يختلف وفق إعداداتك. ابدأ، وتحدث، ثم أوقف التسجيل وراجع النص قبل إرساله."],
-      ["عندما لا يظهر النص", "تحقق من إذن الميكروفون وجهاز الإدخال والاتصال وتوافق الحقل. استخدم استعادة النص بالنسخ إذا تغيّر التطبيق النشط."],
-      ["تسجيل اجتماع", "احصل على موافقة المشاركين، وتحقق من التقاط صوت الميكروفون والجهاز، ثم ابدأ الجلسة. أوقفها وراجع النص والملخص الناتج."],
-      ["تحتاج إلى مساعدة؟", "راسل الدعم باسم النظام وإصدار التطبيق ووصف المشكلة. تجنب إرسال كلمات المرور أو التسجيلات الخاصة أو النصوص السرية."]]],
+    en: ["A LITTLE GUIDANCE", "Let’s find your flow.", "Practical guidance for installing and using HIRZEXA Flow on Windows.", [
+      ["Getting started (Microsoft Store — Official)", "Download HIRZEXA Flow free for Windows 10 & 11 (64-bit) directly from the official Microsoft Store via our Download page. Installing through the Microsoft Store ensures automatic updates and signed installation."],
+      ["Windows dictation", "Focus any compatible text field and press your dictation shortcut (default Ctrl + Alt + H, customizable in Settings). Speak naturally in Arabic, English, or mixed speech, stop recording, and review the refined text."],
+      ["When text doesn’t appear", "Check Windows microphone permissions, the selected input device, internet connection status, and target-field compatibility. Use the explicit copy recovery action if the active window changed."],
+      ["Recording a meeting (AI Notetaker)", "Obtain participant consent first. Confirm both microphone and system audio capture inside the Notetaker tab, start the session, and stop to generate a structured summary, decisions, and action items."],
+      ["Need a person?", "Email support with your Windows version, app version (e.g. v0.1.2), and a short description of the issue. Never send passwords, private recordings, or confidential transcripts."]]],
+    ar: ["مساعدة في وقتها", "لنجد إيقاعك مع فلو.", "إرشادات عملية لتثبيت واستخدام هيرزيكسا فلو على ويندوز.", [
+      ["البدء السريع (Microsoft Store — القناة الرسمية)", "حمّل هيرزيكسا فلو مجانًا لنظام Windows 10 و 11 (64-bit) مباشرة من متجر Microsoft Store الرسمي عبر صفحة التنزيل. التثبيت من المتجر يضمن لك نسخة موقّعة وتحديثات تلقائية."],
+      ["الإملاء الصوتي في ويندوز", "ضع المؤشر داخل أي حقل نص واضغط اختصار الإملاء (الافتراضي Ctrl + Alt + H ويمكن تغييره من الإعدادات). تحدث بطبيعتك بالعربية أو الإنجليزية أو كليهما، ثم راجع النص المصاغ قبل الإرسال."],
+      ["عندما لا يظهر النص", "تحقق من إذن الميكروفون في ويندوز، وجهاز الإدخال المختار، والاتصال بالإنترنت، وتوافق الحقل. استخدم خيار النسخ الاحتياطي إذا تغيّر التطبيق النشط."],
+      ["تسجيل اجتماع (AI Notetaker)", "احصل على موافقة المشاركين أولًا، ثم تأكد من تفعيل الميكروفون وصوت الجهاز في تبويب Notetaker، وابدأ الجلسة ثم أوقفها لتوليد النص المفرّغ والملخص والقرارات والمهام."],
+      ["تحتاج إلى مساعدة؟", "راسل الدعم مع ذكر إصدار ويندوز وإصدار التطبيق (مثل v0.1.2) ووصف مختصر للمشكلة، دون إرسال كلمات مرور أو تسجيلات خاصة."]]],
   },
   about: {
-    en: ["HELLO, WE’RE HIRZEXA", "Technology, closer to people.", "We’re building a more natural way to write, communicate, and capture meetings with your voice.", [
-      ["A voice for the way we work", "HIRZEXA Flow is our flagship productivity direction: dictation, thoughtful writing, and meeting intelligence, with Arabic-speaking professionals at the center."],
-      ["Arabic from the beginning", "Regional dialects, natural code-switching, and a considered Arabic interface belong at the foundation of the experience."],
-      ["Engineering behind the experience", "Flow brings dictation, writing refinement, and meeting intelligence into one product direction. Explore how it fits your work, or talk to us about your team’s needs."]]],
-    ar: ["أهلًا، نحن هيرزيكسا", "تقنية أقرب إلى الإنسان.", "نبني طريقة طبيعية للكتابة والتواصل وتدوين الاجتماعات بصوتك.", [
-      ["صوت لطريقة عملنا", "هيرزيكسا فلو هو اتجاهنا الرئيسي في الإنتاجية: الإملاء وصياغة النصوص وذكاء الاجتماعات، مع وضع المحترفين الناطقين بالعربية في قلب التجربة."],
-      ["العربية من البداية", "اللهجات المحلية والمزج الطبيعي بين اللغات وواجهة عربية متقنة عناصر أساسية في تصميم التجربة."],
-      ["هندسة وراء التجربة", "يجمع فلو الإملاء وصياغة النصوص وذكاء الاجتماعات في تجربة واحدة. استكشف كيف ينسجم مع عملك، أو تحدث معنا عن احتياجات فريقك."]]],
+    en: ["HELLO, WE’RE HIRZEXA", "Technology, closer to people.", "We build HIRZEXA Flow — an Arabic-first and multilingual AI voice productivity app for Windows, focused on turning natural speech into clear writing and structured meeting notes.", [
+      ["Our single flagship focus: HIRZEXA Flow", "HIRZEXA Flow (v0.1.2) is live today on the Microsoft Store for Windows 10 & 11. It unites two practical daily workflows in one native application: system-wide AI voice dictation & text refinement, and a built-in AI Meeting Notetaker."],
+      ["Arabic-first, built for global work", "Regional Arabic dialects (Saudi/Gulf, Egyptian, Levantine, Yemeni), Modern Standard Arabic, English, and natural mid-sentence code-switching sit at the foundation of our voice engineering."],
+      ["Transparent product roadmap", "Available Now: HIRZEXA Flow for Windows (Microsoft Store, Free to start). In Development: Android mobile app and public Google/Zoom connectors. Planned: macOS, iOS, and paid Pro & Business subscriptions."],
+      ["Publisher & operator transparency", "HIRZEXA is founded and operated by Hassan Alwaqedi. On the Microsoft Store, HirzexaFlow is currently published via the founder’s verified individual publisher account (“Hassan AL-waqedi”) under the HIRZEXA brand (“Developed by: Hirzexa”)."]]],
+    ar: ["أهلًا، نحن هيرزيكسا", "تقنية أقرب إلى الإنسان.", "نبني هيرزيكسا فلو (HIRZEXA Flow) — تطبيق ذكاء اصطناعي للإنتاجية بالصوت وتدوين الاجتماعات على ويندوز، مصمم للعربية ولهجاتها والإنجليزية.", [
+      ["تركيزنا الرئيسي: HIRZEXA Flow", "هيرزيكسا فلو (الإصدار v0.1.2) متاح اليوم رسميًا على Microsoft Store لنظام Windows 10 و 11، ويجمع في تطبيق واحد بين الإملاء الصوتي وتحسين الصياغة داخل كل التطبيقات، وتدوين الاجتماعات وتلخيصها (AI Notetaker)."],
+      ["عربي من الأساس، ومصمم للعمل العالمي", "نضع اللهجات العربية (السعودية والخليجية والمصرية والشامية واليمنية) والفصحى والإنجليزية والمزج الطبيعي بينهما في قلب هندسة الصوت لدينا."],
+      ["خارطة طريق واضحة وشفافة", "متاح الآن: تطبيق Windows على Microsoft Store (مجاني للبدء). قيد التطوير: تطبيق Android وموصلات Google/Zoom العامة. مخطط قريبًا: نسخ macOS و iOS وخطط Pro و Business المدفوعة."],
+      ["شفافية المطور والناشر", "يُؤسَّس ويُشغَّل مشروع HIRZEXA بواسطة حسان الواقدي (Hassan Alwaqedi). وعلى متجر Microsoft Store يُنشر التطبيق حاليًا عبر حساب المطور الفردي الموثّق للمؤسس («Hassan AL-waqedi») تحت العلامة التجارية HIRZEXA («Developed by: Hirzexa»)."]]],
   },
   privacy: {
     en: ["PRIVACY & DATA REQUESTS", "Clear about your information.", "A practical notice covering this website and the current Flow development experience.", [
@@ -71,14 +73,14 @@ const content: Record<InformationKind, { en: [string, string, string, string[][]
       ["طلبات الوصول والتصحيح والحذف", "تواصل مع فريق الخصوصية بشأن معلوماتك أو لطلب تصحيحها أو حذفها. اذكر ما يكفي لتحديد طلبك دون إرسال كلمات مرور. يجب نشر تفاصيل المعالجة والاحتفاظ والشروط الإقليمية النهائية قبل التسجيل التجاري العام."]]],
   },
   terms: {
-    en: ["AVAILABILITY & TERMS", "Know where things stand.", "Information about this website and the upcoming public release.", [
-      ["Current availability", "The site introduces HIRZEXA Flow and its development capabilities. Public installers and paid checkout are not yet available. Registering interest sends an inquiry; it does not grant product access or create a subscription."],
+    en: ["AVAILABILITY & TERMS", "Know where things stand.", "Clear product availability and terms for HIRZEXA Flow.", [
+      ["Current availability", "HIRZEXA Flow for Windows (v0.1.2) is available free via the official Microsoft Store. Paid Pro/Business checkout, mobile/macOS releases, and public Google/Zoom connectors remain in preparation."],
       ["Demonstrations and imagery", "Animated examples are illustrative. Actual development screenshots are labeled. Generated professional photography does not represent real customers, employees, testimonials, or endorsements."],
       ["Using generated text", "Speech recognition and generated summaries can contain mistakes. Review outputs before sending, publishing, or using them to make decisions. Obtain participant consent before recording meetings."],
       ["Commercial terms", "Final license, subscription, renewal, cancellation, refund, and data-processing terms await commercial and legal approval. No prices or entitlements shown as planned create a purchase commitment."],
       ["Questions", "Contact our legal team for contractual inquiries. Existing written agreements remain governed by their own terms."]]],
-    ar: ["الإتاحة والشروط", "اعرف المرحلة الحالية.", "معلومات عن الموقع والإصدار العام المرتقب.", [
-      ["الإتاحة الحالية", "يعرّف الموقع بهيرزيكسا فلو وقدراته قيد التطوير. لا تتوفر مثبتات عامة أو عملية دفع. تسجيل الاهتمام يرسل استفسارًا ولا يمنح وصولًا للمنتج أو ينشئ اشتراكًا."],
+    ar: ["الإتاحة والشروط", "اعرف المرحلة الحالية.", "معلومات واضحة حول إتاحة هيرزيكسا فلو وشروط الاستخدام.", [
+      ["الإتاحة الحالية", "تطبيق هيرزيكسا فلو لويندوز (v0.1.2) متاح الآن مجانًا عبر Microsoft Store الرسمي. أما خطط الدفع وتطبيقات الجوال/ماك وموصلات Google/Zoom العامة فلا تزال قيد الإعداد."],
       ["العروض والصور", "الأمثلة المتحركة توضيحية. لقطات إصدارات التطوير الحقيقية موسومة بوضوح. الصور المهنية المولدة لا تمثل عملاء أو موظفين أو شهادات أو توصيات حقيقية."],
       ["استخدام النص الناتج", "قد يخطئ التعرف على الكلام وتوليد الملخصات. راجع المخرجات قبل إرسالها أو نشرها أو اتخاذ قرارات بناءً عليها، واحصل على موافقة المشاركين قبل تسجيل الاجتماعات."],
       ["الشروط التجارية", "تنتظر شروط الترخيص والاشتراك والتجديد والإلغاء والاسترداد ومعالجة البيانات المراجعة التجارية والقانونية. الخطط المقترحة لا تنشئ التزام شراء."],
