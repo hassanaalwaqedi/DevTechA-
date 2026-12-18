@@ -35,15 +35,22 @@ export function generateInterviewIcs(
     | "meetingUrl"
     | "locationDetails"
   >,
-  method: "REQUEST" | "CANCEL" = "REQUEST"
+  method: "REQUEST" | "CANCEL" = "REQUEST",
+  options?: { manageUrl?: string }
 ): string {
   const typeLabel = INTERVIEW_TYPE_LABELS[appointment.interviewType]?.en || "Interview";
   const formatLabel = INTERVIEW_FORMAT_LABELS[appointment.interviewFormat]?.en || "Interview";
   const summary = `HIRZEXA Interview — ${appointment.positionTitle} (${typeLabel})`;
-  const location =
-    appointment.meetingUrl ||
-    appointment.locationDetails ||
-    `${formatLabel} (details provided by HIRZEXA Talent Acquisition)`;
+  const isInPerson = appointment.interviewFormat === "in_person";
+  const safeUrl =
+    appointment.meetingUrl?.trim() ||
+    options?.manageUrl?.trim() ||
+    OFFICIAL_WEBSITE_URL;
+  // Never place arbitrary online prose into ICS LOCATION, because Google Calendar
+  // geocodes non-URL text into unrelated Google Maps business addresses.
+  const location = isInPerson
+    ? appointment.locationDetails?.trim() || OFFICIAL_WEBSITE_URL
+    : safeUrl;
 
   const descriptionLines = [
     `HIRZEXA Talent Acquisition — ${typeLabel}`,
@@ -52,7 +59,11 @@ export function generateInterviewIcs(
     `Interviewer: ${appointment.interviewerName}`,
     `Format: ${formatLabel} (${appointment.durationMinutes} min)`,
     `Application Ref: ${appointment.applicationReferenceId}`,
-    appointment.meetingUrl ? `Meeting Link: ${appointment.meetingUrl}` : null,
+    appointment.meetingUrl
+      ? `Meeting Link: ${appointment.meetingUrl}`
+      : appointment.interviewFormat === "online_video"
+        ? `Meeting Access: Details available via ${options?.manageUrl?.trim() || OFFICIAL_WEBSITE_URL}`
+        : null,
     appointment.locationDetails ? `Location / Instructions: ${appointment.locationDetails}` : null,
     `Contact: ${OFFICIAL_CAREERS_EMAIL}`,
   ].filter((l): l is string => Boolean(l));
@@ -71,6 +82,7 @@ export function generateInterviewIcs(
     `SUMMARY:${escapeIcs(summary)}`,
     `DESCRIPTION:${escapeIcs(descriptionLines.join("\n"))}`,
     `LOCATION:${escapeIcs(location)}`,
+    ...(safeUrl.startsWith("https://") ? [`URL:${safeUrl}`] : []),
     `ORGANIZER;CN=HIRZEXA Careers:mailto:${OFFICIAL_CAREERS_EMAIL}`,
     `ATTENDEE;CN=${escapeIcs(appointment.candidateName)};RSVP=TRUE:mailto:${appointment.candidateEmail}`,
     `ATTENDEE;CN=${escapeIcs(appointment.interviewerName)};RSVP=TRUE:mailto:${appointment.interviewerEmail}`,
@@ -90,13 +102,19 @@ export function generateInterviewIcs(
   ].join("\r\n");
 }
 
-export function buildInterviewCalendarLinks(appointment: InterviewAppointmentRecord) {
+export function buildInterviewCalendarLinks(
+  appointment: InterviewAppointmentRecord,
+  options?: { manageUrl?: string }
+) {
   const start = new Date(appointment.scheduledStartUtc);
   const end = new Date(appointment.scheduledEndUtc);
   const typeLabel = INTERVIEW_TYPE_LABELS[appointment.interviewType]?.en || "Interview";
   const formatLabel = INTERVIEW_FORMAT_LABELS[appointment.interviewFormat]?.en || "Interview";
   const title = `HIRZEXA Interview — ${appointment.positionTitle} (${typeLabel})`;
-  const location = appointment.meetingUrl || appointment.locationDetails || OFFICIAL_WEBSITE_URL;
+  const isInPerson = appointment.interviewFormat === "in_person";
+  const location = isInPerson
+    ? appointment.locationDetails?.trim() || OFFICIAL_WEBSITE_URL
+    : appointment.meetingUrl?.trim() || options?.manageUrl?.trim() || OFFICIAL_WEBSITE_URL;
   const details = [
     `Position: ${appointment.positionTitle}`,
     `Stage: ${typeLabel}`,

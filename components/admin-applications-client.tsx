@@ -131,6 +131,7 @@ export function AdminApplicationsClient({
   const [inviteCandidate, setInviteCandidate] = useState<InviteInterviewCandidate | null>(null);
   const [interviewers, setInterviewers] = useState<InterviewerOption[]>([]);
   const [resendConfigured, setResendConfigured] = useState(true);
+  const [calendarConnected, setCalendarConnected] = useState(false);
   const [candidateInterviews, setCandidateInterviews] = useState<{
     invitations: SafeInterviewInvitation[];
     appointments: InterviewAppointmentRecord[];
@@ -194,6 +195,7 @@ export function AdminApplicationsClient({
         if (!res.ok) return;
         if (Array.isArray(data.interviewers)) setInterviewers(data.interviewers);
         setResendConfigured(Boolean(data.resendConfigured));
+        setCalendarConnected(Boolean(data.externalCalendar?.connected));
         if (applicationReferenceId) {
           setCandidateInterviews({
             invitations: data.invitations || [],
@@ -1141,6 +1143,7 @@ export function AdminApplicationsClient({
         candidate={inviteCandidate}
         interviewers={interviewers}
         resendConfigured={resendConfigured}
+        calendarConnected={calendarConnected}
         onClose={() => setInviteCandidate(null)}
         onInvited={() => {
           setNotice("Interview invitation created successfully.");

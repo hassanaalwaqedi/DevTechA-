@@ -149,9 +149,19 @@ export function AdminInterviewsClient({
   const [resendConfigured, setResendConfigured] = useState(true);
   const [calendarStatus, setCalendarStatus] = useState<{
     provider: string;
+    configured?: boolean;
+    oauthClientConfigured?: boolean;
+    encryptionKeyConfigured?: boolean;
     connected: boolean;
+    connectedEmail?: string | null;
+    calendarId?: string;
+    redirectUri?: string;
+    lastVerifiedAt?: string | null;
+    lastError?: string | null;
     message: string;
   } | null>(null);
+  const [gcalBusy, setGcalBusy] = useState<"test" | "disconnect" | null>(null);
+  const [gcalProbe, setGcalProbe] = useState<{ ok: boolean; detail: string } | null>(null);
 
   // Availability editor state
   const [selectedEmpId, setSelectedEmpId] = useState(actorEmployeeId);
@@ -219,6 +229,36 @@ export function AdminInterviewsClient({
   useEffect(() => {
     void loadWorkspace();
   }, [loadWorkspace]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get("tab");
+    const gcalParam = params.get("gcal");
+    const reasonParam = params.get("reason");
+
+    if (tabParam === "availability" || gcalParam) {
+      setActiveTab("availability");
+    }
+    if (gcalParam === "connected") {
+      setNotice(
+        "Google Calendar connected. Unique Google Meet links will now be created automatically for online interviews."
+      );
+    } else if (gcalParam === "cancelled") {
+      setError(reasonParam || "Google Calendar authorization was cancelled.");
+    } else if (gcalParam === "error") {
+      setError(reasonParam || "Failed to connect Google Calendar.");
+    }
+
+    if (tabParam || gcalParam || reasonParam) {
+      params.delete("tab");
+      params.delete("gcal");
+      params.delete("reason");
+      const nextQs = params.toString();
+      const nextUrl = `${window.location.pathname}${nextQs ? `?${nextQs}` : ""}`;
+      window.history.replaceState({}, "", nextUrl);
+    }
+  }, []);
 
   const loadAvailability = useCallback(async (empId: string) => {
     if (!empId) return;
@@ -371,6 +411,51 @@ export function AdminInterviewsClient({
       if (res.ok) await loadAvailability(selectedEmpId);
     } catch {
       setError("Network error while removing blocked date.");
+    }
+  };
+
+  const handleTestGoogleMeet = async () => {
+    setGcalBusy("test");
+    setGcalProbe(null);
+    try {
+      const res = await fetch("/api/admin/integrations/google-calendar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "test_meet_event" }),
+      });
+      const data = await res.json();
+      setGcalProbe({
+        ok: Boolean(data.ok),
+        detail:
+          data.result?.detail ||
+          (data.ok ? "Verified live Google Meet creation." : "Google Meet test failed."),
+      });
+      await loadWorkspace();
+    } catch {
+      setGcalProbe({ ok: false, detail: "Network error testing Google Meet creation." });
+    } finally {
+      setGcalBusy(null);
+    }
+  };
+
+  const handleDisconnectGoogleCalendar = async () => {
+    setGcalBusy("disconnect");
+    setGcalProbe(null);
+    try {
+      const res = await fetch("/api/admin/integrations/google-calendar", {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        setNotice("Google Calendar disconnected.");
+        await loadWorkspace();
+      } else {
+        setError(data.error || "Unable to disconnect Google Calendar.");
+      }
+    } catch {
+      setError("Network error disconnecting Google Calendar.");
+    } finally {
+      setGcalBusy(null);
     }
   };
 
@@ -676,7 +761,7 @@ export function AdminInterviewsClient({
                                 href={appt.meetingUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                style={{ fontSize: 12, color: "#60a5fa" }}
+                                style={{ fontSize: 12, color: "var(--hz-accent, #2563eb)" }}
                               >
                                 Join Meeting Link
                               </a>
@@ -1188,8 +1273,21 @@ export function AdminInterviewsClient({
                 }}
               >
                 <h3 className="hz-int-card-title">External Calendar Sync</h3>
-                <StatusBadge tone={calendarStatus?.connected ? "emerald" : "neutral"} dot>
-                  {calendarStatus?.connected ? "Connected" : "Not Connected"}
+                <StatusBadge
+                  tone={
+                    calendarStatus?.connected
+                      ? "emerald"
+                      : calendarStatus?.configured
+                        ? "amber"
+                        : "neutral"
+                  }
+                  dot
+                >
+                  {calendarStatus?.connected
+                    ? "Auto Meet Active"
+                    : calendarStatus?.configured
+                      ? "Ready to Connect"
+                      : "Setup Needed"}
                 </StatusBadge>
               </div>
               <p
@@ -1201,8 +1299,97 @@ export function AdminInterviewsClient({
                 }}
               >
                 {calendarStatus?.message ||
-                  "Google Calendar OAuth sync is optional and currently not connected. Native availability rules and .ics calendar invites are active."}
+                  "Connect Google Calendar once to automatically generate a unique Google Meet link whenever a candidate confirms an online interview."}
               </p>
+
+              {calendarStatus?.connectedEmail ? (
+                <div style={{ marginTop: 8, fontSize: 12, color: "var(--hz-text-primary)" }}>
+                  Account: <code>{calendarStatus.connectedEmail}</code>
+                </div>
+              ) : null}
+
+              {calendarStatus?.lastError ? (
+                <div className="hz-int-banner is-warn" style={{ marginTop: 10 }}>
+                  <span>Last error: {calendarStatus.lastError}</span>
+                </div>
+              ) : null}
+
+              {gcalProbe ? (
+                <div
+                  className={`hz-int-banner ${gcalProbe.ok ? "is-success" : "is-warn"}`}
+                  style={{ marginTop: 10 }}
+                >
+                  <span>{gcalProbe.detail}</span>
+                </div>
+              ) : null}
+
+              <div
+                style={{
+                  marginTop: 12,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 8,
+                  alignItems: "center",
+                }}
+              >
+                {calendarStatus?.connected && (canManage || canEdit) ? (
+                  <>
+                    <button
+                      type="button"
+                      className="hz-btn hz-btn-secondary hz-btn-sm"
+                      disabled={gcalBusy !== null}
+                      onClick={() => void handleTestGoogleMeet()}
+                    >
+                      {gcalBusy === "test" ? "Testing…" : "Test Meet Link"}
+                    </button>
+                    <a
+                      href="/api/admin/integrations/google-calendar/connect?returnTo=/admin/interviews"
+                      className="hz-btn hz-btn-ghost hz-btn-sm"
+                    >
+                      Reconnect
+                    </a>
+                    <button
+                      type="button"
+                      className="hz-btn hz-btn-ghost hz-btn-sm"
+                      style={{ color: "#e11d48" }}
+                      disabled={gcalBusy !== null}
+                      onClick={() => void handleDisconnectGoogleCalendar()}
+                    >
+                      {gcalBusy === "disconnect" ? "Disconnecting…" : "Disconnect"}
+                    </button>
+                  </>
+                ) : calendarStatus?.configured && (canManage || canEdit) ? (
+                  <a
+                    href="/api/admin/integrations/google-calendar/connect?returnTo=/admin/interviews"
+                    className="hz-btn hz-btn-primary hz-btn-sm"
+                  >
+                    Connect Google Calendar
+                  </a>
+                ) : (
+                  <Link
+                    href="/admin/settings?tab=integrations"
+                    className="hz-btn hz-btn-secondary hz-btn-sm"
+                  >
+                    Open Settings → Integrations
+                  </Link>
+                )}
+              </div>
+
+              {!calendarStatus?.configured ? (
+                <details className="hz-set-details" style={{ marginTop: 10 }}>
+                  <summary style={{ cursor: "pointer", fontSize: 12 }}>
+                    Setup Required on Vercel (3 env vars)
+                  </summary>
+                  <pre className="hz-set-pre" style={{ marginTop: 8 }}>{`Redirect URI:
+${calendarStatus?.redirectUri || "https://hirzexa.com/api/admin/integrations/google-calendar/callback"}
+
+GOOGLE_CALENDAR_CLIENT_ID
+GOOGLE_CALENDAR_CLIENT_SECRET
+GOOGLE_CALENDAR_TOKEN_ENCRYPTION_KEY
+# Optional fallback room URL:
+DEFAULT_INTERVIEW_MEETING_URL`}</pre>
+                </details>
+              ) : null}
             </div>
           </div>
         </div>

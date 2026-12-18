@@ -47,6 +47,7 @@ interface Props {
   candidate: InviteInterviewCandidate | null;
   interviewers: InterviewerOption[];
   resendConfigured: boolean;
+  calendarConnected?: boolean;
   onClose: () => void;
   onInvited?: () => void;
 }
@@ -56,6 +57,7 @@ export function InviteInterviewDrawer({
   candidate,
   interviewers,
   resendConfigured,
+  calendarConnected = false,
   onClose,
   onInvited,
 }: Props) {
@@ -433,6 +435,11 @@ export function InviteInterviewDrawer({
                     onChange={(e) => setMeetingUrl(e.target.value)}
                     placeholder="https://meet.google.com/... or https://zoom.us/..."
                   />
+                  <span style={{ fontSize: 11.5, color: "var(--hz-text-muted)", marginTop: 4 }}>
+                    {calendarConnected
+                      ? "Google Calendar connected — leave blank to auto-generate a unique Google Meet link when the candidate confirms their slot."
+                      : "Leave blank or paste a reusable Google Meet / Zoom link. Connect Google Calendar in Interviews → Availability for automatic per-booking Meet links."}
+                  </span>
                 </div>
               ) : (
                 <div className="hz-int-field">

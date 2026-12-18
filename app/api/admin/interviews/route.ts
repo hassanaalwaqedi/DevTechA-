@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
     const { actor } = await requirePermissionApi("interviews", "view");
     const appRef = request.nextUrl.searchParams.get("applicationReferenceId") || undefined;
 
-    const [invitations, appointments, statistics, activity, employees, availability] =
+    const [invitations, appointments, statistics, activity, employees, availability, externalCalendar] =
       await Promise.all([
         listAuthorizedInterviewInvitations(
           actor,
@@ -54,6 +54,7 @@ export async function GET(request: NextRequest) {
         listInterviewActivity(actor, appRef),
         listEmployees(),
         listInterviewerAvailability(),
+        getExternalCalendarAdapterStatus(),
       ]);
 
     const configuredIds = new Set(availability.filter((a) => a.isActive).map((a) => a.employeeId));
@@ -76,7 +77,7 @@ export async function GET(request: NextRequest) {
       activity,
       interviewers,
       resendConfigured: isResendConfigured(),
-      externalCalendar: getExternalCalendarAdapterStatus(),
+      externalCalendar,
     });
   } catch (err) {
     return handleAdminAuthError(err, "Unable to load interviews workspace.");

@@ -1189,6 +1189,219 @@ export async function updateGoogleMeetDiscoveryEvent(
   }
 }
 
+/**
+ * Automatically creates a Google Calendar event (with optional verified Google Meet conference
+ * link) for a booked HIRZEXA Recruitment interview appointment.
+ * Uses `sendUpdates=none` so HIRZEXA sends its own branded Resend confirmation email + .ics.
+ */
+export async function createGoogleMeetInterviewEvent(params: {
+  appointmentId: string;
+  applicationReferenceId: string;
+  candidateName: string;
+  candidateEmail: string;
+  interviewerName: string;
+  interviewerEmail: string;
+  positionTitle: string;
+  interviewTypeLabel: string;
+  summary: string;
+  description?: string;
+  startUtc: string;
+  endUtc: string;
+  timeZone?: string;
+  createMeetConference?: boolean;
+}): Promise<GoogleMeetEventResult> {
+  const tokenRes = await getValidAccessToken();
+  if (!tokenRes.ok || !tokenRes.accessToken || !tokenRes.connection) {
+    return {
+      ok: false,
+      connected: false,
+      error: redactErrorDetail(tokenRes.error || "Google Calendar is not connected."),
+    };
+  }
+
+  const start = new Date(params.startUtc);
+  const end = new Date(params.endUtc);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+    return { ok: false, connected: true, error: "Invalid interview start/end timestamps." };
+  }
+
+  const calendarId = encodeURIComponent(tokenRes.connection.calendarId || getGoogleCalendarId());
+  const requestId = createHash("sha256")
+    .update(`hirzexa-interview-meet:${params.appointmentId}:${start.toISOString()}`)
+    .digest("hex")
+    .slice(0, 32);
+
+  const attendeesMap = new Map<string, { email: string; displayName?: string }>();
+  const addAttendee = (email: string | undefined, displayName: string | undefined) => {
+    const clean = (email || "").trim().toLowerCase();
+    if (!clean || !clean.includes("@")) return;
+    if (!attendeesMap.has(clean)) {
+      attendeesMap.set(clean, { email: clean, ...(displayName ? { displayName } : {}) });
+    }
+  };
+  addAttendee(params.candidateEmail, params.candidateName);
+  addAttendee(params.interviewerEmail, params.interviewerName);
+
+  const description =
+    params.description ||
+    [
+      `HIRZEXA Talent Acquisition — ${params.interviewTypeLabel}`,
+      `Position: ${params.positionTitle}`,
+      `Candidate: ${params.candidateName} <${params.candidateEmail}>`,
+      `Interviewer: ${params.interviewerName} <${params.interviewerEmail}>`,
+      `Application Ref: ${params.applicationReferenceId}`,
+    ].join("\n");
+
+  const shouldCreateMeet = params.createMeetConference !== false;
+  const eventBody: Record<string, unknown> = {
+    summary: params.summary,
+    description,
+    start: {
+      dateTime: start.toISOString(),
+      timeZone: params.timeZone || "UTC",
+    },
+    end: {
+      dateTime: end.toISOString(),
+      timeZone: params.timeZone || "UTC",
+    },
+    attendees: Array.from(attendeesMap.values()),
+    ...(shouldCreateMeet
+      ? {
+          conferenceData: {
+            createRequest: {
+              requestId,
+              conferenceSolutionKey: { type: "hangoutsMeet" },
+            },
+          },
+        }
+      : {}),
+  };
+
+  try {
+    const res = await activeFetch(
+      `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events?conferenceDataVersion=1&sendUpdates=none`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${tokenRes.accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(eventBody),
+        cache: "no-store",
+        signal: AbortSignal.timeout(12_000),
+      }
+    );
+
+    const parsed = (await res.json().catch(() => ({}))) as GoogleCalendarEventPayload;
+    if (!res.ok || !parsed.id) {
+      return {
+        ok: false,
+        connected: true,
+        error: redactErrorDetail(
+          parsed.error?.message || `Google Calendar API error (HTTP ${res.status}).`
+        ),
+      };
+    }
+
+    if (!shouldCreateMeet) {
+      return {
+        ok: true,
+        connected: true,
+        eventId: parsed.id,
+        meetUrl: extractVerifiedGoogleMeetUrl(parsed) || undefined,
+        htmlLink: parsed.htmlLink,
+      };
+    }
+
+    return await pollForVerifiedGoogleMeet({
+      calendarId,
+      eventId: parsed.id,
+      accessToken: tokenRes.accessToken,
+      initialEvent: parsed,
+    });
+  } catch (err) {
+    return {
+      ok: false,
+      connected: true,
+      error: redactErrorDetail(
+        err instanceof Error ? err.message : "Google Calendar request failed."
+      ),
+    };
+  }
+}
+
+export async function updateGoogleCalendarEventWindow(params: {
+  eventId: string;
+  startUtc: string;
+  endUtc: string;
+  timeZone?: string;
+}): Promise<GoogleMeetEventResult> {
+  if (!params.eventId || !params.startUtc || !params.endUtc) {
+    return { ok: false, connected: false, error: "Missing eventId or time window." };
+  }
+  const tokenRes = await getValidAccessToken();
+  if (!tokenRes.ok || !tokenRes.accessToken || !tokenRes.connection) {
+    return {
+      ok: false,
+      connected: false,
+      error: redactErrorDetail(tokenRes.error || "Google Calendar is not connected."),
+    };
+  }
+
+  const start = new Date(params.startUtc);
+  const end = new Date(params.endUtc);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+    return { ok: false, connected: true, error: "Invalid rescheduled start/end timestamps." };
+  }
+
+  const calendarId = encodeURIComponent(tokenRes.connection.calendarId || getGoogleCalendarId());
+  try {
+    const res = await activeFetch(
+      `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events/${encodeURIComponent(
+        params.eventId
+      )}?conferenceDataVersion=1&sendUpdates=none`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${tokenRes.accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          start: { dateTime: start.toISOString(), timeZone: params.timeZone || "UTC" },
+          end: { dateTime: end.toISOString(), timeZone: params.timeZone || "UTC" },
+        }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
+      }
+    );
+    const parsed = (await res.json().catch(() => ({}))) as GoogleCalendarEventPayload;
+    if (!res.ok) {
+      return {
+        ok: false,
+        connected: true,
+        error: redactErrorDetail(
+          parsed.error?.message || `Google Calendar PATCH failed (HTTP ${res.status}).`
+        ),
+      };
+    }
+    return {
+      ok: true,
+      connected: true,
+      eventId: parsed.id || params.eventId,
+      meetUrl: extractVerifiedGoogleMeetUrl(parsed) || undefined,
+      htmlLink: parsed.htmlLink,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      connected: true,
+      error: redactErrorDetail(
+        err instanceof Error ? err.message : "Google Calendar update failed."
+      ),
+    };
+  }
+}
+
 export async function deleteGoogleMeetDiscoveryEvent(
   eventId: string
 ): Promise<{ ok: boolean; error?: string }> {
@@ -1402,3 +1615,5 @@ export async function disconnectGoogleCalendar(actor: AuthActor): Promise<{
 
   return { ok: true, revokedRemote };
 }
+
+export const deleteGoogleCalendarEvent = deleteGoogleMeetDiscoveryEvent;

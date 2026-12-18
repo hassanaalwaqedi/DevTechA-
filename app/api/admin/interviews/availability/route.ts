@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
       rules,
       exceptions,
       previewSlots,
-      externalCalendar: getExternalCalendarAdapterStatus(),
+      externalCalendar: await getExternalCalendarAdapterStatus(),
     });
   } catch (err) {
     return handleAdminAuthError(err, "Unable to load interviewer availability.");

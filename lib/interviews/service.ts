@@ -18,11 +18,15 @@ import {
 } from "@/lib/interviews/email-templates";
 import { computeAvailableInterviewSlots } from "@/lib/interviews/availability";
 import { buildInterviewCalendarLinks, generateInterviewIcs } from "@/lib/interviews/ics";
-import { getExternalCalendarAdapterStatus } from "@/lib/interviews/calendar-adapter";
+import {
+  getExternalCalendarAdapterStatus,
+  syncExternalCalendarEvent,
+} from "@/lib/interviews/calendar-adapter";
 import {
   INTERVIEW_DURATIONS,
   INTERVIEW_FORMATS,
   INTERVIEW_TYPES,
+  INTERVIEW_TYPE_LABELS,
   isValidIanaTimezone,
   type AvailableInterviewSlot,
   type InterviewActivityRecord,
@@ -95,6 +99,74 @@ function isUuid(value: string | null | undefined): value is string {
  */
 function resolveAuthUserUuid(actor: AuthActor): string | null {
   return isUuid(actor.id) ? actor.id.trim() : null;
+}
+
+function getDefaultInterviewMeetingUrl(): string | null {
+  const raw = process.env.DEFAULT_INTERVIEW_MEETING_URL?.trim() || "";
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.toLowerCase();
+    if (
+      parsed.protocol !== "https:" ||
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host.includes("example.")
+    ) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+async function persistAppointmentExternalCalendarMeta(
+  appointmentId: string,
+  patch: {
+    meetingUrl?: string | null;
+    externalCalendarProvider?: string | null;
+    externalCalendarEventId?: string | null;
+  }
+): Promise<void> {
+  const nowIso = new Date().toISOString();
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createPrivilegedOrServerSupabaseClient();
+      const updatePayload: Record<string, unknown> = { updated_at: nowIso };
+      if (patch.meetingUrl !== undefined) updatePayload.meeting_url = patch.meetingUrl;
+      if (patch.externalCalendarProvider !== undefined) {
+        updatePayload.external_calendar_provider = patch.externalCalendarProvider;
+      }
+      if (patch.externalCalendarEventId !== undefined) {
+        updatePayload.external_calendar_event_id = patch.externalCalendarEventId;
+      }
+      await supabase.from("interview_appointments").update(updatePayload).eq("id", appointmentId);
+    } catch {
+      // Non-fatal so external calendar sync never breaks candidate booking
+    }
+    return;
+  }
+
+  if (isLocalFallbackAllowed()) {
+    const allAppts = await readLocalCollection<InterviewAppointmentRecord>(COL_APPOINTMENTS);
+    const next = allAppts.map((a) =>
+      a.id === appointmentId
+        ? {
+            ...a,
+            ...(patch.meetingUrl !== undefined ? { meetingUrl: patch.meetingUrl } : {}),
+            ...(patch.externalCalendarProvider !== undefined
+              ? { externalCalendarProvider: patch.externalCalendarProvider }
+              : {}),
+            ...(patch.externalCalendarEventId !== undefined
+              ? { externalCalendarEventId: patch.externalCalendarEventId }
+              : {}),
+            updatedAt: nowIso,
+          }
+        : a
+    );
+    await writeLocalCollection(COL_APPOINTMENTS, next);
+  }
 }
 
 export function generateInterviewToken(): string {
@@ -655,12 +727,13 @@ export async function getAvailableSlotsForInterviewer(params: {
   slots: AvailableInterviewSlot[];
   hasConfiguredRules: boolean;
   interviewerTimezone: string;
-  externalCalendar: ReturnType<typeof getExternalCalendarAdapterStatus>;
+  externalCalendar: Awaited<ReturnType<typeof getExternalCalendarAdapterStatus>>;
 }> {
-  const [rules, exceptions, confirmed] = await Promise.all([
+  const [rules, exceptions, confirmed, externalCalendar] = await Promise.all([
     listInterviewerAvailability(params.employeeId),
     listAvailabilityExceptions(params.employeeId),
     listConfirmedAppointmentsForInterviewer(params.employeeId),
+    getExternalCalendarAdapterStatus(),
   ]);
 
   const activeRules = rules.filter((r) => r.isActive);
@@ -681,7 +754,7 @@ export async function getAvailableSlotsForInterviewer(params: {
     slots,
     hasConfiguredRules: activeRules.length > 0,
     interviewerTimezone,
-    externalCalendar: getExternalCalendarAdapterStatus(),
+    externalCalendar,
   };
 }
 
@@ -1868,6 +1941,62 @@ export async function bookPublicInterviewSlot(input: {
       return { ok: false, code: "ERROR", error: "Storage backend unavailable." };
     }
 
+    const baseUrl = getSafeSchedulingBaseUrl();
+    const manageUrl = buildCandidateSchedulingUrl(input.rawToken, baseUrl);
+
+    if (createdAppointment.interviewFormat === "online_video" || !createdAppointment.meetingUrl) {
+      const needsMeetLink =
+        createdAppointment.interviewFormat === "online_video" && !createdAppointment.meetingUrl;
+      let calRes: Awaited<ReturnType<typeof syncExternalCalendarEvent>> | null = null;
+      try {
+        calRes = await syncExternalCalendarEvent({
+          action: "create",
+          appointmentId: createdAppointment.id,
+          applicationReferenceId: createdAppointment.applicationReferenceId,
+          interviewerEmployeeId: createdAppointment.interviewerEmployeeId,
+          interviewerName: createdAppointment.interviewerName,
+          interviewerEmail: createdAppointment.interviewerEmail,
+          candidateName: createdAppointment.candidateName,
+          candidateEmail: createdAppointment.candidateEmail,
+          positionTitle: createdAppointment.positionTitle,
+          interviewTypeLabel: INTERVIEW_TYPE_LABELS[createdAppointment.interviewType]?.en || "Interview",
+          summary: `HIRZEXA Interview — ${createdAppointment.candidateName} (${createdAppointment.positionTitle})`,
+          startUtc: createdAppointment.scheduledStartUtc,
+          endUtc: createdAppointment.scheduledEndUtc,
+          timeZone: createdAppointment.interviewerTimezone || "UTC",
+          attendees: [createdAppointment.candidateEmail, createdAppointment.interviewerEmail],
+          createMeetConference: needsMeetLink,
+        });
+      } catch {
+        calRes = null;
+      }
+
+      const fallbackUrl =
+        createdAppointment.interviewFormat === "online_video"
+          ? getDefaultInterviewMeetingUrl()
+          : null;
+      const resolvedMeetingUrl =
+        createdAppointment.meetingUrl || calRes?.meetingUrl || fallbackUrl || null;
+
+      if (resolvedMeetingUrl !== createdAppointment.meetingUrl || calRes?.synced) {
+        createdAppointment = {
+          ...createdAppointment,
+          meetingUrl: resolvedMeetingUrl,
+          externalCalendarProvider: calRes?.synced
+            ? calRes.provider || "google_calendar"
+            : createdAppointment.externalCalendarProvider,
+          externalCalendarEventId: calRes?.synced
+            ? calRes.eventId || null
+            : createdAppointment.externalCalendarEventId,
+        };
+        await persistAppointmentExternalCalendarMeta(createdAppointment.id, {
+          meetingUrl: createdAppointment.meetingUrl,
+          externalCalendarProvider: createdAppointment.externalCalendarProvider,
+          externalCalendarEventId: createdAppointment.externalCalendarEventId,
+        });
+      }
+    }
+
     // Advance application stage safely (never overwrites accepted/rejected)
     await advanceApplicationToInterviewIfEligible(createdAppointment.applicationReferenceId);
 
@@ -1875,9 +2004,7 @@ export async function bookPublicInterviewSlot(input: {
     await scheduleRemindersForAppointment(createdAppointment);
 
     // Send confirmation email to candidate (with .ics) + notification to interviewer
-    const baseUrl = getSafeSchedulingBaseUrl();
-    const manageUrl = buildCandidateSchedulingUrl(input.rawToken, baseUrl);
-    const icsContent = generateInterviewIcs(createdAppointment, "REQUEST");
+    const icsContent = generateInterviewIcs(createdAppointment, "REQUEST", { manageUrl });
     const icsAttachment = {
       filename: "hirzexa-interview.ics",
       content: Buffer.from(icsContent, "utf8").toString("base64"),
@@ -2001,7 +2128,7 @@ export async function bookPublicInterviewSlot(input: {
     return {
       ok: true,
       appointment: createdAppointment,
-      calendarLinks: buildInterviewCalendarLinks(createdAppointment),
+      calendarLinks: buildInterviewCalendarLinks(createdAppointment, { manageUrl }),
     };
   });
 }
@@ -2162,14 +2289,78 @@ export async function rescheduleInterviewAppointment(params: {
       return { ok: false, code: "ERROR", error: "Storage unavailable." };
     }
 
+    const baseUrl = getSafeSchedulingBaseUrl();
+    const manageUrl = params.rawToken
+      ? buildCandidateSchedulingUrl(params.rawToken, baseUrl)
+      : `${baseUrl}/interview/schedule`;
+
+    try {
+      if (
+        updatedAppt.externalCalendarProvider === "google_calendar" &&
+        updatedAppt.externalCalendarEventId
+      ) {
+        const calRes = await syncExternalCalendarEvent({
+          action: "update",
+          existingEventId: updatedAppt.externalCalendarEventId,
+          interviewerEmployeeId: updatedAppt.interviewerEmployeeId,
+          summary: `HIRZEXA Interview — ${updatedAppt.candidateName} (${updatedAppt.positionTitle})`,
+          startUtc: updatedAppt.scheduledStartUtc,
+          endUtc: updatedAppt.scheduledEndUtc,
+          timeZone: updatedAppt.interviewerTimezone || "UTC",
+          attendees: [updatedAppt.candidateEmail, updatedAppt.interviewerEmail],
+        });
+        if (calRes.meetingUrl && !updatedAppt.meetingUrl) {
+          updatedAppt = { ...updatedAppt, meetingUrl: calRes.meetingUrl };
+          await persistAppointmentExternalCalendarMeta(updatedAppt.id, {
+            meetingUrl: updatedAppt.meetingUrl,
+          });
+        }
+      } else if (updatedAppt.interviewFormat === "online_video" && !updatedAppt.meetingUrl) {
+        const calRes = await syncExternalCalendarEvent({
+          action: "create",
+          appointmentId: updatedAppt.id,
+          applicationReferenceId: updatedAppt.applicationReferenceId,
+          interviewerEmployeeId: updatedAppt.interviewerEmployeeId,
+          interviewerName: updatedAppt.interviewerName,
+          interviewerEmail: updatedAppt.interviewerEmail,
+          candidateName: updatedAppt.candidateName,
+          candidateEmail: updatedAppt.candidateEmail,
+          positionTitle: updatedAppt.positionTitle,
+          interviewTypeLabel: INTERVIEW_TYPE_LABELS[updatedAppt.interviewType]?.en || "Interview",
+          summary: `HIRZEXA Interview — ${updatedAppt.candidateName} (${updatedAppt.positionTitle})`,
+          startUtc: updatedAppt.scheduledStartUtc,
+          endUtc: updatedAppt.scheduledEndUtc,
+          timeZone: updatedAppt.interviewerTimezone || "UTC",
+          attendees: [updatedAppt.candidateEmail, updatedAppt.interviewerEmail],
+          createMeetConference: true,
+        });
+        const resolvedUrl = calRes.meetingUrl || getDefaultInterviewMeetingUrl() || null;
+        if (resolvedUrl || calRes.synced) {
+          updatedAppt = {
+            ...updatedAppt,
+            meetingUrl: resolvedUrl,
+            externalCalendarProvider: calRes.synced
+              ? calRes.provider || "google_calendar"
+              : updatedAppt.externalCalendarProvider,
+            externalCalendarEventId: calRes.synced
+              ? calRes.eventId || null
+              : updatedAppt.externalCalendarEventId,
+          };
+          await persistAppointmentExternalCalendarMeta(updatedAppt.id, {
+            meetingUrl: updatedAppt.meetingUrl,
+            externalCalendarProvider: updatedAppt.externalCalendarProvider,
+            externalCalendarEventId: updatedAppt.externalCalendarEventId,
+          });
+        }
+      }
+    } catch {
+      // External calendar failures must never abort a confirmed reschedule
+    }
+
     await scheduleRemindersForAppointment(updatedAppt);
 
     if (!params.skipOutboundEmail) {
-      const baseUrl = getSafeSchedulingBaseUrl();
-      const manageUrl = params.rawToken
-        ? buildCandidateSchedulingUrl(params.rawToken, baseUrl)
-        : `${baseUrl}/interview/schedule`;
-      const ics = generateInterviewIcs(updatedAppt, "REQUEST");
+      const ics = generateInterviewIcs(updatedAppt, "REQUEST", { manageUrl });
       const attachment = {
         filename: "hirzexa-interview-updated.ics",
         content: Buffer.from(ics, "utf8").toString("base64"),
@@ -2263,7 +2454,7 @@ export async function rescheduleInterviewAppointment(params: {
     return {
       ok: true,
       appointment: updatedAppt,
-      calendarLinks: buildInterviewCalendarLinks(updatedAppt),
+      calendarLinks: buildInterviewCalendarLinks(updatedAppt, { manageUrl }),
     };
   });
 }
@@ -2341,8 +2532,22 @@ export async function cancelInterviewAppointment(params: {
     );
   }
 
-  // Immediately cancel pending reminders!
+  // Immediately cancel pending reminders & synced external calendar event!
   await cancelPendingRemindersForAppointment(appointment.id);
+  if (
+    appointment.externalCalendarProvider === "google_calendar" &&
+    appointment.externalCalendarEventId
+  ) {
+    await syncExternalCalendarEvent({
+      action: "cancel",
+      existingEventId: appointment.externalCalendarEventId,
+      interviewerEmployeeId: appointment.interviewerEmployeeId,
+      summary: "",
+      startUtc: appointment.scheduledStartUtc,
+      endUtc: appointment.scheduledEndUtc,
+      attendees: [],
+    }).catch(() => {});
+  }
 
   if (!params.skipOutboundEmail) {
     const baseUrl = getSafeSchedulingBaseUrl();

@@ -912,12 +912,12 @@ CONTACT_DELIVERY_MODE=resend`}</pre>
                       <div className="hz-set-details-body">
                         <p style={{ margin: "0 0 8px" }}>
                           Register this exact <strong>Authorized Redirect URI</strong> in Google Cloud
-                          Console and set these server-only environment variables in Render:
+                          Console and set these server-only environment variables in Vercel:
                         </p>
                         <pre className="hz-set-pre">{`# Authorized Redirect URI (Google Cloud Console -> OAuth 2.0 Client)
 ${snapshot.externalCalendar.redirectUri}
 
-# Server-Only Render Environment Variables (NEVER NEXT_PUBLIC_)
+# Server-Only Vercel Environment Variables (NEVER NEXT_PUBLIC_)
 GOOGLE_CALENDAR_CLIENT_ID=<your-google-oauth-client-id>
 GOOGLE_CALENDAR_CLIENT_SECRET=<your-google-oauth-client-secret>
 GOOGLE_CALENDAR_TOKEN_ENCRYPTION_KEY=<random-32-plus-char-secret>

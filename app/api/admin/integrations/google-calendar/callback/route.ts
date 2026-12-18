@@ -12,13 +12,19 @@ import { MfaRequiredError, RbacDeniedError } from "@/lib/rbac";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function redirectSettingsWithCleanup(
+const GOOGLE_OAUTH_RETURN_COOKIE = "hirzexa_gcal_oauth_return";
+
+function redirectTargetWithCleanup(
   request: Request,
   status: "connected" | "cancelled" | "error",
+  returnTarget: "interviews" | "settings",
   reason?: string
 ) {
-  const target = new URL("/admin/settings", request.url);
-  target.searchParams.set("tab", "integrations");
+  const target = new URL(
+    returnTarget === "interviews" ? "/admin/interviews" : "/admin/settings",
+    request.url
+  );
+  target.searchParams.set("tab", returnTarget === "interviews" ? "availability" : "integrations");
   target.searchParams.set("gcal", status);
   if (reason) {
     target.searchParams.set("reason", reason.slice(0, 160));
@@ -26,6 +32,13 @@ function redirectSettingsWithCleanup(
   const response = NextResponse.redirect(target, { status: 302 });
   response.headers.set("Cache-Control", "no-store");
   response.cookies.set(GOOGLE_OAUTH_STATE_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/admin/integrations/google-calendar",
+    maxAge: 0,
+  });
+  response.cookies.set(GOOGLE_OAUTH_RETURN_COOKIE, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -42,6 +55,12 @@ function redirectSettingsWithCleanup(
  * exchanges authorization code server-side, and stores AES-256-GCM encrypted tokens.
  */
 export async function GET(request: Request) {
+  const cookieStore = await cookies();
+  const returnTarget: "interviews" | "settings" =
+    cookieStore.get(GOOGLE_OAUTH_RETURN_COOKIE)?.value === "interviews"
+      ? "interviews"
+      : "settings";
+
   let actor;
   try {
     ({ actor } = await requirePermissionApi("settings", "edit"));
@@ -50,7 +69,12 @@ export async function GET(request: Request) {
       return NextResponse.redirect(new URL("/admin/mfa", request.url));
     }
     if (error instanceof RbacDeniedError) {
-      return redirectSettingsWithCleanup(request, "error", "Insufficient permissions.");
+      return redirectTargetWithCleanup(
+        request,
+        "error",
+        returnTarget,
+        "Insufficient permissions."
+      );
     }
     return NextResponse.redirect(
       new URL("/admin/login?next=/admin/settings", request.url)
@@ -60,16 +84,16 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const oauthError = url.searchParams.get("error");
   if (oauthError) {
-    return redirectSettingsWithCleanup(
+    return redirectTargetWithCleanup(
       request,
       oauthError === "access_denied" ? "cancelled" : "error",
+      returnTarget,
       oauthError === "access_denied" ? "Authorization cancelled." : oauthError
     );
   }
 
   const code = (url.searchParams.get("code") || "").trim();
   const queryState = url.searchParams.get("state");
-  const cookieStore = await cookies();
   const cookieState = cookieStore.get(GOOGLE_OAUTH_STATE_COOKIE)?.value || null;
 
   const stateCheck = verifyGoogleOAuthState({
@@ -90,30 +114,37 @@ export async function GET(request: Request) {
       outcome: "denied",
       summary: `Blocked Google Calendar OAuth callback: ${stateCheck.error || "invalid CSRF state"}`,
     }).catch(() => {});
-    return redirectSettingsWithCleanup(
+    return redirectTargetWithCleanup(
       request,
       "error",
+      returnTarget,
       stateCheck.error || "CSRF state verification failed."
     );
   }
 
   if (!code) {
-    return redirectSettingsWithCleanup(request, "error", "Missing OAuth authorization code.");
+    return redirectTargetWithCleanup(
+      request,
+      "error",
+      returnTarget,
+      "Missing OAuth authorization code."
+    );
   }
 
   try {
     const result = await exchangeGoogleOAuthCodeAndStore({ code, actor });
     if (!result.ok) {
-      return redirectSettingsWithCleanup(
+      return redirectTargetWithCleanup(
         request,
         "error",
+        returnTarget,
         result.error || "Google OAuth token exchange failed."
       );
     }
-    return redirectSettingsWithCleanup(request, "connected");
+    return redirectTargetWithCleanup(request, "connected", returnTarget);
   } catch (err) {
     const msg =
       err instanceof Error ? err.message : "Unexpected error completing Google Calendar OAuth.";
-    return redirectSettingsWithCleanup(request, "error", msg);
+    return redirectTargetWithCleanup(request, "error", returnTarget, msg);
   }
 }

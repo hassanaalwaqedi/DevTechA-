@@ -314,7 +314,7 @@ export async function getSettingsDiagnosticsSnapshot(
 
   // 6. External Calendar Status (Server-Side Google Calendar OAuth 2.0)
   const gcal = await getGoogleCalendarConnectionStatus();
-  const cal = getExternalCalendarAdapterStatus();
+  const cal = await getExternalCalendarAdapterStatus();
 
   // 7. Team & Permissions Summary (only load full directory if permitted)
   const canViewTeam = hasPermission(actor, "team", "view");
