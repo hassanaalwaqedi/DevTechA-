@@ -36,7 +36,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json({profile});
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to parse CV right now.";
+    const rawMsg = error instanceof Error ? error.message : "";
+    const message = /AI extraction failed/i.test(rawMsg)
+      ? "Unable to auto-fill from CV right now. You can still submit your CV and complete the fields manually."
+      : rawMsg || "Unable to parse CV right now.";
     return NextResponse.json({error: message}, {status: 400});
   }
 }

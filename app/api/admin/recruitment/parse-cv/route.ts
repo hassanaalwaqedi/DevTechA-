@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { extractCvFallbackDeterministic, extractCvProfile } from "@/lib/ai";
+import {
+  extractCvFallbackDeterministic,
+  extractCvProfile,
+  isGeminiAiConfigured,
+} from "@/lib/ai";
 import { requirePermissionApi } from "@/lib/auth";
 import { MfaRequiredError, RbacDeniedError } from "@/lib/rbac";
 import { validateCv } from "@/lib/validation";
@@ -7,6 +11,22 @@ import { validateCv } from "@/lib/validation";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
+
+function formatAiFallbackWarning(reason: string): string {
+  if (!isGeminiAiConfigured()) {
+    return "GEMINI_API_KEY is not configured on this Vercel environment. Used local PDF parser instead.";
+  }
+  if (/401|UNAUTHENTICATED|API key not valid/i.test(reason)) {
+    return "Gemini API key was rejected (401). Update GEMINI_API_KEY in Vercel (dev-tech-a) and redeploy — used local PDF parser for now.";
+  }
+  if (/429|RESOURCE_EXHAUSTED|quota/i.test(reason)) {
+    return "Gemini API quota temporarily exhausted (429). Used fast local PDF parser.";
+  }
+  if (/404|no longer available/i.test(reason)) {
+    return "Configured Gemini model unavailable (404). Update GEMINI_MODEL=gemini-3.5-flash-lite in Vercel (dev-tech-a).";
+  }
+  return "Gemini AI temporarily unavailable; used fast local PDF parser instead.";
+}
 
 export async function POST(request: Request) {
   try {
@@ -50,7 +70,8 @@ export async function POST(request: Request) {
         profile,
         extractor: "gemini",
       });
-    } catch {
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "";
       const fallback = extractCvFallbackDeterministic({
         fileBuffer,
         fileName: cv.name,
@@ -60,8 +81,7 @@ export async function POST(request: Request) {
         ok: true,
         profile: fallback,
         extractor: "fallback",
-        warning:
-          "Gemini AI extraction unavailable; populated detectable contact links and file name locally.",
+        warning: formatAiFallbackWarning(reason),
       });
     }
   } catch (err) {
