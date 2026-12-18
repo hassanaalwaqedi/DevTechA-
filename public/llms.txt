@@ -1,0 +1,33 @@
+# HIRZEXA
+
+> HIRZEXA is an AI and Software Engineering company building HIRZEXA Flow — an Arabic-first and multilingual AI voice dictation and meeting notetaker for Windows, officially available free on the Microsoft Store.
+
+HIRZEXA Flow converts natural speech — including formal Arabic (MSA), regional Arabic dialects (Saudi/Gulf, Egyptian, Levantine, Yemeni), English, and seamless Arabic-English code-switching — into clear, publication-ready writing directly inside every Windows application. It also includes an integrated AI Meeting Notetaker that turns spoken meetings into structured summaries, decisions, and action items.
+
+## Core Product Pages
+- [HIRZEXA Flow — Voice Dictation](https://hirzexa.com/): Overview of system-wide AI voice dictation for Windows with Arabic dialects and multilingual refinement.
+- [HIRZEXA Flow — AI Meeting Notetaker](https://hirzexa.com/notetaker): Capture meeting audio on Windows and generate structured summaries, key decisions, and action items.
+- [Download HIRZEXA Flow for Windows](https://hirzexa.com/download): Official Windows 10 & Windows 11 installation via Microsoft Store (`https://apps.microsoft.com/detail/9N6NHN4CH5ST`).
+- [HIRZEXA Flow for Business](https://hirzexa.com/business): Voice productivity for Saudi, Gulf, and international teams.
+- [Plans & Pricing](https://hirzexa.com/pricing): Free to start on Windows, plus Pro and Business plan tiers.
+- [HIRZEXA Lab](https://hirzexa.com/lab): Research in multilingual speech recognition, dialect accuracy, contextual writing, and meeting intelligence.
+
+## Global Comparisons & Guides
+- [HIRZEXA Flow vs Wispr Flow](https://hirzexa.com/compare/wispr-flow): Side-by-side comparison covering Arabic & dialect accuracy, Microsoft Store Windows distribution, built-in meeting notes, and platform roadmap.
+- [Arabic Voice Dictation for Windows](https://hirzexa.com/arabic-voice-dictation): Guide to natural Arabic, regional dialects, and Arabic-English code-switching voice typing on Windows 10 & 11.
+- [AI Voice Dictation for Windows 10 & 11](https://hirzexa.com/windows-ai-dictation): How system-wide hotkey dictation, intelligent editing, and meeting notes work across every Windows app.
+
+## Security, Privacy & Integrations
+- [Security & Privacy Overview](https://hirzexa.com/security): Transparent architecture for audio handling, encryption, and user control.
+- [Privacy Policy](https://hirzexa.com/privacy): Data processing, retention, and deletion rights.
+- [Terms of Service](https://hirzexa.com/terms): Official terms governing HIRZEXA Flow.
+- [Account & Data Deletion](https://hirzexa.com/account-deletion): Self-service account and data removal process.
+- [Google Connections & Permissions](https://hirzexa.com/integrations/google): Google Sign-In, Gmail, and Calendar integration guidance.
+- [Zoom Integration Guide](https://hirzexa.com/docs/zoom): Read-only Zoom integration setup and removal guide.
+
+## Official Profiles & Distribution
+- Microsoft Store (Windows): https://apps.microsoft.com/detail/9N6NHN4CH5ST
+- LinkedIn: https://www.linkedin.com/company/144674058
+- GitHub: https://github.com/HIRZEXA
+- Extended AI Knowledge Sheet: https://hirzexa.com/llms-full.txt
+- Contact: info@hirzexa.com

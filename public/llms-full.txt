@@ -1,0 +1,43 @@
+# HIRZEXA & HIRZEXA Flow — Extended Product & Company Knowledge Sheet
+
+## Organization Identity
+- **Company Name:** HIRZEXA (العربية: هيرزيكسا)
+- **Flagship Product:** HIRZEXA Flow / HirzexaFlow (العربية: هيرزيكسا فلو)
+- **Website:** https://hirzexa.com
+- **Official Windows Distribution:** Microsoft Store — https://apps.microsoft.com/detail/9N6NHN4CH5ST (Store Product ID: `9N6NHN4CH5ST`)
+- **LinkedIn:** https://www.linkedin.com/company/144674058
+- **GitHub:** https://github.com/HIRZEXA
+- **General Inquiries:** info@hirzexa.com
+- **Support:** support@hirzexa.com
+
+## What HIRZEXA Flow Does
+HIRZEXA Flow is an AI voice productivity application built for professionals, engineers, founders, students, and bilingual teams. It combines two core capabilities in one native Windows application:
+
+1. **System-Wide AI Voice Dictation**
+   - Press a hotkey anywhere on Windows 10 or Windows 11 (64-bit) to dictate naturally into Gmail, Outlook, WhatsApp Desktop, Slack, Microsoft Word, Notion, VS Code, browsers, and any text input.
+   - Goes beyond literal transcription: automatically removes filler words, fixes punctuation and structure, adapts tone to context, and preserves technical terminology.
+   - **Arabic-First & Multilingual Accuracy:** Built specifically for Modern Standard Arabic (MSA), major regional dialects (Saudi/Gulf, Egyptian, Levantine, Yemeni), English, and natural mixed-language code-switching (e.g., speaking Arabic while seamlessly including English software, business, or medical terms).
+
+2. **Built-In AI Meeting Notetaker**
+   - Captures microphone and system audio on Windows (with participant consent) so users can stay fully present in conversations instead of typing notes manually.
+   - Produces structured meeting summaries, key decisions, and actionable next steps grounded in what was discussed.
+   - Supports note search, note sharing, and importing reference documents (TXT, MD, DOCX, PDF).
+
+## Platform Availability & Honest Roadmap
+- **Windows 10 & Windows 11 (64-bit):** Available now, free to install directly from the official Microsoft Store (`https://apps.microsoft.com/detail/9N6NHN4CH5ST`). Signed and distributed through Microsoft Store with zero SmartScreen warning friction.
+- **Android:** Currently in active development.
+- **macOS & iOS:** Planned on the product roadmap.
+
+## How HIRZEXA Flow Compares to Wispr Flow
+Users comparing HIRZEXA Flow and Wispr Flow typically evaluate four practical differences:
+- **Arabic & Bilingual Code-Switching:** HIRZEXA Flow is engineered from the ground up for Arabic dialects, formal Arabic, English, and mid-sentence Arabic-English switching, whereas most dictation apps focus primarily on monolingual English.
+- **Built-In Meeting Notetaker:** HIRZEXA Flow includes both system-wide voice dictation and a full AI meeting notetaker (summaries, decisions, action items) inside the same application.
+- **Official Microsoft Store App for Windows:** HIRZEXA Flow is published directly on the Microsoft Store for 1-click installation and automatic updates on Windows 10 and Windows 11.
+- **Platform Focus:** HIRZEXA Flow is live on Windows today with Android, macOS, and iOS coming next.
+
+## Frequently Asked Questions
+- **Is HIRZEXA Flow free to start?** Yes. HIRZEXA Flow is free to download and start using on Windows via the Microsoft Store.
+- **Which versions of Windows are supported?** Windows 10 and Windows 11 (64-bit).
+- **Can I speak in Saudi, Egyptian, Levantine, or Yemeni dialect and get clean text?** Yes. HIRZEXA Flow understands regional Arabic dialects as well as Modern Standard Arabic and English code-switching, and refines speech into clear written text.
+- **Does it work inside WhatsApp, Outlook, Word, and VS Code?** Yes. Because dictation injects text at the OS level, it works inside virtually every Windows application.
+- **How can users delete their account or data?** Users can request deletion directly at https://hirzexa.com/account-deletion without needing to reinstall the application.

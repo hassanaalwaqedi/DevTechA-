@@ -76,10 +76,10 @@ export function FlowFooter({ ar }: { ar: boolean }) {
     return () => media.removeEventListener("change", sync);
   }, [motionPaused, pathname]);
   const groups = [
-    [ar ? "المنتج" : "Product", [["/", ar ? "الإملاء" : "Dictation"], ["/notetaker", ar ? "تدوين الاجتماعات" : "Notetaker"], ["/download", ar ? "احصل على فلو" : "Get Flow"]]],
-    [ar ? "للمحترفين" : "Professionals", [["/#professionals", ar ? "لكل يوم عمل" : "Every working day"], ["/integrations", ar ? "تطبيقاتك" : "Your applications"]]],
+    [ar ? "المنتج" : "Product", [["/", ar ? "الإملاء" : "Dictation"], ["/notetaker", ar ? "تدوين الاجتماعات" : "Notetaker"], ["/download", ar ? "احصل على فلو" : "Get Flow"], ["/windows-ai-dictation", ar ? "إملاء ويندوز الذكي" : "Windows AI Dictation"]]],
+    [ar ? "للمحترفين" : "Professionals", [["/#professionals", ar ? "لكل يوم عمل" : "Every working day"], ["/integrations", ar ? "تطبيقاتك" : "Your applications"], ["/arabic-voice-dictation", ar ? "الإملاء الصوتي العربي" : "Arabic Dictation"]]],
     [ar ? "للأعمال" : "Business", [["/business", ar ? "لفريقك" : "For your team"], ["/pricing", ar ? "الخطط" : "Plans"], ["/book", ar ? "احجز عرضًا" : "Book a demo"]]],
-    [ar ? "المصادر" : "Resources", [["/help", ar ? "المساعدة" : "Help"], ["/security", ar ? "الأمان" : "Security"], ["/lab", ar ? "المختبر" : "Lab"]]],
+    [ar ? "المصادر" : "Resources", [["/help", ar ? "المساعدة" : "Help"], ["/security", ar ? "الأمان" : "Security"], ["/lab", ar ? "المختبر" : "Lab"], ["/compare/wispr-flow", ar ? "مقارنة مع Wispr Flow" : "Flow vs Wispr Flow"]]],
     [ar ? "الشركة" : "Company", [["/about", ar ? "عن هيرزيكسا" : "About"], ["/careers", ar ? "الوظائف" : "Careers"], ["/contact", ar ? "تواصل معنا" : "Contact"]]],
     [ar ? "الشؤون القانونية" : "Legal", [["/privacy", ar ? "الخصوصية" : "Privacy"], ["/terms", ar ? "الشروط" : "Terms"], ["/account-deletion", ar ? "حذف الحساب" : "Account deletion"], ["/contact?category=Legal%20Matters", ar ? "الاستفسارات القانونية" : "Legal inquiries"]]],
   ] as const;

@@ -138,6 +138,43 @@
 
 /* Public Flow legal pages retain a minimal monochrome surface. */
 .flow-legal-shell .flow-legal{color:#111;background:#fff}
+
+/* Global SEO & Comparison editorial landing sections scoped to .flow-site */
+.flow-seo-cta-row{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.flow-seo-section{padding-block:85px}
+.flow-seo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.flow-seo-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flow-seo-card{background:#f5eee9;border:1px solid #18181b14;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:14px}
+.flow-seo-card h3{font-size:1.25rem;font-weight:500;color:#18181b}
+.flow-seo-card p{font-size:.9375rem;line-height:1.75;color:#68686e}
+.flow-seo-icon{width:44px;height:44px;border-radius:11px;background:#fff9f5;border:1px solid #18181b14;display:inline-flex;align-items:center;justify-content:center;color:#18181b}
+.flow-seo-step-num{font-family:var(--font-flow-serif),Georgia,serif;font-size:32px;line-height:1;color:#92516d}
+.flow-seo-compare-table th.is-highlight,.flow-seo-compare-table td.is-highlight{background:#f5eee9;color:#18181b;font-weight:500}
+.flow-seo-compare-table thead th.is-highlight{border-radius:10px 10px 0 0}
+.flow-seo-check{display:flex;align-items:flex-start;gap:10px}
+.flow-seo-check svg{flex-shrink:0;margin-top:3px;color:#92516d}
+.flow-seo-dark{background:#18181b;color:#fff9f5;padding:100px 0;border-radius:40px 40px 0 0}
+.flow-seo-dark h2 em{color:#f3b8d2}
+.flow-seo-example-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:46px}
+.flow-seo-example-card{background:#242428;border:1px solid #ffffff1c;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:18px}
+.flow-seo-badge{display:inline-block;align-self:flex-start;font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:#f3b8d2;color:#18181b;font-weight:600}
+.flow-seo-before small,.flow-seo-after small{display:block;font-size:.75rem;color:#c1bac0;margin-bottom:6px}
+.flow-seo-before p{font-size:.9375rem;line-height:1.7;color:#d6d1d5}
+.flow-seo-after{padding:16px;border-radius:10px;background:#fff9f5;color:#18181b}
+.flow-seo-after small{color:#68686e}
+.flow-seo-after p{font-size:.9375rem;line-height:1.75;color:#18181b}
+.flow-seo-apps-strip{margin-top:44px;padding-top:28px;border-top:1px solid #ffffff1a;display:flex;flex-direction:column;gap:14px}
+.flow-seo-apps-strip>span{font-size:.8125rem;color:#c1bac0}
+.flow-seo-apps-strip>div{display:flex;flex-wrap:wrap;gap:10px}
+.flow-seo-app-pill{font-size:.8125rem;padding:7px 14px;border-radius:999px;border:1px solid #ffffff24;background:#242428;color:#fff9f5}
+.flow-seo-faq{padding-block:95px}
+.flow-seo-faq-head{margin-bottom:40px}
+.flow-seo-faq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.flow-seo-faq-card{border-top:1px solid #18181b25;padding-top:22px}
+.flow-seo-faq-card h3{font-size:1.0625rem;font-weight:600;margin-bottom:10px;color:#18181b}
+.flow-seo-faq-card p{font-size:.9rem;line-height:1.75;color:#68686e}
+[dir=rtl] .flow-seo-badge{letter-spacing:0;text-transform:none}
+@media(max-width:999px){.flow-seo-grid,.flow-seo-grid-2,.flow-seo-example-grid,.flow-seo-faq-grid{grid-template-columns:1fr}.flow-seo-section,.flow-seo-faq{padding-block:60px}.flow-seo-dark{padding:65px 0;border-radius:25px 25px 0 0}}
 .flow-legal-shell .flow-legal-intro>p,.flow-legal-shell .flow-legal-dates dt{color:#444}
 .flow-legal-shell .flow-legal-section{border-color:#d9d9d9}
 .flow-legal-shell .flow-legal-table th,.flow-legal-shell .flow-legal-table td{border-color:#d9d9d9}

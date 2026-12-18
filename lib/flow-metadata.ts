@@ -18,6 +18,18 @@ const titles: Record<string, [string, string]> = {
     "Download HIRZEXA Flow for Windows — Official Microsoft Store App",
     "تنزيل هيرزيكسا فلو (HIRZEXA Flow) لويندوز — متجر مايكروسوفت الرسمي",
   ],
+  "/compare/wispr-flow": [
+    "HIRZEXA Flow vs Wispr Flow — Best Windows & Arabic AI Dictation Alternative",
+    "مقارنة HIRZEXA Flow مقابل Wispr Flow — أفضل بديل للإملاء الصوتي على ويندوز",
+  ],
+  "/arabic-voice-dictation": [
+    "Arabic Voice Dictation for Windows — Dialects & Bilingual AI | HIRZEXA Flow",
+    "أفضل برنامج إملاء صوتي عربي لويندوز — الفصحى واللهجات والإنجليزية | HIRZEXA Flow",
+  ],
+  "/windows-ai-dictation": [
+    "AI Voice Dictation for Windows 10 & 11 — Microsoft Store App | HIRZEXA Flow",
+    "الإملاء الصوتي بالذكاء الاصطناعي لويندوز 10 و 11 — متجر مايكروسوفت | HIRZEXA Flow",
+  ],
   "/integrations": ["Applications & integrations", "التطبيقات والتكاملات"],
   "/contact": ["Talk to the Flow team", "تواصل مع فريق فلو"],
   "/book": ["Book a Flow demo", "احجز عرضًا لفلو"],
@@ -56,6 +68,18 @@ const descriptions: Record<string, [string, string]> = {
   "/download": [
     "Download HIRZEXA Flow for Windows 10 & 11 directly from the Microsoft Store. Start free with Arabic and English AI voice dictation and meeting notes.",
     "حمّل هيرزيكسا فلو (HIRZEXA Flow) لويندوز 10 و 11 مباشرة من Microsoft Store. ابدأ مجانًا مع الإملاء الصوتي وتدوين الاجتماعات بالذكاء الاصطناعي.",
+  ],
+  "/compare/wispr-flow": [
+    "Compare HIRZEXA Flow vs Wispr Flow on Windows: Arabic & regional dialects, seamless Arabic-English code-switching, built-in AI Meeting Notetaker, and official Microsoft Store installation.",
+    "قارن بين HIRZEXA Flow و Wispr Flow على ويندوز: دعم العربية واللهجات، المزج مع الإنجليزية، تدوين الاجتماعات المدمج، والتثبيت الرسمي من Microsoft Store.",
+  ],
+  "/arabic-voice-dictation": [
+    "Type faster in Arabic and English on Windows 10 & 11. HIRZEXA Flow understands MSA, Gulf/Saudi, Egyptian, Levantine, Yemeni dialects, and mixed technical speech. Free on Microsoft Store.",
+    "اكتب بصوتك بالعربية واللهجات والإنجليزية على ويندوز 10 و 11. يفهم HIRZEXA Flow الفصحى والسعودي والمصري والشامي واليمني ويصيغ نصوصًا احترافية مجانًا على Microsoft Store.",
+  ],
+  "/windows-ai-dictation": [
+    "System-wide AI voice dictation and meeting notetaker built for Windows 10 & 11. Press one hotkey in any app and install free directly from the Microsoft Store.",
+    "تطبيق إملاء صوتي وتدوين اجتماعات بالذكاء الاصطناعي لنظام Windows 10 و 11. اضغط اختصارًا واحدًا في أي تطبيق وحمّله مجانًا من Microsoft Store.",
   ],
 };
 const FLOW_KEYWORDS = [

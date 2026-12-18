@@ -27,4 +27,25 @@ export const FLOW_PLANS = [
   { name: "Business", en: "Better communication, together.", ar: "تواصل أفضل، معًا.", features: ["dictation", "languages", "meetings", "consultation"] },
 ] as const;
 
-export const flowRoutes = ["/", "/notetaker", "/business", "/pricing", "/lab", "/download", "/integrations", "/integrations/google", "/docs/zoom", "/security", "/help", "/about", "/careers", "/contact", "/privacy", "/terms", "/account-deletion"];
+export const flowRoutes = [
+  "/",
+  "/notetaker",
+  "/business",
+  "/pricing",
+  "/lab",
+  "/download",
+  "/compare/wispr-flow",
+  "/arabic-voice-dictation",
+  "/windows-ai-dictation",
+  "/integrations",
+  "/integrations/google",
+  "/docs/zoom",
+  "/security",
+  "/help",
+  "/about",
+  "/careers",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/account-deletion",
+];
