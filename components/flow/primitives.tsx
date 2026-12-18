@@ -34,7 +34,8 @@ export function WindowsDownloadButton({ ar, light = false, label }: { ar: boolea
     <a
       className={`flow-button${light ? " flow-button-light" : ""}`}
       href={FLOW_WINDOWS_RELEASE.downloadPath}
-      download={FLOW_WINDOWS_RELEASE.fileName}
+      target="_blank"
+      rel="noopener noreferrer"
       style={{ gap: 9 }}
     >
       <WindowsMark size={14} />

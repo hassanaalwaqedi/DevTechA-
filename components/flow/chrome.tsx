@@ -48,13 +48,13 @@ export function FlowHeader() {
   };
   return <>
     <a href="#flow-main" className="flow-skip">{ar ? "انتقل إلى المحتوى" : "Skip to content"}</a>
-    <div className="flow-announcement">{ar ? "هيرزيكسا فلو متاح الآن على ويندوز." : "HIRZEXA Flow is now available on Windows."}<a href={FLOW_WINDOWS_RELEASE.downloadPath} download={FLOW_WINDOWS_RELEASE.fileName}>{ar ? "حمّل مجانًا" : "Download free"}</a></div>
+    <div className="flow-announcement">{ar ? "هيرزيكسا فلو متاح الآن على ويندوز." : "HIRZEXA Flow is now available on Windows."}<a href={FLOW_WINDOWS_RELEASE.downloadPath} target="_blank" rel="noopener noreferrer">{ar ? "حمّل مجانًا" : "Download free"}</a></div>
     <header ref={header} className={`flow-header${dark ? " on-dark" : ""}`}>
       <Link href="/" className="flow-logo" aria-label={ar ? "هيرزيكسا فلو الرئيسية" : "HIRZEXA Flow home"} onClick={() => setOpen(false)}><Image src={HIRZEXA_BRAND.mark} alt="" width={31} height={31} priority /><span dir="ltr">HIRZEXA <b>Flow</b></span></Link>
       <nav className="flow-switcher" aria-label={ar ? "المنتجات" : "Products"}><span className={pathname === "/notetaker" ? "selected-note" : "selected-dictation"} aria-hidden="true" /><Link href="/" aria-current={pathname === "/" ? "page" : undefined}>{ar ? "الإملاء" : "Dictation"}</Link><Link href="/notetaker" aria-current={pathname === "/notetaker" ? "page" : undefined}>{ar ? "تدوين الاجتماعات" : "Notetaker"}</Link></nav>
       <nav id="flow-navigation" className={`flow-nav${open ? " is-open" : ""}`} aria-label={ar ? "القائمة الرئيسية" : "Main navigation"}>{[["/business", "Business", "للأعمال"], ["/pricing", "Pricing", "الأسعار"], ["/lab", "Lab", "المختبر"]].map(([href, en, arabic]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setOpen(false)}>{ar ? arabic : en}</Link>)}</nav>
       <button className="flow-language" onClick={changeLanguage} aria-label={ar ? "Switch to English" : "التبديل إلى العربية"}><Globe size={16} /><span>{ar ? "EN" : "العربية"}</span></button>
-      <a href={FLOW_WINDOWS_RELEASE.downloadPath} download={FLOW_WINDOWS_RELEASE.fileName} className="flow-nav-cta" style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><WindowsMark size={13} /><span>{ar ? "تنزيل لويندوز" : "Download for Windows"}</span></a>
+      <a href={FLOW_WINDOWS_RELEASE.downloadPath} target="_blank" rel="noopener noreferrer" className="flow-nav-cta" style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><WindowsMark size={13} /><span>{ar ? "تنزيل لويندوز" : "Download for Windows"}</span></a>
       <button ref={menuButton} className="flow-menu" aria-expanded={open} aria-controls="flow-navigation" aria-label={ar ? "القائمة" : "Menu"} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
     </header>
   </>;

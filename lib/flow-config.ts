@@ -6,6 +6,8 @@ export const FLOW_WINDOWS_RELEASE = {
   sizeLabel: "60.5 MB",
   sha256: "12b14b9e6af4829246de4eec4c1f85dad96e75e7d0264984e9defe3b8a967a05",
   downloadPath: "/download/windows",
+  microsoftStoreId: "9N6NHN4CH5ST",
+  microsoftStoreUrl: "https://apps.microsoft.com/detail/9N6NHN4CH5ST",
   releaseUrl:
     "https://github.com/HIRZEXA/hirzexa-flow-releases/releases/download/v0.1.2/HirzexaFlow-Setup-0.1.2.exe",
 } as const;

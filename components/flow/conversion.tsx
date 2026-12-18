@@ -94,7 +94,8 @@ export function DownloadPage({ ar }: { ar: boolean }) {
             <a
               className="flow-button"
               href={FLOW_WINDOWS_RELEASE.downloadPath}
-              download={FLOW_WINDOWS_RELEASE.fileName}
+              target="_blank"
+              rel="noopener noreferrer"
               style={{ width: "100%", gap: 10, marginTop: 8 }}
             >
               <WindowsMark size={15} />
@@ -104,8 +105,8 @@ export function DownloadPage({ ar }: { ar: boolean }) {
             </a>
             <p className="flow-small" style={{ marginTop: 16 }}>
               {ar
-                ? "Windows 10 و 11 (64-bit) · ابدأ مجانًا"
-                : "Windows 10 & 11 (64-bit) · Free to start"}
+                ? "متوفر رسميًا على Microsoft Store · Windows 10 و 11 · ابدأ مجانًا"
+                : "Official Microsoft Store app · Windows 10 & 11 (64-bit) · Free to start"}
             </p>
           </div>
         ) : (
