@@ -348,20 +348,20 @@ export function ManualEmailComposerDrawer({
           }}
         >
           <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-            <CheckCircle2 size={24} style={{ color: "#34d399", flexShrink: 0, marginTop: 2 }} />
+            <CheckCircle2 size={24} style={{ color: "var(--hz-emerald)", flexShrink: 0, marginTop: 2 }} />
             <div>
-              <div style={{ fontWeight: 700, fontSize: 15.5, color: "#ffffff" }}>
+              <div style={{ fontWeight: 700, fontSize: 15.5, color: "var(--hz-text-strong)" }}>
                 Recruitment Email{" "}
                 {sentResult.deliveryStatus === "accepted_by_provider"
                   ? "Accepted by Resend"
                   : sentResult.deliveryStatus}
               </div>
-              <div style={{ fontSize: 12.5, color: "#cbd5e1", marginTop: 4 }}>
+              <div style={{ fontSize: 12.5, color: "var(--hz-text-secondary)", marginTop: 4 }}>
                 To: <strong>{sentResult.recipientEmail}</strong> · Subject:{" "}
                 <span>{sentResult.subject}</span>
               </div>
-              <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>
-                Status: <code style={{ color: "#6ee7b7" }}>{sentResult.deliveryStatus}</code>
+              <div style={{ fontSize: 12, color: "var(--hz-text-muted)", marginTop: 4 }}>
+                Status: <code style={{ color: "var(--hz-emerald)" }}>{sentResult.deliveryStatus}</code>
                 {sentResult.messageId ? (
                   <>
                     {" "}
@@ -498,7 +498,7 @@ export function ManualEmailComposerDrawer({
                             onClick={() => selectCandidate(c)}
                           >
                             <div>
-                              <strong style={{ color: "#fff", fontSize: 12.5 }}>{c.name}</strong>
+                              <strong style={{ color: "var(--hz-text-strong)", fontSize: 12.5 }}>{c.name}</strong>
                               <div style={{ fontSize: 11.5, color: "var(--hz-text-secondary)" }}>
                                 {c.email} · {c.jobTitle}
                               </div>
@@ -522,7 +522,7 @@ export function ManualEmailComposerDrawer({
                       <StatusBadge tone={isEmailValid ? "emerald" : "rose"} dot>
                         {isEmailValid ? "Valid Email" : "Invalid Email Format"}
                       </StatusBadge>
-                      <strong style={{ fontSize: 12.5, color: "#fff" }}>
+                      <strong style={{ fontSize: 12.5, color: "var(--hz-text-strong)" }}>
                         {matchedCandidate
                           ? `${matchedCandidate.name} <${recipientEmail.trim().toLowerCase()}>`
                           : recipientEmail.trim().toLowerCase()}
@@ -620,12 +620,12 @@ export function ManualEmailComposerDrawer({
               {isInterviewType ? (
                 <div className="hz-rec-interview-bridge">
                   <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                    <Calendar size={20} style={{ color: "#60a5fa", flexShrink: 0, marginTop: 2 }} />
+                    <Calendar size={20} style={{ color: "var(--hz-blue)", flexShrink: 0, marginTop: 2 }} />
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                      <strong style={{ fontSize: 14, color: "#ffffff" }}>
+                      <strong style={{ fontSize: 14, color: "var(--hz-text-strong)" }}>
                         Connected to HIRZEXA Live Interview Scheduling
                       </strong>
-                      <p style={{ margin: 0, fontSize: 12.5, color: "#cbd5e1", lineHeight: 1.6 }}>
+                      <p style={{ margin: 0, fontSize: 12.5, color: "var(--hz-text-secondary)", lineHeight: 1.6 }}>
                         Interview invitations require real interviewer availability and a
                         cryptographically generated, SHA-256-hashed candidate booking link. Manual
                         emails never generate placeholder tokens.

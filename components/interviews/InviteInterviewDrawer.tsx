@@ -262,14 +262,14 @@ export function InviteInterviewDrawer({
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <CheckCircle2 size={24} style={{ color: "#34d399", flexShrink: 0 }} />
+                <CheckCircle2 size={24} style={{ color: "var(--hz-emerald)", flexShrink: 0 }} />
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: 15, color: "#ffffff" }}>
+                  <div style={{ fontWeight: 700, fontSize: 15, color: "var(--hz-text-strong)" }}>
                     Interview Invitation Created
                   </div>
-                  <div style={{ fontSize: 12.5, color: "#cbd5e1", marginTop: 2 }}>
+                  <div style={{ fontSize: 12.5, color: "var(--hz-text-secondary)", marginTop: 2 }}>
                     Email Delivery Status:{" "}
-                    <code style={{ color: "#6ee7b7" }}>{sentResult.deliveryStatus}</code>
+                    <code style={{ color: "var(--hz-emerald)" }}>{sentResult.deliveryStatus}</code>
                     {sentResult.deliveryStatus === "accepted_by_provider"
                       ? " (Accepted by Resend; awaiting webhook delivery confirmation)"
                       : ""}
@@ -386,7 +386,7 @@ export function InviteInterviewDrawer({
                     <span>
                       <strong>{selectedInterviewer.fullName}</strong> does not have configured
                       availability hours yet. Configure their hours in{" "}
-                      <Link href="/admin/interviews" style={{ color: "#93c5fd" }}>
+                      <Link href="/admin/interviews" style={{ color: "var(--hz-blue)" }}>
                         /admin/interviews
                       </Link>{" "}
                       before sending.

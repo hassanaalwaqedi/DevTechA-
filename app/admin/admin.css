@@ -6085,9 +6085,9 @@
 }
 
 .hz-int-segment button.is-active {
-  background: var(--hz-surface-hover);
-  color: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  background: var(--hz-primary-bg);
+  color: var(--hz-primary-fg);
+  box-shadow: var(--hz-shadow-sm);
 }
 
 .hz-int-split {
@@ -6301,7 +6301,7 @@
   border-radius: 12px;
   border: 1px solid var(--hz-border);
   background: var(--hz-surface-inset);
-  color: #d4d4d4;
+  color: var(--hz-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12px;
   line-height: 1.65;
@@ -6386,10 +6386,10 @@
   gap: 10px;
   padding: 11px 13px;
   border-radius: 10px;
-  border: 1px solid rgba(123,123,123, 0.28);
-  background: rgba(123,123,123, 0.08);
+  border: 1px solid var(--hz-border-strong);
+  background: var(--hz-surface-2);
   font-size: 12.5px;
-  color: #d4d4d4;
+  color: var(--hz-text);
   cursor: pointer;
 }
 
