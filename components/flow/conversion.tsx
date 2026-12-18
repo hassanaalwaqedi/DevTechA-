@@ -236,21 +236,160 @@ export function DownloadPage({ ar }: { ar: boolean }) {
 }
 
 export function PricingPage({ ar }: { ar: boolean }) {
-  const [annual, setAnnual] = useState(false);
-  return <main id="flow-main" className="flow-page"><section className="flow-hero flow-short-hero"><p className="flow-eyebrow">{ar ? "مساحة تناسب يومك" : "ROOM FOR THE WAY YOU WORK"}</p><h1>{ar ? "ابدأ مجانًا." : "Start free."}<br /><em>{ar ? "وتوسّع بثقة." : "Scale clearly."}</em></h1><p className="flow-hero-copy">{ar ? "الخطة المجانية متاحة اليوم على Windows عبر Microsoft Store. خطط Pro و Business المدفوعة قيد الإعداد وستُعلن أسعارها قبل تفعيل الدفع." : "The Free tier is available today on Windows via the Microsoft Store. Paid Pro and Business tiers are coming soon with full terms published before checkout opens."}</p><div className="flow-billing-toggle" role="group" aria-label={ar ? "فترة الفوترة المخططة" : "Planned billing interval"}><button aria-pressed={!annual} onClick={() => setAnnual(false)}>{ar ? "شهري" : "Monthly"}</button><button aria-pressed={annual} onClick={() => setAnnual(true)}>{ar ? "سنوي" : "Annual"}</button></div><p className="flow-small" aria-live="polite">{ar ? `الخطة المجانية متاحة الآن · تسعير Pro و Business (${annual ? "سنوي" : "شهري"}) قريبًا.` : `Free tier available now · Pro & Business (${annual ? "Annual" : "Monthly"}) pricing coming soon.`}</p></section><section className="flow-plans flow-wrap">{FLOW_PLANS.map((plan, index) => {
-    const isFree = plan.name === "Free";
-    return <article className={index === 1 ? "featured" : ""} key={plan.name}><p className="flow-eyebrow">{isFree ? (ar ? "متاح الآن · WINDOWS" : "AVAILABLE NOW · WINDOWS") : (ar ? "خطة قادمة" : "COMING SOON")}</p><h2>{plan.name}</h2><p>{ar ? plan.ar : plan.en}</p><div className="flow-price">{isFree ? (ar ? "مجانًا" : "$0") : (ar ? "قريبًا" : "Coming soon")}</div><p className="flow-small">{isFree ? (ar ? "حمّل وابدأ فورًا من Microsoft Store دون بطاقة بنكية." : "Download and start today on Microsoft Store — no credit card required.") : (ar ? "الأسعار وحدود الاستخدام ستُنشر بوضوح قبل فتح الاشتراكات." : "Final pricing and usage limits will be published before paid checkout opens.")}</p>{isFree ? <a className="flow-button" href={FLOW_WINDOWS_RELEASE.downloadPath} target="_blank" rel="noopener noreferrer" style={{ gap: 8 }}><WindowsMark size={14} /><span>{ar ? "تنزيل مجاني لويندوز" : "Download Free for Windows"}</span></a> : <FlowButton href={plan.name === "Business" ? "/book" : "/download"}>{ar ? (plan.name === "Business" ? "تحدث معنا" : "سجّل اهتمامك") : (plan.name === "Business" ? "Talk to us" : "Join waitlist")}</FlowButton>}</article>;
-  })}</section><section className="flow-wrap flow-plan-comparison"><h2>{ar ? "نظرة على الخطط." : "A look at the plans."}</h2><p>{ar ? "يمكنك البدء اليوم بالخطة المجانية على Windows؛ ولا توجد أي عملية دفع أو تجديد تلقائي مفعّلة على الموقع حاليًا." : "Start today with the Free tier on Windows. No paid checkout or automatic billing is enabled on this site yet."}</p><div className="flow-table-scroll"><table><caption className="flow-sr-only">{ar ? "مقارنة الخطط" : "Plan comparison"}</caption><thead><tr><th>{ar ? "القدرة" : "Capability"}</th>{FLOW_PLANS.map(p => <th key={p.name}>{p.name}</th>)}</tr></thead><tbody>{(ar ? [
-    ["الإملاء الصوتي وتحسين النصوص", "متاح على Windows", "قريبًا", "قريبًا"],
-    ["العربية واللهجات والإنجليزية", "متاح على Windows", "قريبًا", "قريبًا"],
-    ["تدوين وتلخيص الاجتماعات (Notetaker)", "متاح على Windows", "قريبًا", "قريبًا"],
-    ["حدود الاستخدام الموسّعة وضوابط الفريق", "الحد الأساسي المجاني", "قريبًا", "قريبًا"],
-    ["الدعم", "دعم عبر البريد", "أولوية (قريبًا)", "مخصّص للفرق"],
-  ] : [
-    ["AI voice dictation & text refinement", "Available on Windows", "Coming soon", "Coming soon"],
-    ["Arabic dialects & multilingual speech", "Available on Windows", "Coming soon", "Coming soon"],
-    ["AI Meeting Notetaker & summaries", "Available on Windows", "Coming soon", "Coming soon"],
-    ["Extended usage & team controls", "Included free tier", "Coming soon", "Coming soon"],
-    ["Support", "Email support", "Priority (coming soon)", "Dedicated team support"],
-  ]).map(([feature, freeVal, proVal, bizVal]) => <tr key={feature}><th scope="row">{feature}</th><td>{freeVal}</td><td>{proVal}</td><td>{bizVal}</td></tr>)}</tbody></table></div><div className="flow-roadmap"><h3>{ar ? "احتياجات مؤسسية؟" : "Enterprise requirements?"}</h3><p>{ar ? "ناقش احتياجات فريقك معنا اليوم. لا توجد فوترة أو تجديد تلقائي عبر هذا الموقع حاليًا." : "Discuss your team’s workflow with us today. This site currently has no paid billing or automatic renewal."}</p><Link className="flow-text-link" href="/book">{ar ? "احجز محادثة" : "Book a conversation"}</Link></div>{!FLOW_RELEASE.billingEnabled ? <p className="flow-small">{ar ? "قبل أي اشتراك مدفوع مستقبلي سنوضح السعر والعملة والضرائب ودورة التجديد والإلغاء وسياسة الاسترداد." : "Before any future paid subscription opens, we will disclose full price, currency, taxes, renewal interval, cancellation, and refund terms."}</p> : null}</section><FAQ ar={ar} /></main>;
+  const [annual, setAnnual] = useState(true);
+  return (
+    <main id="flow-main" className="flow-page">
+      <section className="flow-hero flow-short-hero">
+        <p className="flow-eyebrow">{ar ? "تسعير واضح وشفاف" : "TRANSPARENT PRICING"}</p>
+        <h1>
+          {ar ? "ابدأ مجانًا." : "Start free."}
+          <br />
+          <em>{ar ? "وتوسّع بقيمة أفضل." : "Scale for less."}</em>
+        </h1>
+        <p className="flow-hero-copy">
+          {ar
+            ? "ابدأ بالخطة المجانية فورًا على Windows عبر Microsoft Store دون بطاقة بنكية، أو انتقل إلى Pro وTeam بأسعار واضحة تشمل تدوين الاجتماعات وVibe Coding."
+            : "Start free today on Windows via the Microsoft Store with no credit card required, or upgrade to Pro and Team with AI Meeting Notetaker and Vibe Coding included."}
+        </p>
+        <div className="flow-billing-toggle" role="group" aria-label={ar ? "دورة الفوترة" : "Billing interval"}>
+          <button aria-pressed={!annual} onClick={() => setAnnual(false)}>{ar ? "شهري" : "Monthly"}</button>
+          <button aria-pressed={annual} onClick={() => setAnnual(true)}>{ar ? "سنوي (وفّر 22%)" : "Annual (Save 22%)"}</button>
+        </div>
+        <p className="flow-small" aria-live="polite">
+          {ar
+            ? `الأسعار بالدولار الأمريكي (USD) · تُعالج المدفوعات والضرائب بأمان عبر Polar.sh · ضمان استرداد خلال 14 يومًا للمشتركين الجدد.`
+            : `Prices in USD · Secure checkout & global VAT handled by Polar.sh · 14-day refund policy for new subscribers.`}
+        </p>
+      </section>
+
+      <section className="flow-plans flow-wrap">
+        {FLOW_PLANS.map((plan, index) => {
+          const isFree = plan.id === "free";
+          const isTeam = plan.id === "team";
+          const displayPrice = annual ? plan.annualMonthlyUsd : plan.monthlyUsd;
+          const unitLabel = isTeam
+            ? (ar ? "/مقعد/شهر" : "/seat/mo")
+            : (ar ? "/شهر" : "/mo");
+          return (
+            <article className={index === 1 ? "featured" : ""} key={plan.id}>
+              <p className="flow-eyebrow">
+                {isFree
+                  ? (ar ? "متاح الآن · مجانًا" : "AVAILABLE NOW · FREE")
+                  : index === 1
+                    ? (ar ? "الأكثر طلبًا · أفراد" : "MOST POPULAR · INDIVIDUAL")
+                    : (ar ? "للفرق والشركات" : "FOR TEAMS")}
+              </p>
+              <h2>{plan.name}</h2>
+              <p>{ar ? plan.ar : plan.en}</p>
+              <div className="flow-price">
+                {isFree ? (ar ? "مجانًا" : "$0") : `$${displayPrice}`}
+                {!isFree ? <span style={{ fontSize: "0.42em", fontWeight: 500, opacity: 0.72, marginInlineStart: 4 }}>{unitLabel}</span> : null}
+              </div>
+              <p className="flow-small">
+                {isFree
+                  ? (ar ? plan.quotaAr : plan.quotaEn)
+                  : annual
+                    ? (ar
+                        ? `يُفوتر سنويًا بقيمة $${plan.annualTotalUsd}${isTeam ? "/مقعد" : ""}/سنة · ${plan.quotaAr}`
+                        : `Billed annually ($${plan.annualTotalUsd}${isTeam ? "/seat" : ""}/yr) · ${plan.quotaEn}`)
+                    : (ar
+                        ? `فوترة شهرية مرنة · إلغاء في أي وقت · ${plan.quotaAr}`
+                        : `Flexible monthly billing · cancel anytime · ${plan.quotaEn}`)}
+              </p>
+              {isFree ? (
+                <a className="flow-button" href={FLOW_WINDOWS_RELEASE.downloadPath} target="_blank" rel="noopener noreferrer" style={{ gap: 8 }}>
+                  <WindowsMark size={14} />
+                  <span>{ar ? "تنزيل مجاني لويندوز" : "Download Free for Windows"}</span>
+                </a>
+              ) : isTeam ? (
+                <FlowButton href="/download">{ar ? "ابدأ مع فريقك في التطبيق" : "Upgrade Team in App"}</FlowButton>
+              ) : (
+                <FlowButton href="/download">{ar ? "ابدأ وقم بالترقية من التطبيق" : "Start & Upgrade in App"}</FlowButton>
+              )}
+            </article>
+          );
+        })}
+      </section>
+
+      <section className="flow-wrap flow-plan-comparison">
+        <h2>{ar ? "مقارنة كاملة للباقات." : "Compare every plan."}</h2>
+        <p>
+          {ar
+            ? "كل باقة تتضمن دعم العربية ولهجاتها وأكثر من 100 لغة، ويمكنك أيضًا الحصول على شهر Pro مجانًا بدعوة 3 أصدقاء."
+            : "Every plan includes Arabic dialects and 100+ languages, and you can also earn a free month of Pro by referring 3 friends."}
+        </p>
+        <div className="flow-table-scroll">
+          <table>
+            <caption className="flow-sr-only">{ar ? "مقارنة الخطط" : "Plan comparison"}</caption>
+            <thead>
+              <tr>
+                <th>{ar ? "القدرة" : "Capability"}</th>
+                {FLOW_PLANS.map((p) => (
+                  <th key={p.id}>{p.name}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {(ar
+                ? [
+                    ["الدقائق الصوتية اليومية", "30 دقيقة/يوم", "180 دقيقة/يوم", "180 دقيقة/مقعد/يوم"],
+                    ["الدقائق الصوتية الشهرية", "120 دقيقة/شهر", "1,200 دقيقة/شهر (~20 ساعة)", "1,200 دقيقة/مقعد/شهر"],
+                    ["الإملاء الصوتي وتحسين النصوص (العربية + 100 لغة)", "مشمول", "مشمول (أولوية)", "مشمول (أولوية)"],
+                    ["تدوين وتلخيص الاجتماعات (AI Notetaker)", "أساسي (ضمن الحصة)", "كامل + ملخصات ومهام", "كامل + مشاركة الفريق"],
+                    ["Vibe Coding (تاق @file ورموز الكود)", "مشمول", "مشمول بالكامل", "مشمول بالكامل"],
+                    ["القاموس الشخصي والمشترك", "250 مصطلحًا", "1,000 مصطلح", "1,000 + قاموس فريق مشترك"],
+                    ["الموصلات (Google Calendar / Outlook / Zoom / MCP)", "متاح", "كامل", "كامل + ضوابط المؤسسة"],
+                    ["الأقسام وإدارة المقاعد وسجل التدقيق", "—", "—", "مشمول"],
+                    ["الإلغاء وضمان الاسترداد", "مجاني بلا بطاقة", "إلغاء بأي وقت · استرداد 14 يومًا", "إلغاء بأي وقت · استرداد 14 يومًا"],
+                  ]
+                : [
+                    ["Daily voice audio allowance", "30 min / day", "180 min / day", "180 min / seat / day"],
+                    ["Monthly voice audio allowance", "120 min / month", "1,200 min / month (~20 hrs)", "1,200 min / seat / month"],
+                    ["AI voice dictation & refinement (Arabic + 100 languages)", "Included", "Included (Priority)", "Included (Priority)"],
+                    ["AI Meeting Notetaker & summaries", "Included (within quota)", "Full Notetaker & summaries", "Full + team workspace"],
+                    ["Vibe Coding (@file mentions & code symbols)", "Included", "Full Vibe Coding", "Full Vibe Coding"],
+                    ["Personal & shared dictionary", "250 terms", "1,000 terms", "1,000 + shared org dictionary"],
+                    ["Connectors (Google Calendar, Outlook, Zoom & MCP)", "Available", "Full access", "Full + org policy controls"],
+                    ["Departments, seat management & audit log", "—", "—", "Included"],
+                    ["Cancellation & refund policy", "Free, no card required", "Cancel anytime · 14-day refund", "Cancel anytime · 14-day refund"],
+                  ]
+              ).map(([feature, freeVal, proVal, teamVal]) => (
+                <tr key={feature}>
+                  <th scope="row">{feature}</th>
+                  <td>{freeVal}</td>
+                  <td>{proVal}</td>
+                  <td>{teamVal}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="flow-roadmap">
+          <h3>{ar ? "احتياجات مؤسسية مخصصة (Enterprise)؟" : "Need custom Enterprise limits or SSO?"}</h3>
+          <p>
+            {ar
+              ? "ناقش احتياجات مؤسستك وعدد المقاعد المخصص واتفاقيات مستوى الخدمة مباشرة معنا."
+              : "Talk to us about custom seat counts, enterprise security reviews, and dedicated onboarding."}
+          </p>
+          <Link className="flow-text-link" href="/book">{ar ? "احجز محادثة" : "Book a conversation"}</Link>
+        </div>
+        <p className="flow-small">
+          {ar ? (
+            <>
+              تُعالج الاشتراكات المدفوعة والضرائب عبر Polar.sh بصفتها التاجر المسجّل. راجع{" "}
+              <Link href="/terms#billing">شروط الفوترة</Link> و<Link href="/terms#cancellation">سياسة الإلغاء والاسترداد (14 يومًا)</Link>{" "}
+              و<Link href="/privacy">سياسة الخصوصية</Link>.
+            </>
+          ) : (
+            <>
+              Paid subscriptions and taxes are processed by Polar.sh (Merchant of Record). See our{" "}
+              <Link href="/terms#billing">Billing Terms</Link>, <Link href="/terms#cancellation">14-Day Refund &amp; Cancellation Policy</Link>, and{" "}
+              <Link href="/privacy">Privacy Policy</Link>.
+            </>
+          )}
+        </p>
+      </section>
+      <FAQ ar={ar} />
+    </main>
+  );
 }

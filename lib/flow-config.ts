@@ -14,7 +14,8 @@ export const FLOW_WINDOWS_RELEASE = {
 
 export const FLOW_RELEASE = {
   publicDownloads: true,
-  billingEnabled: false,
+  billingEnabled: process.env.NEXT_PUBLIC_FLOW_BILLING_ENABLED === "true",
+  billingProvider: "Polar.sh",
   windows: "available",
   android: "development",
   macos: "planned",
@@ -22,9 +23,42 @@ export const FLOW_RELEASE = {
 } as const;
 
 export const FLOW_PLANS = [
-  { name: "Free", en: "A little more room for your ideas.", ar: "مساحة أكبر لأفكارك.", features: ["dictation", "languages"] },
-  { name: "Pro", en: "For a day that moves with you.", ar: "ليوم عمل يواكب أفكارك.", features: ["dictation", "languages", "meetings"] },
-  { name: "Business", en: "Better communication, together.", ar: "تواصل أفضل، معًا.", features: ["dictation", "languages", "meetings", "consultation"] },
+  {
+    id: "free",
+    name: "Free",
+    monthlyUsd: 0,
+    annualMonthlyUsd: 0,
+    annualTotalUsd: 0,
+    en: "Start dictating in Arabic and 100+ languages — free forever.",
+    ar: "ابدأ الإملاء بالعربية وأكثر من ١٠٠ لغة — مجانًا للأبد.",
+    quotaEn: "30 min/day · 120 min/month · 250 dictionary terms",
+    quotaAr: "٣٠ دقيقة/يوم · ١٢٠ دقيقة/شهر · ٢٥٠ مصطلح قاموس",
+    features: ["dictation", "languages"],
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    monthlyUsd: 9,
+    annualMonthlyUsd: 7,
+    annualTotalUsd: 84,
+    en: "Full AI voice dictation, Meeting Notetaker, Vibe Coding & MCP.",
+    ar: "إملاء صوتي متقدم، وتدوين وتلخيص الاجتماعات، وVibe Coding وMCP.",
+    quotaEn: "180 min/day · 1,200 min/month (~20 hrs) · 1,000 dictionary terms",
+    quotaAr: "١٨٠ دقيقة/يوم · ١٬٢٠٠ دقيقة/شهر (~٢٠ ساعة) · ١٬٠٠٠ مصطلح قاموس",
+    features: ["dictation", "languages", "meetings", "vibe-coding", "mcp"],
+  },
+  {
+    id: "team",
+    name: "Team",
+    monthlyUsd: 15,
+    annualMonthlyUsd: 12,
+    annualTotalUsd: 144,
+    en: "Shared voice intelligence, departments, and centralized seat controls.",
+    ar: "ذكاء صوتي مشترك للفرق، وأقسام، وإدارة مركزية للمقاعد.",
+    quotaEn: "180 min/day · 1,200 min/seat/month · Shared dictionary & snippets",
+    quotaAr: "١٨٠ دقيقة/يوم · ١٬٢٠٠ دقيقة/مقعد/شهر · قاموس واختصارات مشتركة",
+    features: ["dictation", "languages", "meetings", "vibe-coding", "team"],
+  },
 ] as const;
 
 export const flowRoutes = [
