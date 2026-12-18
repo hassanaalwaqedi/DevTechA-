@@ -9,6 +9,7 @@ import "./corporate.css";
 import "./flow.css";
 import { LanguageProvider } from "@/components/language-provider";
 import { PublicSiteChrome } from "@/components/public-site-chrome";
+import { FLOW_WINDOWS_RELEASE } from "@/lib/flow-config";
 import { getLocale } from "@/lib/locale";
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
 
@@ -21,8 +22,8 @@ const defaultSocialImage = "/brand/v2/social-card.png";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "HIRZEXA Flow | Voice productivity", template: "%s | HIRZEXA" },
-  description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first voice productivity platform for dictation, writing, and meeting notes.",
+  title: { default: "HIRZEXA Flow — AI Voice Dictation & Meeting Notetaker", template: "%s | HIRZEXA" },
+  description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first and multilingual AI voice dictation and meeting notetaker for Windows. Free on Microsoft Store.",
   applicationName: "HIRZEXA",
   manifest: "/manifest.webmanifest",
   icons: {
@@ -30,17 +31,17 @@ export const metadata: Metadata = {
     apple: [{ url: "/brand/v2/icon-180.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "HIRZEXA Flow | Voice productivity",
-    description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first voice productivity platform for dictation, writing, and meeting notes.",
+    title: "HIRZEXA Flow — AI Voice Dictation & Meeting Notetaker",
+    description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first and multilingual AI voice dictation and meeting notetaker for Windows. Free on Microsoft Store.",
     type: "website",
     siteName: "HIRZEXA",
-    images: [{ url: defaultSocialImage, width: 1200, height: 630, type: "image/png", alt: "HIRZEXA — Speak naturally. Work effortlessly." }],
+    images: [{ url: defaultSocialImage, width: 1200, height: 630, type: "image/png", alt: "HIRZEXA Flow — Speak naturally. Work effortlessly." }],
   },
   alternates: { canonical: "/" },
   twitter: {
     card: "summary_large_image",
-    title: "HIRZEXA Flow | Voice productivity",
-    description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first voice productivity platform for dictation, writing, and meeting notes.",
+    title: "HIRZEXA Flow — AI Voice Dictation & Meeting Notetaker",
+    description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first and multilingual AI voice dictation and meeting notetaker for Windows. Free on Microsoft Store.",
     images: [defaultSocialImage],
   },
 };
@@ -49,6 +50,59 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
-  const organization = {"@context": "https://schema.org", "@type": "Organization", name: "HIRZEXA", url: SITE_URL, logo: `${SITE_URL}/brand/v2/hirzexa-mark.svg`, email: CONTACT_EMAIL, description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first voice productivity platform for dictation, writing, and meeting notes."};
-  return <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}><body className={`corporate-site ${sans.variable} ${editorial.variable} ${arabicSans.variable} ${arabicSerif.variable}`}><LanguageProvider locale={locale}><PublicSiteChrome locale={locale}>{children}</PublicSiteChrome></LanguageProvider><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(organization)}} /></body></html>;
+  const orgId = SITE_URL + "/#organization";
+  const websiteId = SITE_URL + "/#website";
+  const appId = SITE_URL + "/#hirzexa-flow";
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": orgId,
+        name: "HIRZEXA",
+        alternateName: ["HIRZEXA Flow", "HirzexaFlow", "هيرزيكسا", "هيرزيكسا فلو"],
+        url: SITE_URL,
+        logo: SITE_URL + "/brand/v2/hirzexa-mark.png",
+        email: CONTACT_EMAIL,
+        description: "HIRZEXA builds intelligent software and HIRZEXA Flow, an Arabic-first and multilingual AI voice dictation and meeting notetaker for Windows.",
+        sameAs: [
+          "https://www.linkedin.com/company/144674058",
+          FLOW_WINDOWS_RELEASE.microsoftStoreUrl,
+          "https://github.com/HIRZEXA",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        name: "HIRZEXA",
+        alternateName: ["HIRZEXA Flow", "هيرزيكسا"],
+        url: SITE_URL,
+        inLanguage: ["en", "ar"],
+        publisher: { "@id": orgId },
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": appId,
+        name: "HIRZEXA Flow",
+        alternateName: ["HirzexaFlow", "هيرزيكسا فلو"],
+        applicationCategory: "ProductivityApplication",
+        operatingSystem: "Windows 10, Windows 11",
+        softwareVersion: FLOW_WINDOWS_RELEASE.version,
+        url: SITE_URL + "/download",
+        downloadUrl: FLOW_WINDOWS_RELEASE.microsoftStoreUrl,
+        installUrl: FLOW_WINDOWS_RELEASE.microsoftStoreUrl,
+        image: SITE_URL + "/brand/v2/social-card.png",
+        description: "Arabic-first and multilingual AI voice dictation and meeting notetaker for Windows.",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+          url: FLOW_WINDOWS_RELEASE.microsoftStoreUrl,
+        },
+        publisher: { "@id": orgId },
+      },
+    ],
+  };
+  return <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}><body className={`corporate-site ${sans.variable} ${editorial.variable} ${arabicSans.variable} ${arabicSerif.variable}`}><LanguageProvider locale={locale}><PublicSiteChrome locale={locale}>{children}</PublicSiteChrome></LanguageProvider><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(structuredData)}} /></body></html>;
 }
