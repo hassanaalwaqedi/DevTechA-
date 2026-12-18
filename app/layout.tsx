@@ -27,7 +27,13 @@ export const metadata: Metadata = {
   applicationName: "HIRZEXA",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/brand/v2/icon-32.png", sizes: "32x32", type: "image/png" }, { url: "/brand/v2/icon-192.png", sizes: "192x192", type: "image/png" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/brand/v2/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/v2/icon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/brand/v2/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: [{ url: "/favicon.ico" }],
     apple: [{ url: "/brand/v2/icon-180.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
