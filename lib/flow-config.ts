@@ -14,8 +14,11 @@ export const FLOW_WINDOWS_RELEASE = {
 
 export const FLOW_RELEASE = {
   publicDownloads: true,
-  billingEnabled: process.env.NEXT_PUBLIC_FLOW_BILLING_ENABLED === "true",
+  billingEnabled: process.env.NEXT_PUBLIC_FLOW_BILLING_ENABLED !== "false",
   billingProvider: "Polar.sh",
+  billingPlansApiUrl:
+    (process.env.NEXT_PUBLIC_FLOW_API_BASE_URL?.replace(/\/+$/, "") ||
+      "https://api.hirzexa.com") + "/api/v1/billing/plans",
   windows: "available",
   android: "development",
   macos: "planned",

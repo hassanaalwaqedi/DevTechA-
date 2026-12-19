@@ -235,8 +235,98 @@ export function DownloadPage({ ar }: { ar: boolean }) {
   );
 }
 
+type LiveLocalizedPrice = {
+  currency: string;
+  monthly_price: number;
+  annual_monthly_price: number;
+  annual_total: number;
+};
+
+type LiveBillingPlan = {
+  plan_code: "free" | "pro" | "team";
+  currency: string;
+  display_monthly_price: number;
+  display_annual_monthly_price: number;
+  display_annual_total: number;
+  prices_by_currency?: Record<string, LiveLocalizedPrice>;
+  annual_savings_percent?: number;
+  daily_audio_minutes?: number;
+  monthly_audio_minutes?: number;
+  max_dictionary_terms?: number;
+  checkout_available?: boolean;
+};
+
+type LiveBillingCatalog = {
+  billing_enabled: boolean;
+  selected_currency: string;
+  detected_country?: string | null;
+  available_currencies: string[];
+  plans: LiveBillingPlan[];
+};
+
+function formatPlanAmount(amount: number, currency: string): string {
+  const code = currency.trim().toUpperCase();
+  const isWhole = Math.abs(amount - Math.round(amount)) < 0.005;
+  const formatted = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: isWhole ? 0 : 2,
+    maximumFractionDigits: isWhole ? 0 : 2,
+  }).format(isWhole ? Math.round(amount) : amount);
+  switch (code) {
+    case "USD":
+      return `$${formatted}`;
+    case "TRY":
+      return `₺${formatted}`;
+    case "EUR":
+      return `€${formatted}`;
+    case "GBP":
+      return `£${formatted}`;
+    case "JPY":
+    case "CNY":
+      return `¥${formatted}`;
+    case "INR":
+      return `₹${formatted}`;
+    default:
+      return `${code} ${formatted}`;
+  }
+}
+
 export function PricingPage({ ar }: { ar: boolean }) {
   const [annual, setAnnual] = useState(true);
+  const [liveCatalog, setLiveCatalog] = useState<LiveBillingCatalog | null>(null);
+  const [currency, setCurrency] = useState("USD");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(FLOW_RELEASE.billingPlansApiUrl, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: LiveBillingCatalog | null) => {
+        if (!data || !Array.isArray(data.plans) || data.plans.length === 0) return;
+        setLiveCatalog(data);
+        const avail = Array.isArray(data.available_currencies) && data.available_currencies.length > 0
+          ? data.available_currencies.map((c) => c.toUpperCase())
+          : ["USD"];
+        const detected = (data.selected_currency || "USD").toUpperCase();
+        setCurrency(avail.includes(detected) ? detected : avail[0]);
+      })
+      .catch(() => {
+        // Keep static USD fallback cleanly if the API is temporarily unreachable.
+      });
+    return () => controller.abort();
+  }, []);
+
+  const availableCurrencies =
+    liveCatalog && liveCatalog.available_currencies.length > 0
+      ? liveCatalog.available_currencies.map((c) => c.toUpperCase())
+      : ["USD"];
+
+  const liveByCode = new Map<string, LiveBillingPlan>(
+    (liveCatalog?.plans ?? []).map((p) => [p.plan_code, p]),
+  );
+
   return (
     <main id="flow-main" className="flow-page">
       <section className="flow-hero flow-short-hero">
@@ -251,14 +341,60 @@ export function PricingPage({ ar }: { ar: boolean }) {
             ? "ابدأ بالخطة المجانية فورًا على Windows عبر Microsoft Store دون بطاقة بنكية، أو انتقل إلى Pro وTeam بأسعار واضحة تشمل تدوين الاجتماعات وVibe Coding."
             : "Start free today on Windows via the Microsoft Store with no credit card required, or upgrade to Pro and Team with AI Meeting Notetaker and Vibe Coding included."}
         </p>
-        <div className="flow-billing-toggle" role="group" aria-label={ar ? "دورة الفوترة" : "Billing interval"}>
-          <button aria-pressed={!annual} onClick={() => setAnnual(false)}>{ar ? "شهري" : "Monthly"}</button>
-          <button aria-pressed={annual} onClick={() => setAnnual(true)}>{ar ? "سنوي (وفّر 22%)" : "Annual (Save 22%)"}</button>
+        <div
+          style={{
+            display: "inline-flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 10,
+            marginBottom: 15,
+          }}
+        >
+          <div
+            className="flow-billing-toggle"
+            role="group"
+            aria-label={ar ? "دورة الفوترة" : "Billing interval"}
+            style={{ marginBottom: 0 }}
+          >
+            <button aria-pressed={!annual} onClick={() => setAnnual(false)}>
+              {ar ? "شهري" : "Monthly"}
+            </button>
+            <button aria-pressed={annual} onClick={() => setAnnual(true)}>
+              {ar ? "سنوي (وفّر 22%)" : "Annual (Save 22%)"}
+            </button>
+          </div>
+          {availableCurrencies.length > 1 ? (
+            <label style={{ display: "inline-flex", alignItems: "center" }}>
+              <span className="flow-sr-only">{ar ? "اختر العملة" : "Select currency"}</span>
+              <select
+                aria-label={ar ? "العملة" : "Currency"}
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value.toUpperCase())}
+                style={{
+                  background: "#f5eee9",
+                  border: "1px solid #18181b18",
+                  borderRadius: 9,
+                  padding: "13px 14px",
+                  fontSize: "0.875rem",
+                  fontWeight: 600,
+                  color: "#18181b",
+                  cursor: "pointer",
+                }}
+              >
+                {availableCurrencies.map((code) => (
+                  <option key={code} value={code}>
+                    {code}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
         </div>
         <p className="flow-small" aria-live="polite">
           {ar
-            ? `الأسعار بالدولار الأمريكي (USD) · تُعالج المدفوعات والضرائب بأمان عبر Polar.sh · ضمان استرداد خلال 14 يومًا للمشتركين الجدد.`
-            : `Prices in USD · Secure checkout & global VAT handled by Polar.sh · 14-day refund policy for new subscribers.`}
+            ? `الأسعار المعروضة بعملة ${currency} (متزامنة مباشرة مع Polar.sh) · تُعالج المدفوعات والضرائب بأمان · ضمان استرداد خلال 14 يومًا للمشتركين الجدد.`
+            : `Prices shown in ${currency} (synced live from Polar.sh) · Secure checkout & global VAT · 14-day refund policy for new subscribers.`}
         </p>
       </section>
 
@@ -266,7 +402,23 @@ export function PricingPage({ ar }: { ar: boolean }) {
         {FLOW_PLANS.map((plan, index) => {
           const isFree = plan.id === "free";
           const isTeam = plan.id === "team";
-          const displayPrice = annual ? plan.annualMonthlyUsd : plan.monthlyUsd;
+          const live = liveByCode.get(plan.id);
+          const localized =
+            live?.prices_by_currency?.[currency] ??
+            live?.prices_by_currency?.["USD"];
+          const activeCurrency = localized?.currency?.toUpperCase() || live?.currency?.toUpperCase() || "USD";
+          const monthlyVal = localized ? localized.monthly_price : live ? live.display_monthly_price : plan.monthlyUsd;
+          const annualMonthlyVal = localized
+            ? localized.annual_monthly_price
+            : live
+              ? live.display_annual_monthly_price
+              : plan.annualMonthlyUsd;
+          const annualTotalVal = localized
+            ? localized.annual_total
+            : live
+              ? live.display_annual_total
+              : plan.annualTotalUsd;
+          const displayPrice = annual ? annualMonthlyVal : monthlyVal;
           const unitLabel = isTeam
             ? (ar ? "/مقعد/شهر" : "/seat/mo")
             : (ar ? "/شهر" : "/mo");
@@ -282,7 +434,7 @@ export function PricingPage({ ar }: { ar: boolean }) {
               <h2>{plan.name}</h2>
               <p>{ar ? plan.ar : plan.en}</p>
               <div className="flow-price">
-                {isFree ? (ar ? "مجانًا" : "$0") : `$${displayPrice}`}
+                {isFree ? (ar ? "مجانًا" : formatPlanAmount(0, activeCurrency)) : formatPlanAmount(displayPrice, activeCurrency)}
                 {!isFree ? <span style={{ fontSize: "0.42em", fontWeight: 500, opacity: 0.72, marginInlineStart: 4 }}>{unitLabel}</span> : null}
               </div>
               <p className="flow-small">
@@ -290,8 +442,8 @@ export function PricingPage({ ar }: { ar: boolean }) {
                   ? (ar ? plan.quotaAr : plan.quotaEn)
                   : annual
                     ? (ar
-                        ? `يُفوتر سنويًا بقيمة $${plan.annualTotalUsd}${isTeam ? "/مقعد" : ""}/سنة · ${plan.quotaAr}`
-                        : `Billed annually ($${plan.annualTotalUsd}${isTeam ? "/seat" : ""}/yr) · ${plan.quotaEn}`)
+                        ? `يُفوتر سنويًا بقيمة ${formatPlanAmount(annualTotalVal, activeCurrency)}${isTeam ? "/مقعد" : ""}/سنة · ${plan.quotaAr}`
+                        : `Billed annually (${formatPlanAmount(annualTotalVal, activeCurrency)}${isTeam ? "/seat" : ""}/yr) · ${plan.quotaEn}`)
                     : (ar
                         ? `فوترة شهرية مرنة · إلغاء في أي وقت · ${plan.quotaAr}`
                         : `Flexible monthly billing · cancel anytime · ${plan.quotaEn}`)}
