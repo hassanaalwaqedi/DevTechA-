@@ -484,7 +484,7 @@ export function PricingPage({ ar }: { ar: boolean }) {
             <tbody>
               {(ar
                 ? [
-                    ["الدقائق الصوتية اليومية", "30 دقيقة/يوم", "180 دقيقة/يوم", "180 دقيقة/مقعد/يوم"],
+                    ["الدقائق الصوتية اليومية", "10 دقائق/يوم", "180 دقيقة/يوم", "180 دقيقة/مقعد/يوم"],
                     ["الدقائق الصوتية الشهرية", "120 دقيقة/شهر", "1,200 دقيقة/شهر (~20 ساعة)", "1,200 دقيقة/مقعد/شهر"],
                     ["الإملاء الصوتي وتحسين النصوص (العربية + 100 لغة)", "مشمول", "مشمول (أولوية)", "مشمول (أولوية)"],
                     ["تدوين وتلخيص الاجتماعات (AI Notetaker)", "أساسي (ضمن الحصة)", "كامل + ملخصات ومهام", "كامل + مشاركة الفريق"],
@@ -495,7 +495,7 @@ export function PricingPage({ ar }: { ar: boolean }) {
                     ["الإلغاء وضمان الاسترداد", "مجاني بلا بطاقة", "إلغاء بأي وقت · استرداد 14 يومًا", "إلغاء بأي وقت · استرداد 14 يومًا"],
                   ]
                 : [
-                    ["Daily voice audio allowance", "30 min / day", "180 min / day", "180 min / seat / day"],
+                    ["Daily voice audio allowance", "10 min / day", "180 min / day", "180 min / seat / day"],
                     ["Monthly voice audio allowance", "120 min / month", "1,200 min / month (~20 hrs)", "1,200 min / seat / month"],
                     ["AI voice dictation & refinement (Arabic + 100 languages)", "Included", "Included (Priority)", "Included (Priority)"],
                     ["AI Meeting Notetaker & summaries", "Included (within quota)", "Full Notetaker & summaries", "Full + team workspace"],

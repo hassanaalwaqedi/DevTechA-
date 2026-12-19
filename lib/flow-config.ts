@@ -34,8 +34,8 @@ export const FLOW_PLANS = [
     annualTotalUsd: 0,
     en: "Start dictating in Arabic and 100+ languages — free forever.",
     ar: "ابدأ الإملاء بالعربية وأكثر من ١٠٠ لغة — مجانًا للأبد.",
-    quotaEn: "30 min/day · 120 min/month · 250 dictionary terms",
-    quotaAr: "٣٠ دقيقة/يوم · ١٢٠ دقيقة/شهر · ٢٥٠ مصطلح قاموس",
+    quotaEn: "10 min/day · 120 min/month · 250 dictionary terms",
+    quotaAr: "١٠ دقائق/يوم · ١٢٠ دقيقة/شهر · ٢٥٠ مصطلح قاموس",
     features: ["dictation", "languages"],
   },
   {
