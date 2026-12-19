@@ -393,8 +393,8 @@ export function PricingPage({ ar }: { ar: boolean }) {
         </div>
         <p className="flow-small" aria-live="polite">
           {ar
-            ? `الأسعار المعروضة بعملة ${currency} (متزامنة مباشرة مع Polar.sh) · تُعالج المدفوعات والضرائب بأمان · ضمان استرداد خلال 14 يومًا للمشتركين الجدد.`
-            : `Prices shown in ${currency} (synced live from Polar.sh) · Secure checkout & global VAT · 14-day refund policy for new subscribers.`}
+            ? `الأسعار بعملة ${currency} · إلغاء في أي وقت · ضمان استرداد خلال 14 يومًا.`
+            : `Prices in ${currency} · Cancel anytime · 14-day refund policy.`}
         </p>
       </section>
 
