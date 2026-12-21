@@ -1062,6 +1062,7 @@ export function buildAuditExportUrl(
     outcome?: string;
     fromUtc?: string;
     toUtc?: string;
+    limit?: number;
   },
 ): string {
   const qs = new URLSearchParams();
@@ -1074,7 +1075,34 @@ export function buildAuditExportUrl(
   }
   if (params.fromUtc) qs.set("from_utc", params.fromUtc);
   if (params.toUtc) qs.set("to_utc", params.toUtc);
+  if (params.limit) qs.set("limit", String(params.limit));
   return `/admin.flow/api/organizations/${encodeURIComponent(orgId)}/audit-events/export?${qs.toString()}`;
+}
+
+export async function fetchAuditEventsForPdfExport(
+  orgId: string,
+  params: {
+    eventType?: string;
+    outcome?: string;
+    fromUtc?: string;
+    toUtc?: string;
+    limit?: number;
+  } = {},
+): Promise<AdapterResponse<FlowAuditEventRecord[]>> {
+  const url = buildAuditExportUrl(orgId, {
+    format: "json",
+    eventType: params.eventType,
+    outcome: params.outcome,
+    fromUtc: params.fromUtc,
+    toUtc: params.toUtc,
+    limit: params.limit ?? 500,
+  });
+  const res = await bffJson<{ items?: RawAuditEvent[] }>(url);
+  if (!res.ok) return res;
+  return {
+    ok: true,
+    data: (res.data.items || []).map(mapAuditEvent),
+  };
 }
 
 export async function fetchBillingPlans(

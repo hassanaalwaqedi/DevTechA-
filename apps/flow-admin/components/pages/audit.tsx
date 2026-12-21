@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Download, RefreshCw, ShieldCheck } from "lucide-react";
+import { Download, FileText, RefreshCw, ShieldCheck } from "lucide-react";
+import { exportAuditReportPdf } from "@/lib/export/pdf-report";
 import {
   buildAuditExportUrl,
+  fetchAuditEventsForPdfExport,
   fetchOrganizationAuditEvents,
 } from "@/lib/integration/bff-adapter";
 import type { FlowAuditEventRecord } from "@/lib/integration/types";
@@ -41,6 +43,7 @@ export default function Audit() {
   const [items, setItems] = useState<FlowAuditEventRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const dateParams = useMemo(
@@ -124,6 +127,44 @@ export default function Audit() {
   const startRow = total === 0 ? 0 : offset + 1;
   const endRow = Math.min(total, offset + items.length);
 
+  const rangeLabels: Record<typeof range, string> = {
+    "7d": t("Last 7 days", "آخر 7 أيام"),
+    "30d": t("Last 30 days", "آخر 30 يومًا"),
+    "90d": t("Last 90 days", "آخر 90 يومًا"),
+    custom: t("Custom range", "فترة مخصصة"),
+  };
+
+  async function handleExportPdf() {
+    if (!org?.id || exportingPdf) return;
+    setExportingPdf(true);
+    const res = await fetchAuditEventsForPdfExport(org.id, {
+      eventType,
+      outcome,
+      fromUtc: dateParams.fromUtc,
+      toUtc: dateParams.toUtc,
+      limit: 500,
+    });
+    setExportingPdf(false);
+    const exportItems = res.ok ? res.data : items;
+    exportAuditReportPdf({
+      organization: org,
+      events: exportItems,
+      locale,
+      rangeLabel: rangeLabels[range],
+      eventTypeLabel:
+        eventType === "all" ? t("All events", "كل الأحداث") : eventType,
+      outcomeLabel:
+        outcome === "all"
+          ? t("All outcomes", "كل النتائج")
+          : outcome === "succeeded"
+            ? t("Succeeded", "ناجح")
+            : outcome === "denied"
+              ? t("Denied", "مرفوض")
+              : t("Failed", "فشل"),
+      retentionDays: integration.policy?.auditRetentionDays,
+    });
+  }
+
   return (
     <>
       <PageHeading
@@ -140,25 +181,35 @@ export default function Audit() {
                 {t("Refresh", "تحديث")}
               </Button>
             ) : null}
+            <Button
+              primary
+              disabled={!integration.connected || !org || exportingPdf}
+              onClick={handleExportPdf}
+            >
+              <FileText size={16} />
+              {exportingPdf
+                ? t("Preparing PDF…", "جارٍ تجهيز PDF…")
+                : t("Export PDF", "تصدير PDF")}
+            </Button>
             {csvExportUrl ? (
               <a href={csvExportUrl} download className="button">
-                <Download size={16} />
+                <Download size={15} />
                 CSV
               </a>
             ) : (
               <Button disabled>
-                <Download size={16} />
+                <Download size={15} />
                 CSV
               </Button>
             )}
             {jsonExportUrl ? (
               <a href={jsonExportUrl} download className="button">
-                <Download size={16} />
+                <Download size={15} />
                 JSON
               </a>
             ) : (
               <Button disabled>
-                <Download size={16} />
+                <Download size={15} />
                 JSON
               </Button>
             )}

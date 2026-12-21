@@ -6,6 +6,7 @@ import {
   Clock3,
   Crown,
   Download,
+  FileText,
   Flame,
   Info,
   RefreshCw,
@@ -13,6 +14,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import { exportUsageReportPdf } from "@/lib/export/pdf-report";
 import {
   buildUsageExportUrl,
   fetchOrganizationDepartments,
@@ -236,6 +238,31 @@ export default function Usage() {
     ...(leaderboard?.entries.map((e) => metricValueForEntry(e)) || [1]),
   );
 
+  const rangeOptions = [
+    { value: "7d", label: t("Last 7 days", "آخر 7 أيام") },
+    { value: "30d", label: t("Last 30 days", "آخر 30 يومًا") },
+    { value: "90d", label: t("Last 90 days", "آخر 90 يومًا") },
+    { value: "custom", label: t("Custom range", "فترة مخصصة") },
+  ];
+
+  function handleExportPdf() {
+    if (!org || !usage) return;
+    const rangeLabel =
+      rangeOptions.find((o) => o.value === range)?.label || range;
+    const deptLabel =
+      departmentId === "all"
+        ? t("All departments", "كل الأقسام")
+        : departments.find((d) => d.id === departmentId)?.name ||
+          t("Selected department", "قسم محدد");
+    exportUsageReportPdf({
+      organization: org,
+      usage,
+      locale,
+      rangeLabel,
+      departmentLabel: deptLabel,
+    });
+  }
+
   return (
     <>
       <PageHeading
@@ -252,15 +279,23 @@ export default function Usage() {
                 {t("Refresh", "تحديث")}
               </Button>
             ) : null}
+            <Button
+              primary
+              disabled={!integration.connected || !usage || !org}
+              onClick={handleExportPdf}
+            >
+              <FileText size={16} />
+              {t("Export PDF", "تصدير PDF")}
+            </Button>
             {exportUrl ? (
-              <a href={exportUrl} download className="button primary">
-                <Download size={16} />
-                {t("Export report (CSV)", "تصدير التقرير (CSV)")}
+              <a href={exportUrl} download className="button">
+                <Download size={15} />
+                CSV
               </a>
             ) : (
               <Button disabled>
-                <Download size={16} />
-                {t("Export report (CSV)", "تصدير التقرير (CSV)")}
+                <Download size={15} />
+                CSV
               </Button>
             )}
           </>

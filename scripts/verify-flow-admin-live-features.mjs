@@ -682,6 +682,9 @@ try {
     assert.doesNotMatch(html, /Audit history is not connected/, `${p} must not show old audit placeholder`);
     assert.doesNotMatch(html, /Not enabled in current contract/, `${p} must not show old join requests placeholder`);
     assert.doesNotMatch(html, /No changes can be saved/, `${p} must not show old settings placeholder`);
+    if (p.endsWith("/usage") || p.endsWith("/audit-logs")) {
+      assert.match(html, /Export PDF/, `${p} must expose Export PDF primary button`);
+    }
   }
 
   console.log(
