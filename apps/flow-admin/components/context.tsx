@@ -11,6 +11,7 @@ import type {
   FlowEntitlementSummary,
   FlowIdentity,
   FlowIntegrationAdapter,
+  FlowOrganizationPolicy,
   FlowOrganizationSummary,
   FlowRoleOption,
 } from "@/lib/integration/types";
@@ -28,6 +29,8 @@ export interface PortalIntegrationState {
   organizations: FlowOrganizationSummary[];
   activeOrganization: FlowOrganizationSummary | null;
   entitlement: FlowEntitlementSummary | null;
+  policy: FlowOrganizationPolicy | null;
+  myPermissions: string[];
   capabilities: FlowCapabilities;
   roles: FlowRoleOption[];
   invitableRoles: string[];
@@ -36,6 +39,7 @@ export interface PortalIntegrationState {
   selectOrganization: (organizationId: string) => void;
   openCreateOrganization: () => void;
   refreshWorkspace: () => void;
+  setPolicyLocal: (policy: FlowOrganizationPolicy) => void;
 }
 
 export const defaultPortalIntegration: PortalIntegrationState = {
@@ -49,6 +53,8 @@ export const defaultPortalIntegration: PortalIntegrationState = {
   organizations: [],
   activeOrganization: null,
   entitlement: null,
+  policy: null,
+  myPermissions: [],
   capabilities: EMPTY_CAPABILITIES,
   roles: [],
   invitableRoles: [],
@@ -57,6 +63,7 @@ export const defaultPortalIntegration: PortalIntegrationState = {
   selectOrganization: () => {},
   openCreateOrganization: () => {},
   refreshWorkspace: () => {},
+  setPolicyLocal: () => {},
 };
 
 export const PortalContext = createContext<{

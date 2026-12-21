@@ -33,8 +33,12 @@ export interface FlowOrganizationSummary {
   membershipStatus: string;
   roleKey: string;
   roleLabel: string;
+  ownerUserId?: string;
+  billingEmail?: string | null;
+  defaultLocale?: string;
   isActiveContext?: boolean;
   memberCount?: number;
+  departmentCount?: number;
   seatLimit?: number;
   seatsAssigned?: number;
   pendingInvitationCount?: number;
@@ -46,10 +50,49 @@ export interface FlowEntitlementSummary {
   planCode: string;
   accessState: string;
   billingEligibility: string;
+  billingInterval?: "monthly" | "annual" | null;
+  cancelAtPeriodEnd?: boolean;
+  hasActiveSubscription?: boolean;
   seatLimit: number;
   seatsAssigned: number;
   seatsAvailable: number;
+  monthlyAudioMinutesPerSeat?: number;
+  dailyAudioMinutesPerSeat?: number;
+  trialStartsAt?: string | null;
   trialEndsAt?: string | null;
+  periodStartAt?: string | null;
+  periodEndAt?: string | null;
+  gracePeriodEndsAt?: string | null;
+}
+
+export interface FlowOrganizationPolicy {
+  organizationId: string;
+  allowMemberDictionaryEdits: boolean;
+  allowMemberSnippetEdits: boolean;
+  allowMemberStyleEdits: boolean;
+  allowMemberTransformEdits: boolean;
+  allowExternalMeetingSharing: boolean;
+  enforceZeroDataTraining: boolean;
+  requireVerifiedEmailForInvites: boolean;
+  allowedEmailDomains: string[];
+  auditRetentionDays: number;
+  policyVersion: number;
+  updatedAt: string;
+}
+
+export interface FlowDepartmentChip {
+  id: string;
+  name: string;
+}
+
+export interface FlowDepartmentRecord {
+  id: string;
+  organizationId: string;
+  name: string;
+  description: string;
+  memberCount: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface FlowMemberRecord {
@@ -57,11 +100,171 @@ export interface FlowMemberRecord {
   userId: string;
   email: string;
   displayName: string;
+  avatarUrl?: string | null;
   role: string;
   status: string;
   seatStatus: string;
   joinedAt: string;
   departments: string[];
+  departmentChips: FlowDepartmentChip[];
+}
+
+export interface FlowUsageDailyPoint {
+  dateUtc: string;
+  sessions: number;
+  words: number;
+  audioMinutes: number;
+  meetings: number;
+  meetingMinutes: number;
+}
+
+export interface FlowUsageDepartmentPoint {
+  departmentId: string | null;
+  departmentName: string;
+  sessions: number;
+  words: number;
+  audioMinutes: number;
+  meetings: number;
+  meetingMinutes: number;
+  activeMembersCount: number;
+}
+
+export interface FlowUsageMemberPoint {
+  userId: string;
+  displayName: string;
+  email: string;
+  avatarUrl?: string | null;
+  role: string;
+  departments: FlowDepartmentChip[];
+  sessions: number;
+  words: number;
+  audioMinutes: number;
+  meetings: number;
+  meetingMinutes: number;
+  averageWpm: number;
+  streakDays: number;
+  estimatedTimeSavedMinutes: number;
+  lastActiveAt: string | null;
+}
+
+export interface FlowUsageSummary {
+  organizationId: string;
+  fromUtc: string;
+  toUtc: string;
+  totalSessions: number;
+  totalWords: number;
+  totalAudioMinutes: number;
+  totalMeetings: number;
+  totalMeetingMinutes: number;
+  averageWpm: number;
+  estimatedTimeSavedMinutes: number;
+  activeMembersCount: number;
+  totalMembersCount: number;
+  dailySeries: FlowUsageDailyPoint[];
+  departmentBreakdown: FlowUsageDepartmentPoint[];
+  memberBreakdown: FlowUsageMemberPoint[];
+}
+
+export interface FlowLeaderboardEntry {
+  rank: number;
+  userId: string;
+  displayName: string;
+  avatarUrl?: string | null;
+  role: string;
+  departments: FlowDepartmentChip[];
+  isCurrentUser: boolean;
+  words: number;
+  sessions: number;
+  audioMinutes: number;
+  meetings: number;
+  meetingMinutes: number;
+  averageWpm: number;
+  streakDays: number;
+  estimatedTimeSavedMinutes: number;
+  lastActiveAt: string | null;
+}
+
+export interface FlowLeaderboardResponse {
+  organizationId: string;
+  organizationName: string;
+  period: "7d" | "30d" | "all" | "custom";
+  sortBy: "words" | "time_saved" | "meetings" | "streak";
+  fromUtc: string;
+  toUtc: string;
+  totals: {
+    totalWords: number;
+    totalSessions: number;
+    totalAudioMinutes: number;
+    totalMeetings: number;
+    totalMeetingMinutes: number;
+    averageWpm: number;
+    estimatedTimeSavedMinutes: number;
+    activeMembersCount: number;
+    totalMembersCount: number;
+  };
+  myRank: number | null;
+  myEntry: FlowLeaderboardEntry | null;
+  entries: FlowLeaderboardEntry[];
+}
+
+export interface FlowAuditEventRecord {
+  id: string;
+  organizationId: string;
+  actorUserId: string | null;
+  actorDisplayName: string | null;
+  actorEmail: string | null;
+  actorRole: string;
+  eventType: string;
+  targetType: string;
+  targetId: string;
+  outcome: string;
+  summaryEn: string;
+  summaryAr: string;
+  correlationId: string;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface FlowAuditEventsPage {
+  total: number;
+  limit: number;
+  offset: number;
+  items: FlowAuditEventRecord[];
+}
+
+export interface FlowBillingPlanItem {
+  planCode: "free" | "pro" | "team";
+  displayName: string;
+  tagline: string;
+  badge?: string | null;
+  currency: string;
+  monthlyPriceUsd: number;
+  annualMonthlyPriceUsd: number;
+  annualTotalUsd: number;
+  displayMonthlyPrice: number;
+  displayAnnualMonthlyPrice: number;
+  displayAnnualTotal: number;
+  annualSavingsPercent: number;
+  perSeat: boolean;
+  dailyAudioMinutes: number;
+  monthlyAudioMinutes: number;
+  maxSessionMinutes: number;
+  maxDictionaryTerms: number;
+  checkoutAvailable: boolean;
+  monthlyCheckoutAvailable: boolean;
+  annualCheckoutAvailable: boolean;
+  highlights: string[];
+}
+
+export interface FlowBillingPlanCatalog {
+  provider: string;
+  billingEnabled: boolean;
+  selectedCurrency: string;
+  detectedCountry: string | null;
+  refundPolicyDays: number;
+  termsUrl: string;
+  refundPolicyUrl: string;
+  plans: FlowBillingPlanItem[];
 }
 
 export interface FlowRoleOption {

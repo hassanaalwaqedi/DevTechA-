@@ -49,19 +49,27 @@ export async function GET(
   }
 
   const encoded = encodeURIComponent(orgId);
-  const [orgCall, entCall] = await Promise.all([
+  const [orgCall, entCall, policyCall] = await Promise.all([
     flowAuthedRequest(authz.session, `/api/v1/organizations/${encoded}`),
     flowAuthedRequest(authz.session, `/api/v1/organizations/${encoded}/entitlements`),
+    flowAuthedRequest(authz.session, `/api/v1/organizations/${encoded}/policies`),
   ]);
 
   const wasRefreshed =
-    refreshed || authz.refreshed || orgCall.refreshed || entCall.refreshed;
-  const wasInvalidated = orgCall.invalidated || entCall.invalidated;
+    refreshed ||
+    authz.refreshed ||
+    orgCall.refreshed ||
+    entCall.refreshed ||
+    policyCall.refreshed;
+  const wasInvalidated =
+    orgCall.invalidated || entCall.invalidated || policyCall.invalidated;
   const latestSession = orgCall.refreshed
     ? orgCall.session
     : entCall.refreshed
       ? entCall.session
-      : authz.session;
+      : policyCall.refreshed
+        ? policyCall.session
+        : authz.session;
 
   if (!orgCall.result.ok) {
     const res = NextResponse.json(
@@ -82,6 +90,7 @@ export async function GET(
         "active",
       ),
       entitlement: entCall.result.ok ? entCall.result.data : null,
+      policy: policyCall.result.ok ? policyCall.result.data : null,
     },
     { status: 200, headers: portalSecurityHeaders() },
   );

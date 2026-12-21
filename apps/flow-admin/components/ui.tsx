@@ -17,6 +17,8 @@ export function Button({
   onClick,
   disabled,
   primary = false,
+  danger = false,
+  small = false,
   title,
   type = "button",
 }: {
@@ -24,13 +26,23 @@ export function Button({
   onClick?: () => void;
   disabled?: boolean;
   primary?: boolean;
+  danger?: boolean;
+  small?: boolean;
   title?: string;
   type?: "button" | "submit";
 }) {
+  const classes = [
+    "button",
+    primary ? "primary" : "",
+    danger ? "danger" : "",
+    small ? "small" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <button
       type={type}
-      className={`button${primary ? " primary" : ""}`}
+      className={classes}
       onClick={onClick}
       disabled={disabled}
       title={title}
@@ -100,8 +112,41 @@ export function Panel({
     </section>
   );
 }
-export function Badge({ children }: { children: ReactNode }) {
-  return <span className="badge">{children}</span>;
+export function Badge({
+  children,
+  variant = "default",
+}: {
+  children: ReactNode;
+  variant?: "default" | "success" | "warning" | "danger";
+}) {
+  const cls = variant === "default" ? "badge" : `badge is-${variant}`;
+  return <span className={cls}>{children}</span>;
+}
+
+export function SwitchToggle({
+  checked,
+  onChange,
+  disabled = false,
+  label,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  disabled?: boolean;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      className={`switch-toggle${checked ? " is-on" : ""}`}
+      onClick={() => onChange(!checked)}
+    >
+      <span className="switch-thumb" />
+    </button>
+  );
 }
 export function Metric({
   label,

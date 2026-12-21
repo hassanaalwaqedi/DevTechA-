@@ -1,39 +1,124 @@
 "use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AudioLines,
   Building2,
   ChartNoAxesCombined,
   Clock3,
+  CreditCard,
   Mail,
   Plus,
+  ScrollText,
   Settings2,
+  Sparkles,
   UserCheck,
-  UserPlus,
   Users,
 } from "lucide-react";
+import {
+  fetchOrganizationAuditEvents,
+  fetchOrganizationUsage,
+} from "@/lib/integration/bff-adapter";
+import type {
+  FlowAuditEventRecord,
+  FlowUsageSummary,
+} from "@/lib/integration/types";
+import { ActivityChart } from "../activity-chart";
 import { usePortal } from "../context";
+import {
+  computeDateRange,
+  formatDateTime,
+  formatDurationMinutes,
+  formatNumber,
+  formatPlanDisplay,
+} from "../format";
 import { Badge, Button, DataState, Metric, PageHeading, Panel } from "../ui";
 
 export default function Home() {
   const { t, locale, integration } = usePortal();
   const org = integration.activeOrganization;
   const ent = integration.entitlement;
-  const fmt = (n: number) => new Intl.NumberFormat(locale).format(n);
+
+  const [usage, setUsage] = useState<FlowUsageSummary | null>(null);
+  const [usageLoading, setUsageLoading] = useState(false);
+  const [recentAudit, setRecentAudit] = useState<FlowAuditEventRecord[]>([]);
+  const [auditLoading, setAuditLoading] = useState(false);
+
+  const canReadUsage = integration.allowedSections.includes("usage");
+  const canReadAudit = integration.allowedSections.includes("audit-logs");
+
+  useEffect(() => {
+    if (!integration.connected || !org?.id) {
+      setUsage(null);
+      setRecentAudit([]);
+      return;
+    }
+    const controller = new AbortController();
+
+    if (canReadUsage) {
+      setUsageLoading(true);
+      const { fromUtc, toUtc } = computeDateRange("30d");
+      void fetchOrganizationUsage(org.id, { fromUtc, toUtc }, controller.signal).then(
+        (res) => {
+          if (controller.signal.aborted) return;
+          setUsageLoading(false);
+          if (res.ok) setUsage(res.data);
+        },
+      );
+    }
+
+    if (canReadAudit) {
+      setAuditLoading(true);
+      void fetchOrganizationAuditEvents(
+        org.id,
+        { limit: 5, offset: 0 },
+        controller.signal,
+      ).then((res) => {
+        if (controller.signal.aborted) return;
+        setAuditLoading(false);
+        if (res.ok) setRecentAudit(res.data.items);
+      });
+    }
+
+    return () => controller.abort();
+  }, [integration.connected, org?.id, canReadUsage, canReadAudit]);
+
+  const sectionHref = (path: string) =>
+    org?.slug ? `/orgs/${org.slug}${path}` : path;
 
   const memberMetric =
-    org && typeof org.memberCount === "number" ? fmt(org.memberCount) : null;
+    org && typeof org.memberCount === "number"
+      ? formatNumber(org.memberCount, locale)
+      : null;
   const seatMetric = ent
-    ? `${fmt(ent.seatsAssigned)} / ${fmt(ent.seatLimit)}`
+    ? `${formatNumber(ent.seatsAssigned, locale)} / ${formatNumber(ent.seatLimit, locale)}`
     : org &&
         typeof org.seatsAssigned === "number" &&
         typeof org.seatLimit === "number"
-      ? `${fmt(org.seatsAssigned)} / ${fmt(org.seatLimit)}`
+      ? `${formatNumber(org.seatsAssigned, locale)} / ${formatNumber(org.seatLimit, locale)}`
       : null;
   const pendingMetric =
     org && typeof org.pendingInvitationCount === "number"
-      ? fmt(org.pendingInvitationCount)
+      ? formatNumber(org.pendingInvitationCount, locale)
       : null;
+
+  const timeSavedMetric = usage
+    ? formatDurationMinutes(usage.estimatedTimeSavedMinutes, locale, t)
+    : usageLoading
+      ? "…"
+      : null;
+
+  const planDisplay = formatPlanDisplay(
+    ent?.planCode || org?.planCode,
+    ent?.accessState || org?.accessState,
+    ent?.trialEndsAt,
+    locale,
+    t,
+  );
+  const needsUpgrade =
+    (ent?.accessState || org?.accessState) === "expired" ||
+    (ent?.accessState || org?.accessState) === "trial";
 
   return (
     <>
@@ -58,8 +143,8 @@ export default function Home() {
             </strong>
             <p>
               {t(
-                "Authenticate with your HIRZEXA Flow account to view organizations, roles, seats, and team invitations.",
-                "سجّل الدخول بحساب هيرزيكسا فلو لعرض المؤسسات والأدوار والمقاعد ودعوات الفريق.",
+                "Authenticate with your HIRZEXA Flow account to view organizations, roles, seats, usage, and billing.",
+                "سجّل الدخول بحساب هيرزيكسا فلو لعرض المؤسسات والأدوار والمقاعد والاستخدام والفوترة.",
               )}
             </p>
           </div>
@@ -102,6 +187,7 @@ export default function Home() {
           </Button>
         </div>
       ) : null}
+
       <Panel className="organization-summary">
         <div className="organization-identity">
           <span className="large-icon">
@@ -123,18 +209,27 @@ export default function Home() {
           <span className="eyebrow">
             {t("SUBSCRIPTION & TRIAL", "الاشتراك والتجربة")}
           </span>
-          <strong>
-            {ent
-              ? `${ent.planCode} · ${ent.accessState}`
-              : org?.planCode
-                ? `${org.planCode}${org.accessState ? ` · ${org.accessState}` : ""}`
-                : t("Not available", "غير متاح")}
-          </strong>
-          <Link href="/billing">
-            {t("View billing details", "عرض تفاصيل الفوترة")}
-          </Link>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <strong>{org ? planDisplay.planName : t("Not available", "غير متاح")}</strong>
+            {org ? (
+              <Badge variant={planDisplay.variant}>{planDisplay.stateLabel}</Badge>
+            ) : null}
+          </div>
+          {planDisplay.detail ? (
+            <small style={{ color: "var(--muted)", fontSize: "0.75rem" }}>
+              {planDisplay.detail}
+            </small>
+          ) : null}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4 }}>
+            <Link href={sectionHref("/billing")}>
+              {needsUpgrade
+                ? t("Upgrade workspace", "ترقية مساحة العمل")
+                : t("View billing details", "عرض تفاصيل الفوترة")}
+            </Link>
+          </div>
         </div>
       </Panel>
+
       <div className="metrics four">
         <Metric
           label={t("Team members", "أعضاء الفريق")}
@@ -153,8 +248,8 @@ export default function Home() {
           hint={
             ent
               ? t(
-                  `${fmt(ent.seatsAvailable)} seats available`,
-                  `${fmt(ent.seatsAvailable)} مقاعد متاحة`,
+                  `${formatNumber(ent.seatsAvailable, locale)} seats available`,
+                  `${formatNumber(ent.seatsAvailable, locale)} مقاعد متاحة`,
                 )
               : undefined
           }
@@ -170,21 +265,30 @@ export default function Home() {
           }
         />
         <Metric
-          label={t("Join requests", "طلبات الانضمام")}
-          icon={UserPlus}
-          hint={t("Not enabled in current contract", "غير مفعّلة في العقد الحالي")}
+          label={t("Time saved (30d)", "الوقت المُوفّر (30 يومًا)")}
+          icon={Sparkles}
+          value={timeSavedMetric}
+          hint={
+            usage
+              ? t(
+                  `${formatNumber(usage.activeMembersCount, locale)} active members`,
+                  `${formatNumber(usage.activeMembersCount, locale)} أعضاء نشطون`,
+                )
+              : t("Estimated from voice & meetings", "تقدير من الإملاء والاجتماعات")
+          }
         />
       </div>
+
       <div className="grid-main">
         <Panel
-          title={t("Usage overview", "نظرة عامة على الاستخدام")}
+          title={t("Usage overview (Last 30 days)", "نظرة عامة على الاستخدام (آخر 30 يومًا)")}
           description={t(
-            "Team activity, without private content.",
-            "نشاط الفريق دون المحتوى الخاص.",
+            "Team dictation and meeting activity, without private content.",
+            "نشاط إملاء واجتماعات الفريق دون أي محتوى خاص.",
           )}
           action={
-            <Link className="text-link" href="/usage">
-              {t("View usage", "عرض الاستخدام")}
+            <Link className="text-link" href={sectionHref("/usage")}>
+              {t("View usage & leaderboard", "عرض الاستخدام والصدارة")}
             </Link>
           }
         >
@@ -192,25 +296,38 @@ export default function Home() {
             <div>
               <AudioLines size={16} />
               <span>{t("Dictated words", "الكلمات المُملاة")}</span>
-              <strong>—</strong>
+              <strong>
+                {usage ? formatNumber(usage.totalWords, locale) : "—"}
+              </strong>
             </div>
             <div>
               <Clock3 size={16} />
               <span>{t("Meeting usage", "استخدام الاجتماعات")}</span>
-              <strong>—</strong>
+              <strong>
+                {usage
+                  ? `${formatNumber(usage.totalMeetings, locale)} · ${formatDurationMinutes(usage.totalMeetingMinutes, locale, t)}`
+                  : "—"}
+              </strong>
             </div>
           </div>
-          <div className="chart-placeholder">
-            <DataState
-              compact
-              title={t("Your activity will appear here", "سيظهر نشاطك هنا")}
-              description={t(
-                "Aggregate usage charts populate as team members dictate in organization context.",
-                "تظهر مخططات الاستخدام الإجمالية مع استخدام أعضاء الفريق لمساحة عمل المؤسسة.",
-              )}
-            />
-          </div>
+          {!integration.connected ? (
+            <div className="chart-placeholder">
+              <DataState
+                compact
+                title={t("Your activity will appear here", "سيظهر نشاطك هنا")}
+                description={t(
+                  "Sign in to view live organization dictation and meeting metrics.",
+                  "سجّل الدخول لعرض إحصاءات إملاء واجتماعات المؤسسة المباشرة.",
+                )}
+              />
+            </div>
+          ) : usageLoading ? (
+            <DataState state="loading" />
+          ) : (
+            <ActivityChart series={usage?.dailySeries || []} compact />
+          )}
         </Panel>
+
         <Panel
           title={t("Workspace shortcuts", "اختصارات مساحة العمل")}
           description={t(
@@ -221,30 +338,39 @@ export default function Home() {
           <div className="shortcut-list">
             {[
               {
-                href: org?.slug ? `/orgs/${org.slug}/team` : "/team",
+                href: sectionHref("/team"),
                 icon: Users,
                 title: t("Manage your team", "إدارة فريقك"),
                 sub: t(
-                  "Members, invitations and seats",
-                  "الأعضاء والدعوات والمقاعد",
+                  "Members, roles, departments and invitations",
+                  "الأعضاء والأدوار والأقسام والدعوات",
                 ),
               },
               {
-                href: org?.slug ? `/orgs/${org.slug}/settings` : "/settings",
+                href: sectionHref("/usage"),
+                icon: ChartNoAxesCombined,
+                title: t("Usage & Team Leaderboard", "الاستخدام ولوحة الصدارة"),
+                sub: t(
+                  "Aggregate activity, adoption and CSV reports",
+                  "النشاط الإجمالي والتبنّي وتقارير CSV",
+                ),
+              },
+              {
+                href: sectionHref("/billing"),
+                icon: CreditCard,
+                title: t("Billing & seats", "الفوترة والمقاعد"),
+                sub: t(
+                  "Subscription plan, seat count and invoices",
+                  "خطة الاشتراك وعدد المقاعد والفواتير",
+                ),
+              },
+              {
+                href: sectionHref("/settings"),
                 icon: Settings2,
                 title: t("Organization settings", "إعدادات المؤسسة"),
                 sub: t(
-                  "Policies and workspace controls",
-                  "السياسات وضوابط مساحة العمل",
-                ),
-              },
-              {
-                href: org?.slug ? `/orgs/${org.slug}/usage` : "/usage",
-                icon: ChartNoAxesCombined,
-                title: t("Explore usage", "استكشاف الاستخدام"),
-                sub: t(
-                  "Aggregate activity and adoption",
-                  "النشاط الإجمالي والتبنّي",
+                  "Workspace profile and governance policies",
+                  "ملف مساحة العمل وسياسات الحوكمة",
                 ),
               },
             ].map((item) => (
@@ -261,32 +387,42 @@ export default function Home() {
           </div>
         </Panel>
       </div>
+
       <div className="two-columns">
         <Panel
           title={t("Pending invitations", "الدعوات المعلقة")}
           action={
-            <Link className="text-link" href="/team?tab=invitations">
+            <Link className="text-link" href={`${sectionHref("/team")}?tab=invitations`}>
               {t("Manage", "إدارة")}
             </Link>
           }
         >
           {org ? (
-            <div style={{ padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            <div
+              style={{
+                padding: "18px 24px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                flexWrap: "wrap",
+              }}
+            >
               <p>
                 {typeof org.pendingInvitationCount === "number" &&
                 org.pendingInvitationCount > 0
                   ? t(
-                      `${fmt(org.pendingInvitationCount)} pending invitations awaiting acceptance.`,
-                      `${fmt(org.pendingInvitationCount)} دعوات معلقة بانتظار القبول.`,
+                      `${formatNumber(org.pendingInvitationCount, locale)} pending invitations awaiting acceptance.`,
+                      `${formatNumber(org.pendingInvitationCount, locale)} دعوات معلقة بانتظار القبول.`,
                     )
                   : t(
                       "No pending invitations for this organization.",
                       "لا توجد دعوات معلقة لهذه المؤسسة.",
                     )}
               </p>
-              <Badge>
+              <Badge variant={integration.emailDeliveryConfigured ? "success" : "default"}>
                 {integration.emailDeliveryConfigured
-                  ? t("Email delivery active", "البريد الإلكتروني مفعّل")
+                  ? t("Email delivery active", "إرسال البريد مفعّل")
                   : t("Active", "نشط")}
               </Badge>
             </div>
@@ -297,15 +433,57 @@ export default function Home() {
             />
           )}
         </Panel>
-        <Panel title={t("Join requests", "طلبات الانضمام")}>
-          <DataState
-            compact
-            title={t("Join requests unavailable", "طلبات الانضمام غير متاحة")}
-            description={t(
-              "Invitations are sent directly by organization owners and admins.",
-              "تُرسل الدعوات مباشرة بواسطة مالكي المؤسسة ومسؤوليها.",
-            )}
-          />
+
+        <Panel
+          title={t("Recent audit activity", "أحدث نشاطات التدقيق")}
+          action={
+            <Link className="text-link" href={sectionHref("/audit-logs")}>
+              {t("View audit logs", "عرض سجلات التدقيق")}
+            </Link>
+          }
+        >
+          {!integration.connected ? (
+            <DataState
+              compact
+              title={t("Sign in to view audit events", "سجّل الدخول لعرض أحداث التدقيق")}
+            />
+          ) : auditLoading ? (
+            <DataState state="loading" />
+          ) : recentAudit.length === 0 ? (
+            <div style={{ padding: "18px 24px", color: "var(--muted)", fontSize: "0.85rem" }}>
+              <ScrollText size={16} style={{ verticalAlign: "middle", marginInlineEnd: 8 }} />
+              {t("No recent administrative events recorded.", "لا توجد أحداث إدارية مسجلة مؤخرًا.")}
+            </div>
+          ) : (
+            <div className="activity-feed">
+              {recentAudit.map((ev) => (
+                <div className="activity-feed-item" key={ev.id}>
+                  <div>
+                    <strong>{locale === "ar" ? ev.summaryAr : ev.summaryEn}</strong>
+                    <small>
+                      {ev.actorDisplayName || ev.actorEmail || ev.actorRole} ·{" "}
+                      {formatDateTime(ev.createdAt, locale)}
+                    </small>
+                  </div>
+                  <Badge
+                    variant={
+                      ev.outcome === "succeeded"
+                        ? "success"
+                        : ev.outcome === "denied"
+                          ? "warning"
+                          : "danger"
+                    }
+                  >
+                    {ev.outcome === "succeeded"
+                      ? t("Succeeded", "ناجح")
+                      : ev.outcome === "denied"
+                        ? t("Denied", "مرفوض")
+                        : t("Failed", "فشل")}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+          )}
         </Panel>
       </div>
     </>

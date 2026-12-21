@@ -1,13 +1,36 @@
 "use client";
+
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Mail, Plus, Search, UserCheck, UserPlus, Users } from "lucide-react";
 import {
+  Building,
+  Check,
+  FolderKanban,
+  Mail,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  UserCheck,
+  UserMinus,
+  UserPlus,
+  Users,
+} from "lucide-react";
+import {
+  assignMemberToDepartment,
+  createOrganizationDepartment,
+  deleteOrganizationDepartment,
+  fetchOrganizationDepartments,
   fetchOrganizationInvitations,
   fetchOrganizationMembers,
+  manageOrganizationSeat,
+  removeMemberFromDepartment,
+  removeOrganizationMember,
   resendOrganizationInvitation,
   revokeOrganizationInvitation,
   sendBatchInvitations,
+  updateOrganizationDepartment,
+  updateOrganizationMember,
   type BatchInvitationApiResult,
 } from "@/lib/integration/bff-adapter";
 import {
@@ -15,11 +38,13 @@ import {
   parseInvitationRecipients,
 } from "@/lib/integration/recipients";
 import type {
+  FlowDepartmentRecord,
   FlowInvitationRecord,
   FlowMemberRecord,
   InvitationDeliveryStatus,
 } from "@/lib/integration/types";
 import { usePortal } from "../context";
+import { formatNumber, formatRoleBadge, formatShortDate } from "../format";
 import {
   Badge,
   Button,
@@ -90,24 +115,23 @@ function formatOutcome(
   }
 }
 
-function formatShortDate(iso: string, locale: string): string {
-  try {
-    return new Intl.DateTimeFormat(locale, {
-      dateStyle: "medium",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
-
 export default function Team() {
   const { t, locale, integration } = usePortal();
   const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab");
   const [tab, setTab] = useState(
-    searchParams.get("tab") === "invitations" ? "invitations" : "members",
+    initialTab === "invitations"
+      ? "invitations"
+      : initialTab === "departments"
+        ? "departments"
+        : "members",
   );
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [deptFilter, setDeptFilter] = useState("all");
+
+  // Invite modal state
   const [invite, setInvite] = useState(false);
   const [emails, setEmails] = useState("");
   const [selectedRole, setSelectedRole] = useState("");
@@ -115,11 +139,29 @@ export default function Team() {
   const [submittingInvite, setSubmittingInvite] = useState(false);
   const [batchResult, setBatchResult] =
     useState<BatchInvitationApiResult | null>(null);
+
+  // Action modals & busy flags
   const [revokeTarget, setRevokeTarget] = useState<FlowInvitationRecord | null>(
     null,
   );
-  const [busyInvitationId, setBusyInvitationId] = useState<string | null>(null);
-  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  const [removeMemberTarget, setRemoveMemberTarget] =
+    useState<FlowMemberRecord | null>(null);
+  const [deptAssignMember, setDeptAssignMember] =
+    useState<FlowMemberRecord | null>(null);
+  const [deptModal, setDeptModal] = useState<{
+    mode: "create" | "edit";
+    dept?: FlowDepartmentRecord;
+  } | null>(null);
+  const [deptName, setDeptName] = useState("");
+  const [deptDesc, setDeptDesc] = useState("");
+  const [deleteDeptTarget, setDeleteDeptTarget] =
+    useState<FlowDepartmentRecord | null>(null);
+
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    text: string;
+    isError?: boolean;
+  } | null>(null);
 
   // Live organization records
   const [members, setMembers] = useState<FlowMemberRecord[]>([]);
@@ -131,19 +173,31 @@ export default function Team() {
   const [invitationsTotal, setInvitationsTotal] = useState<number | null>(null);
   const [invitationsLoading, setInvitationsLoading] = useState(false);
   const [invitationsError, setInvitationsError] = useState<string | null>(null);
+
+  const [departments, setDepartments] = useState<FlowDepartmentRecord[]>([]);
+  const [deptsLoading, setDeptsLoading] = useState(false);
+  const [deptsError, setDeptsError] = useState<string | null>(null);
+
   const [dataRefreshTick, setDataRefreshTick] = useState(0);
 
   const org = integration.activeOrganization;
   const ent = integration.entitlement;
+  const perms = new Set(integration.myPermissions);
+  const canUpdateRole = perms.has("members:update_role");
+  const canSuspend = perms.has("members:suspend");
+  const canRemoveMember = perms.has("members:remove");
+  const canManageSeats = perms.has("seats:manage");
+  const canManageDepartments = perms.has("departments:manage");
 
-  // Authoritative invitable roles strictly from GET /api/v1/organizations/{org_id}/roles
   const invitableRoleOptions = integration.connected
     ? integration.roles.filter((role) => role.invitable)
     : [];
-  const effectiveRole =
-    invitableRoleOptions.some((r) => r.key === selectedRole)
-      ? selectedRole
-      : invitableRoleOptions[0]?.key || "";
+  const assignableRoleOptions = integration.connected
+    ? integration.roles.filter((role) => role.assignable)
+    : [];
+  const effectiveRole = invitableRoleOptions.some((r) => r.key === selectedRole)
+    ? selectedRole
+    : invitableRoleOptions[0]?.key || "";
   const parsed = parseInvitationRecipients(emails);
 
   const canSubmitInvitations =
@@ -162,7 +216,7 @@ export default function Team() {
       setMembersError(null);
       const res = await fetchOrganizationMembers(
         orgId,
-        { search, role: roleFilter },
+        { search, role: roleFilter, status: statusFilter },
         signal,
       );
       if (signal?.aborted) return;
@@ -175,7 +229,7 @@ export default function Team() {
       setMembers(res.data.items);
       setMembersTotal(res.data.total);
     },
-    [search, roleFilter],
+    [search, roleFilter, statusFilter],
   );
 
   const loadInvitations = useCallback(
@@ -208,6 +262,23 @@ export default function Team() {
     [integration.capabilities, integration.invitableRoles],
   );
 
+  const loadDepartments = useCallback(
+    async (orgId: string, signal?: AbortSignal) => {
+      setDeptsLoading(true);
+      setDeptsError(null);
+      const res = await fetchOrganizationDepartments(orgId, signal);
+      if (signal?.aborted) return;
+      setDeptsLoading(false);
+      if (!res.ok) {
+        setDepartments([]);
+        setDeptsError(res.error.message);
+        return;
+      }
+      setDepartments(res.data.items);
+    },
+    [],
+  );
+
   useEffect(() => {
     if (!integration.connected || !org?.id) {
       setMembers([]);
@@ -232,19 +303,30 @@ export default function Team() {
     return () => controller.abort();
   }, [integration.connected, org?.id, loadInvitations, dataRefreshTick]);
 
-  const close = () => {
+  useEffect(() => {
+    if (!integration.connected || !org?.id) {
+      setDepartments([]);
+      setDeptsError(null);
+      return;
+    }
+    const controller = new AbortController();
+    void loadDepartments(org.id, controller.signal);
+    return () => controller.abort();
+  }, [integration.connected, org?.id, loadDepartments, dataRefreshTick]);
+
+  const closeInvite = () => {
     setInvite(false);
     setEmails("");
     setSelectedRole("");
     setReviewed(false);
     setBatchResult(null);
-    setActionFeedback(null);
+    setFeedback(null);
   };
 
   async function handleSendInvitations() {
     if (!canSubmitInvitations || !org) return;
     setSubmittingInvite(true);
-    setActionFeedback(null);
+    setFeedback(null);
     setBatchResult(null);
     const response = await sendBatchInvitations(org.id, {
       emails: parsed.valid,
@@ -253,7 +335,7 @@ export default function Team() {
     });
     setSubmittingInvite(false);
     if (!response.ok) {
-      setActionFeedback(response.error.message);
+      setFeedback({ text: response.error.message, isError: true });
       return;
     }
     setBatchResult(response.data);
@@ -265,91 +347,267 @@ export default function Team() {
     }
   }
 
-  async function handleResend(record: FlowInvitationRecord) {
-    if (
-      !integration.connected ||
-      !integration.capabilities.canResendInvitations ||
-      !record.canResend
-    ) {
+  async function handleRoleChange(member: FlowMemberRecord, nextRole: string) {
+    if (!org || nextRole === member.role) return;
+    setBusyId(member.membershipId);
+    setFeedback(null);
+    const res = await updateOrganizationMember(org.id, member.membershipId, {
+      role: nextRole,
+    });
+    setBusyId(null);
+    if (!res.ok) {
+      setFeedback({ text: res.error.message, isError: true });
       return;
     }
-    setBusyInvitationId(record.id);
-    setActionFeedback(null);
+    setFeedback({
+      text: t(
+        `Updated ${member.displayName}'s role to ${formatRoleBadge(nextRole, t)}.`,
+        `تم تحديث دور ${member.displayName} إلى ${formatRoleBadge(nextRole, t)}.`,
+      ),
+    });
+    setDataRefreshTick((n) => n + 1);
+  }
+
+  async function handleToggleSuspend(member: FlowMemberRecord) {
+    if (!org) return;
+    const nextStatus = member.status === "suspended" ? "active" : "suspended";
+    setBusyId(member.membershipId);
+    setFeedback(null);
+    const res = await updateOrganizationMember(org.id, member.membershipId, {
+      status: nextStatus,
+    });
+    setBusyId(null);
+    if (!res.ok) {
+      setFeedback({ text: res.error.message, isError: true });
+      return;
+    }
+    setFeedback({
+      text:
+        nextStatus === "suspended"
+          ? t(
+              `${member.displayName} has been suspended.`,
+              `تم إيقاف عضوية ${member.displayName}.`,
+            )
+          : t(
+              `${member.displayName} has been reactivated.`,
+              `تمت إعادة تفعيل عضوية ${member.displayName}.`,
+            ),
+    });
+    setDataRefreshTick((n) => n + 1);
+    integration.refreshWorkspace();
+  }
+
+  async function handleConfirmRemoveMember() {
+    if (!org || !removeMemberTarget) return;
+    setBusyId(removeMemberTarget.membershipId);
+    setFeedback(null);
+    const targetName = removeMemberTarget.displayName;
+    const res = await removeOrganizationMember(
+      org.id,
+      removeMemberTarget.membershipId,
+    );
+    setBusyId(null);
+    setRemoveMemberTarget(null);
+    if (!res.ok) {
+      setFeedback({ text: res.error.message, isError: true });
+      return;
+    }
+    setFeedback({
+      text: t(
+        `${targetName} has been removed from the organization.`,
+        `تمت إزالة ${targetName} من المؤسسة.`,
+      ),
+    });
+    setDataRefreshTick((n) => n + 1);
+    integration.refreshWorkspace();
+  }
+
+  async function handleSeatToggle(member: FlowMemberRecord) {
+    if (!org) return;
+    const action = member.seatStatus === "assigned" ? "release" : "assign";
+    setBusyId(member.membershipId);
+    setFeedback(null);
+    const res = await manageOrganizationSeat(org.id, action, member.membershipId);
+    setBusyId(null);
+    if (!res.ok) {
+      setFeedback({ text: res.error.message, isError: true });
+      return;
+    }
+    setFeedback({
+      text:
+        action === "assign"
+          ? t(
+              `Assigned a seat to ${member.displayName}.`,
+              `تم تخصيص مقعد لـ ${member.displayName}.`,
+            )
+          : t(
+              `Released seat from ${member.displayName}.`,
+              `تم تحرير المقعد من ${member.displayName}.`,
+            ),
+    });
+    setDataRefreshTick((n) => n + 1);
+    integration.refreshWorkspace();
+  }
+
+  async function handleToggleMemberDept(
+    member: FlowMemberRecord,
+    dept: FlowDepartmentRecord,
+  ) {
+    if (!org) return;
+    const hasDept = member.departmentChips.some((c) => c.id === dept.id);
+    setBusyId(`${member.membershipId}:${dept.id}`);
+    setFeedback(null);
+    const res = hasDept
+      ? await removeMemberFromDepartment(org.id, dept.id, member.membershipId)
+      : await assignMemberToDepartment(org.id, dept.id, member.membershipId);
+    setBusyId(null);
+    if (!res.ok) {
+      setFeedback({ text: res.error.message, isError: true });
+      return;
+    }
+    // Optimistically update dialog member chips & trigger refresh
+    setDeptAssignMember((prev) => {
+      if (!prev || prev.membershipId !== member.membershipId) return prev;
+      const nextChips = hasDept
+        ? prev.departmentChips.filter((c) => c.id !== dept.id)
+        : [...prev.departmentChips, { id: dept.id, name: dept.name }];
+      return {
+        ...prev,
+        departmentChips: nextChips,
+        departments: nextChips.map((c) => c.name),
+      };
+    });
+    setDataRefreshTick((n) => n + 1);
+  }
+
+  async function handleSaveDepartment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!org || !deptModal) return;
+    const trimmed = deptName.trim();
+    if (trimmed.length < 2) return;
+    setBusyId("dept-modal");
+    setFeedback(null);
+    const res =
+      deptModal.mode === "create"
+        ? await createOrganizationDepartment(org.id, {
+            name: trimmed,
+            description: deptDesc.trim(),
+          })
+        : await updateOrganizationDepartment(org.id, deptModal.dept!.id, {
+            name: trimmed,
+            description: deptDesc.trim(),
+          });
+    setBusyId(null);
+    if (!res.ok) {
+      setFeedback({ text: res.error.message, isError: true });
+      return;
+    }
+    setDeptModal(null);
+    setDeptName("");
+    setDeptDesc("");
+    setFeedback({
+      text:
+        deptModal.mode === "create"
+          ? t(`Created department "${trimmed}".`, `تم إنشاء قسم "${trimmed}".`)
+          : t(`Updated department "${trimmed}".`, `تم تحديث قسم "${trimmed}".`),
+    });
+    setDataRefreshTick((n) => n + 1);
+  }
+
+  async function handleConfirmDeleteDept() {
+    if (!org || !deleteDeptTarget) return;
+    setBusyId(deleteDeptTarget.id);
+    setFeedback(null);
+    const targetName = deleteDeptTarget.name;
+    const res = await deleteOrganizationDepartment(org.id, deleteDeptTarget.id);
+    setBusyId(null);
+    setDeleteDeptTarget(null);
+    if (!res.ok) {
+      setFeedback({ text: res.error.message, isError: true });
+      return;
+    }
+    setFeedback({
+      text: t(`Deleted department "${targetName}".`, `تم حذف قسم "${targetName}".`),
+    });
+    setDataRefreshTick((n) => n + 1);
+  }
+
+  async function handleResend(record: FlowInvitationRecord) {
+    if (!record.canResend) return;
+    setBusyId(record.id);
+    setFeedback(null);
     const response = await resendOrganizationInvitation(
       record.organizationId,
       record.id,
     );
-    setBusyInvitationId(null);
+    setBusyId(null);
     if (!response.ok) {
-      setActionFeedback(response.error.message);
+      setFeedback({ text: response.error.message, isError: true });
       return;
     }
-    setActionFeedback(
-      t(
+    setFeedback({
+      text: t(
         `Invitation resent to ${record.email} (${formatDeliveryStatus(
           (response.data.delivery_status as InvitationDeliveryStatus) || "queued",
           t,
         )}).`,
         `أُعيد إرسال الدعوة إلى ${record.email}.`,
       ),
-    );
+    });
     setDataRefreshTick((n) => n + 1);
   }
 
   async function handleConfirmRevoke() {
-    if (
-      !revokeTarget ||
-      !integration.connected ||
-      !integration.capabilities.canRevokeInvitations ||
-      !revokeTarget.canRevoke
-    ) {
-      setRevokeTarget(null);
-      return;
-    }
-    setBusyInvitationId(revokeTarget.id);
-    setActionFeedback(null);
+    if (!revokeTarget) return;
+    setBusyId(revokeTarget.id);
+    setFeedback(null);
+    const targetEmail = revokeTarget.email;
     const response = await revokeOrganizationInvitation(
       revokeTarget.organizationId,
       revokeTarget.id,
     );
-    setBusyInvitationId(null);
-    const targetEmail = revokeTarget.email;
+    setBusyId(null);
     setRevokeTarget(null);
     if (!response.ok) {
-      setActionFeedback(response.error.message);
+      setFeedback({ text: response.error.message, isError: true });
       return;
     }
-    setActionFeedback(
-      t(
+    setFeedback({
+      text: t(
         `Invitation for ${targetEmail} has been revoked.`,
         `تم إلغاء الدعوة المرسلة إلى ${targetEmail}.`,
       ),
-    );
+    });
     setDataRefreshTick((n) => n + 1);
     integration.refreshWorkspace();
   }
 
-  const formatNumber = (n: number) => new Intl.NumberFormat(locale).format(n);
-
   const memberMetric =
     membersTotal !== null
-      ? formatNumber(membersTotal)
+      ? formatNumber(membersTotal, locale)
       : org && typeof org.memberCount === "number"
-        ? formatNumber(org.memberCount)
+        ? formatNumber(org.memberCount, locale)
         : null;
   const seatMetric = ent
-    ? `${formatNumber(ent.seatsAssigned)} / ${formatNumber(ent.seatLimit)}`
+    ? `${formatNumber(ent.seatsAssigned, locale)} / ${formatNumber(ent.seatLimit, locale)}`
     : org &&
         typeof org.seatsAssigned === "number" &&
         typeof org.seatLimit === "number"
-      ? `${formatNumber(org.seatsAssigned)} / ${formatNumber(org.seatLimit)}`
+      ? `${formatNumber(org.seatsAssigned, locale)} / ${formatNumber(org.seatLimit, locale)}`
       : null;
   const pendingMetric =
     invitationsTotal !== null
-      ? formatNumber(invitationsTotal)
+      ? formatNumber(invitationsTotal, locale)
       : org && typeof org.pendingInvitationCount === "number"
-        ? formatNumber(org.pendingInvitationCount)
+        ? formatNumber(org.pendingInvitationCount, locale)
         : null;
+
+  const filteredMembers =
+    deptFilter === "all"
+      ? members
+      : members.filter((m) =>
+          m.departmentChips.some((c) => c.id === deptFilter),
+        );
 
   const filteredInvitations = search.trim()
     ? invitations.filter((i) =>
@@ -357,74 +615,58 @@ export default function Team() {
       )
     : invitations;
 
+  const tabItems = [
+    { value: "members", label: t("Members", "الأعضاء") },
+    ...(!integration.identity || integration.capabilities.canViewPendingInvitations
+      ? [{ value: "invitations", label: t("Pending invitations", "الدعوات المعلقة") }]
+      : []),
+    { value: "departments", label: t("Departments", "الأقسام") },
+  ];
+
   return (
     <>
       <PageHeading
         title={t("Team", "الفريق")}
         description={t(
-          "The people, permissions and seats in your workspace.",
-          "الأشخاص والصلاحيات والمقاعد في مساحة عملك.",
+          "Manage people, roles, departments, seats, and invitations.",
+          "إدارة الأعضاء والأدوار والأقسام والمقاعد والدعوات.",
         )}
         actions={
-          !integration.identity || integration.capabilities.canInviteMembers ? (
-            <Button primary onClick={() => setInvite(true)}>
-              <UserPlus size={17} />
-              {t("Invite members", "دعوة أعضاء")}
-            </Button>
-          ) : undefined
+          <>
+            {canManageDepartments && integration.connected ? (
+              <Button
+                onClick={() => {
+                  setDeptName("");
+                  setDeptDesc("");
+                  setDeptModal({ mode: "create" });
+                }}
+              >
+                <FolderKanban size={16} />
+                {t("New department", "قسم جديد")}
+              </Button>
+            ) : null}
+            {!integration.identity || integration.capabilities.canInviteMembers ? (
+              <Button primary onClick={() => setInvite(true)}>
+                <UserPlus size={17} />
+                {t("Invite members", "دعوة أعضاء")}
+              </Button>
+            ) : null}
+          </>
         }
       />
-      {!integration.identity ? (
-        <div className="notice">
-          <span className="notice-icon">
-            <Users size={20} />
-          </span>
-          <div>
-            <strong>
-              {t("Sign in to manage your team", "سجّل الدخول لإدارة فريقك")}
-            </strong>
-            <p>
-              {t(
-                "Sign in with your HIRZEXA Flow account to view members, roles, seats, and send team invitations.",
-                "سجّل الدخول بحساب هيرزيكسا فلو لعرض الأعضاء والأدوار والمقاعد وإرسال دعوات الفريق.",
-              )}
-            </p>
-          </div>
-          <a href="/admin.flow/api/auth/login" className="button primary">
-            {t("Sign in", "تسجيل الدخول")}
-          </a>
-        </div>
-      ) : !org && integration.status === "connected" ? (
-        <div className="notice">
-          <span className="notice-icon">
-            <Users size={20} />
-          </span>
-          <div>
-            <strong>
-              {t("Create an organization to invite members", "أنشئ مؤسسة لدعوة الأعضاء")}
-            </strong>
-            <p>
-              {t(
-                "You are signed in to HIRZEXA Flow. Create a workspace to unlock team roles and email invitations.",
-                "أنت مسجّل الدخول إلى هيرزيكسا فلو. أنشئ مساحة عمل لتفعيل أدوار الفريق ودعوات البريد.",
-              )}
-            </p>
-          </div>
-          <Button primary onClick={integration.openCreateOrganization}>
-            <Plus size={16} />
-            {t("Create organization", "إنشاء مؤسسة")}
-          </Button>
-        </div>
-      ) : null}
-      {actionFeedback && !invite ? (
-        <div className="notice muted-notice" role="status">
-          <Mail size={19} />
-          <p>{actionFeedback}</p>
-          <Button onClick={() => setActionFeedback(null)}>
+
+      {feedback && !invite ? (
+        <div
+          className={`toast-banner${feedback.isError ? " is-error" : ""}`}
+          role={feedback.isError ? "alert" : "status"}
+        >
+          <span>{feedback.text}</span>
+          <Button small onClick={() => setFeedback(null)}>
             {t("Dismiss", "إغلاق")}
           </Button>
         </div>
       ) : null}
+
       <div className="metrics three">
         <Metric
           label={t("Team members", "أعضاء الفريق")}
@@ -441,8 +683,8 @@ export default function Team() {
           hint={
             ent
               ? t(
-                  `${formatNumber(ent.seatsAvailable)} seats available`,
-                  `${formatNumber(ent.seatsAvailable)} مقاعد متاحة`,
+                  `${formatNumber(ent.seatsAvailable, locale)} seats available`,
+                  `${formatNumber(ent.seatsAvailable, locale)} مقاعد متاحة`,
                 )
               : undefined
           }
@@ -456,124 +698,86 @@ export default function Team() {
           }
         />
       </div>
+
       <Panel>
         <Tabs
-          value={
-            integration.identity &&
-            !integration.capabilities.canViewPendingInvitations &&
-            tab === "invitations"
-              ? "members"
-              : tab
-          }
+          value={tab}
           onChange={setTab}
           label={t("Team views", "طرق عرض الفريق")}
-          items={
-            !integration.identity ||
-            integration.capabilities.canViewPendingInvitations
-              ? [
-                  { value: "members", label: t("Members", "الأعضاء") },
-                  {
-                    value: "invitations",
-                    label: t("Pending invitations", "الدعوات المعلقة"),
-                  },
-                ]
-              : [{ value: "members", label: t("Members", "الأعضاء") }]
-          }
+          items={tabItems}
         />
-        <div className="table-toolbar">
-          <label className="search-field">
-            <Search size={17} />
-            <span className="sr-only">
-              {t("Search members or invitations", "البحث عن أعضاء أو دعوات")}
-            </span>
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t(
-                "Search by name or email…",
-                "ابحث بالاسم أو البريد…",
-              )}
-            />
-          </label>
-          <div className="filters compact-filters">
-            <Select
-              label={t("Role", "الدور")}
-              value={roleFilter}
-              onChange={setRoleFilter}
-              disabled={!integration.connected || integration.roles.length === 0}
-              options={
-                integration.connected && integration.roles.length > 0
-                  ? [
-                      { value: "all", label: t("All roles", "كل الأدوار") },
-                      ...integration.roles.map((r) => ({
-                        value: r.key,
-                        label: r.label,
-                      })),
-                    ]
-                  : [
-                      {
-                        value: "all",
-                        label: t("Roles unavailable", "الأدوار غير متاحة"),
-                      },
-                    ]
-              }
-            />
-            <Select
-              label={t("Department", "القسم")}
-              value="all"
-              disabled
-              options={[
-                {
-                  value: "all",
-                  label: t("All departments", "كل الأقسام"),
-                },
-              ]}
-            />
-            <Select
-              label={t("Status", "الحالة")}
-              value="all"
-              disabled
-              options={[
-                {
-                  value: "all",
-                  label: t("Active", "نشط"),
-                },
-              ]}
-            />
+
+        {tab !== "departments" ? (
+          <div className="table-toolbar">
+            <label className="search-field">
+              <Search size={17} />
+              <span className="sr-only">
+                {t("Search members or invitations", "البحث عن أعضاء أو دعوات")}
+              </span>
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t(
+                  "Search by name or email…",
+                  "ابحث بالاسم أو البريد…",
+                )}
+              />
+            </label>
+            {tab === "members" ? (
+              <div className="filters compact-filters">
+                <Select
+                  label={t("Role", "الدور")}
+                  value={roleFilter}
+                  onChange={setRoleFilter}
+                  disabled={!integration.connected || integration.roles.length === 0}
+                  options={[
+                    { value: "all", label: t("All roles", "كل الأدوار") },
+                    ...integration.roles.map((r) => ({
+                      value: r.key,
+                      label: r.label,
+                    })),
+                  ]}
+                />
+                <Select
+                  label={t("Department", "القسم")}
+                  value={deptFilter}
+                  onChange={setDeptFilter}
+                  disabled={!integration.connected}
+                  options={[
+                    { value: "all", label: t("All departments", "كل الأقسام") },
+                    ...departments.map((d) => ({ value: d.id, label: d.name })),
+                  ]}
+                />
+                <Select
+                  label={t("Status", "الحالة")}
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  disabled={!integration.connected}
+                  options={[
+                    { value: "all", label: t("All statuses", "كل الحالات") },
+                    { value: "active", label: t("Active", "نشط") },
+                    { value: "suspended", label: t("Suspended", "موقوف") },
+                  ]}
+                />
+              </div>
+            ) : null}
           </div>
-        </div>
-        <div
-          role="tabpanel"
-          id="portal-tab-panel"
-          aria-label={t(
-            tab === "members" ? "Members" : "Pending invitations",
-            tab === "members" ? "الأعضاء" : "الدعوات المعلقة",
-          )}
-        >
+        ) : null}
+
+        <div role="tabpanel" id="portal-tab-panel">
           {tab === "members" ? (
             !integration.connected ? (
               <EmptyTable
                 columns={[
                   t("Member", "العضو"),
                   t("Role", "الدور"),
-                  t("Department", "القسم"),
+                  t("Departments", "الأقسام"),
                   t("Status", "الحالة"),
                   t("Seat", "المقعد"),
-                  t("Joined", "تاريخ الانضمام"),
+                  t("Actions", "الإجراءات"),
                 ]}
                 title={t("Your team will appear here", "سيظهر فريقك هنا")}
-                description={
-                  integration.identity
-                    ? t(
-                        "Select or create an organization to view team members.",
-                        "اختر مؤسسة أو أنشئها لعرض أعضاء الفريق.",
-                      )
-                    : t(
-                        "Sign in with your HIRZEXA Flow account to view team members.",
-                        "سجّل الدخول بحساب هيرزيكسا فلو لعرض أعضاء الفريق.",
-                      )
-                }
               />
             ) : membersLoading ? (
               <DataState state="loading" />
@@ -583,15 +787,15 @@ export default function Team() {
                 description={membersError}
                 retry={() => setDataRefreshTick((n) => n + 1)}
               />
-            ) : members.length === 0 ? (
+            ) : filteredMembers.length === 0 ? (
               <EmptyTable
                 columns={[
                   t("Member", "العضو"),
                   t("Role", "الدور"),
-                  t("Department", "القسم"),
+                  t("Departments", "الأقسام"),
                   t("Status", "الحالة"),
                   t("Seat", "المقعد"),
-                  t("Joined", "تاريخ الانضمام"),
+                  t("Actions", "الإجراءات"),
                 ]}
                 title={t("No matching members", "لا يوجد أعضاء مطابقون")}
                 description={t(
@@ -611,32 +815,276 @@ export default function Team() {
                     <tr>
                       <th scope="col">{t("Member", "العضو")}</th>
                       <th scope="col">{t("Role", "الدور")}</th>
-                      <th scope="col">{t("Department", "القسم")}</th>
+                      <th scope="col">{t("Departments", "الأقسام")}</th>
                       <th scope="col">{t("Status", "الحالة")}</th>
                       <th scope="col">{t("Seat", "المقعد")}</th>
                       <th scope="col">{t("Joined", "تاريخ الانضمام")}</th>
+                      <th scope="col">{t("Actions", "الإجراءات")}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {members.map((member) => (
-                      <tr key={member.membershipId}>
+                    {filteredMembers.map((member) => {
+                      const isSelf = member.userId === integration.identity?.userId;
+                      const isOwner = member.role.toLowerCase() === "owner";
+                      const isBusy = busyId === member.membershipId;
+                      const canEditThisRole =
+                        canUpdateRole &&
+                        !isOwner &&
+                        !isSelf &&
+                        assignableRoleOptions.length > 0;
+                      const canEditThisStatus = canSuspend && !isOwner && !isSelf;
+                      const canRemoveThis = canRemoveMember && !isOwner && !isSelf;
+
+                      return (
+                        <tr key={member.membershipId}>
+                          <td>
+                            <strong>
+                              {member.displayName}{" "}
+                              {isSelf ? (
+                                <Badge variant="success">{t("You", "أنت")}</Badge>
+                              ) : null}
+                            </strong>
+                            <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
+                              <bdi>{member.email}</bdi>
+                            </div>
+                          </td>
+                          <td>
+                            {canEditThisRole ? (
+                              <select
+                                className="inline-select"
+                                aria-label={t(
+                                  `Role for ${member.displayName}`,
+                                  `دور ${member.displayName}`,
+                                )}
+                                value={member.role}
+                                disabled={isBusy}
+                                onChange={(e) =>
+                                  handleRoleChange(member, e.target.value)
+                                }
+                              >
+                                {assignableRoleOptions.map((r) => (
+                                  <option key={r.key} value={r.key}>
+                                    {r.label}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <Badge>{formatRoleBadge(member.role, t)}</Badge>
+                            )}
+                          </td>
+                          <td>
+                            <div className="chip-list">
+                              {member.departmentChips.length > 0 ? (
+                                member.departmentChips.map((chip) => (
+                                  <Badge key={chip.id}>{chip.name}</Badge>
+                                ))
+                              ) : (
+                                <span style={{ color: "var(--muted)" }}>—</span>
+                              )}
+                              {canManageDepartments && departments.length > 0 ? (
+                                <button
+                                  type="button"
+                                  className="button small"
+                                  onClick={() => setDeptAssignMember(member)}
+                                  title={t("Assign departments", "تعيين الأقسام")}
+                                >
+                                  <Pencil size={12} />
+                                </button>
+                              ) : null}
+                            </div>
+                          </td>
+                          <td>
+                            <Badge
+                              variant={
+                                member.status === "active"
+                                  ? "success"
+                                  : member.status === "suspended"
+                                    ? "warning"
+                                    : "default"
+                              }
+                            >
+                              {member.status === "active"
+                                ? t("Active", "نشط")
+                                : member.status === "suspended"
+                                  ? t("Suspended", "موقوف")
+                                  : member.status}
+                            </Badge>
+                          </td>
+                          <td>
+                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                              <Badge
+                                variant={
+                                  member.seatStatus === "assigned"
+                                    ? "success"
+                                    : "default"
+                                }
+                              >
+                                {member.seatStatus === "assigned"
+                                  ? t("Assigned", "مخصص")
+                                  : t("Unassigned", "غير مخصص")}
+                              </Badge>
+                              {canManageSeats && member.status === "active" ? (
+                                <Button
+                                  small
+                                  disabled={isBusy}
+                                  onClick={() => handleSeatToggle(member)}
+                                >
+                                  {member.seatStatus === "assigned"
+                                    ? t("Release", "تحرير")
+                                    : t("Assign", "تخصيص")}
+                                </Button>
+                              ) : null}
+                            </div>
+                          </td>
+                          <td>{formatShortDate(member.joinedAt, locale)}</td>
+                          <td>
+                            <div className="actions">
+                              {canEditThisStatus ? (
+                                <Button
+                                  small
+                                  disabled={isBusy}
+                                  onClick={() => handleToggleSuspend(member)}
+                                >
+                                  {member.status === "suspended"
+                                    ? t("Reactivate", "إعادة تفعيل")
+                                    : t("Suspend", "إيقاف")}
+                                </Button>
+                              ) : null}
+                              {canRemoveThis ? (
+                                <Button
+                                  small
+                                  danger
+                                  disabled={isBusy}
+                                  onClick={() => setRemoveMemberTarget(member)}
+                                >
+                                  <UserMinus size={13} />
+                                  {t("Remove", "إزالة")}
+                                </Button>
+                              ) : null}
+                              {!canEditThisStatus && !canRemoveThis ? (
+                                <span style={{ color: "var(--muted)", fontSize: "0.78rem" }}>
+                                  —
+                                </span>
+                              ) : null}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )
+          ) : tab === "invitations" ? (
+            !integration.connected ? (
+              <EmptyTable
+                columns={[
+                  t("Email", "البريد الإلكتروني"),
+                  t("Role", "الدور"),
+                  t("Invited", "تاريخ الدعوة"),
+                  t("Delivery status", "حالة التسليم"),
+                  t("Actions", "الإجراءات"),
+                ]}
+                title={t("Invitations will appear here", "ستظهر الدعوات هنا")}
+              />
+            ) : !integration.capabilities.canViewPendingInvitations ? (
+              <DataState
+                state="unauthorized"
+                title={t("Admin permission required", "يلزم إذن مسؤول")}
+              />
+            ) : invitationsLoading ? (
+              <DataState state="loading" />
+            ) : invitationsError ? (
+              <DataState
+                state="error"
+                description={invitationsError}
+                retry={() => setDataRefreshTick((n) => n + 1)}
+              />
+            ) : filteredInvitations.length === 0 ? (
+              <EmptyTable
+                columns={[
+                  t("Email", "البريد الإلكتروني"),
+                  t("Role", "الدور"),
+                  t("Invited", "تاريخ الدعوة"),
+                  t("Delivery status", "حالة التسليم"),
+                  t("Actions", "الإجراءات"),
+                ]}
+                title={t("No pending invitations", "لا توجد دعوات معلقة")}
+                description={t(
+                  "Invite team members to send email invitations through HIRZEXA Flow.",
+                  "ادعُ أعضاء الفريق لإرسال دعوات البريد الإلكتروني عبر هيرزيكسا فلو.",
+                )}
+              />
+            ) : (
+              <div
+                className="table-scroll"
+                tabIndex={0}
+                role="region"
+                aria-label={t("Pending invitations", "الدعوات المعلقة")}
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("Email", "البريد الإلكتروني")}</th>
+                      <th scope="col">{t("Role", "الدور")}</th>
+                      <th scope="col">{t("Invited", "تاريخ الدعوة")}</th>
+                      <th scope="col">{t("Delivery status", "حالة التسليم")}</th>
+                      <th scope="col">{t("Actions", "الإجراءات")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredInvitations.map((record) => (
+                      <tr key={record.id}>
                         <td>
-                          <strong>{member.displayName}</strong>
-                          <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
-                            <bdi>{member.email}</bdi>
+                          <bdi>{record.email}</bdi>
+                        </td>
+                        <td>{record.roleLabel}</td>
+                        <td>{formatShortDate(record.invitedAt, locale)}</td>
+                        <td>
+                          <Badge
+                            variant={
+                              record.deliveryStatus === "delivered" ||
+                              record.deliveryStatus === "sent"
+                                ? "success"
+                                : record.deliveryStatus === "bounced" ||
+                                    record.deliveryStatus === "failed"
+                                  ? "danger"
+                                  : "default"
+                            }
+                          >
+                            {formatDeliveryStatus(record.deliveryStatus, t)}
+                          </Badge>
+                          {record.deliveryErrorCode ? (
+                            <div
+                              style={{
+                                fontSize: "0.75rem",
+                                color: "var(--muted)",
+                                marginTop: 4,
+                              }}
+                            >
+                              {record.deliveryErrorCode}
+                            </div>
+                          ) : null}
+                        </td>
+                        <td>
+                          <div className="actions">
+                            <Button
+                              small
+                              disabled={!record.canResend || busyId === record.id}
+                              onClick={() => handleResend(record)}
+                            >
+                              {t("Resend", "إعادة إرسال")}
+                            </Button>
+                            <Button
+                              small
+                              danger
+                              disabled={!record.canRevoke || busyId === record.id}
+                              onClick={() => setRevokeTarget(record)}
+                            >
+                              {t("Revoke", "إلغاء")}
+                            </Button>
                           </div>
                         </td>
-                        <td>
-                          <Badge>{member.role}</Badge>
-                        </td>
-                        <td>
-                          {member.departments.length
-                            ? member.departments.join(", ")
-                            : "—"}
-                        </td>
-                        <td>{member.status}</td>
-                        <td>{member.seatStatus}</td>
-                        <td>{formatShortDate(member.joinedAt, locale)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -644,57 +1092,24 @@ export default function Team() {
               </div>
             )
           ) : !integration.connected ? (
-            <EmptyTable
-              columns={[
-                t("Email", "البريد الإلكتروني"),
-                t("Role", "الدور"),
-                t("Invited", "تاريخ الدعوة"),
-                t("Delivery status", "حالة التسليم"),
-                t("Actions", "الإجراءات"),
-              ]}
-              title={t("Invitations will appear here", "ستظهر الدعوات هنا")}
-              description={
-                integration.identity
-                  ? t(
-                      "Select or create an organization to manage pending invitations.",
-                      "اختر مؤسسة أو أنشئها لإدارة الدعوات المعلقة.",
-                    )
-                  : t(
-                      "Sign in with your HIRZEXA Flow account to view pending invitations and delivery statuses.",
-                      "سجّل الدخول بحساب هيرزيكسا فلو لعرض الدعوات المعلقة وحالات التسليم.",
-                    )
-              }
-            />
-          ) : !integration.capabilities.canViewPendingInvitations ? (
             <DataState
-              state="unauthorized"
-              title={t("Admin permission required", "يلزم إذن مسؤول")}
-              description={t(
-                "Only organization owners and admins can view and manage pending invitations.",
-                "يمكن لمالكي المؤسسة ومسؤوليها فقط عرض وإدارة الدعوات المعلقة.",
-              )}
+              title={t("Sign in to manage departments", "سجّل الدخول لإدارة الأقسام")}
             />
-          ) : invitationsLoading ? (
+          ) : deptsLoading ? (
             <DataState state="loading" />
-          ) : invitationsError ? (
+          ) : deptsError ? (
             <DataState
               state="error"
-              description={invitationsError}
+              description={deptsError}
               retry={() => setDataRefreshTick((n) => n + 1)}
             />
-          ) : filteredInvitations.length === 0 ? (
-            <EmptyTable
-              columns={[
-                t("Email", "البريد الإلكتروني"),
-                t("Role", "الدور"),
-                t("Invited", "تاريخ الدعوة"),
-                t("Delivery status", "حالة التسليم"),
-                t("Actions", "الإجراءات"),
-              ]}
-              title={t("No pending invitations", "لا توجد دعوات معلقة")}
+          ) : departments.length === 0 ? (
+            <DataState
+              state="empty"
+              title={t("No departments yet", "لا توجد أقسام بعد")}
               description={t(
-                "Invite team members to send email invitations through HIRZEXA Flow.",
-                "ادعُ أعضاء الفريق لإرسال دعوات البريد الإلكتروني عبر هيرزيكسا فلو.",
+                "Create departments (e.g. Engineering, Sales, Support) to organize members and filter usage analytics.",
+                "أنشئ أقسامًا (مثل الهندسة والمبيعات والدعم) لتنظيم الأعضاء وتصفية تحليلات الاستخدام.",
               )}
             />
           ) : (
@@ -702,57 +1117,61 @@ export default function Team() {
               className="table-scroll"
               tabIndex={0}
               role="region"
-              aria-label={t("Pending invitations", "الدعوات المعلقة")}
+              aria-label={t("Departments", "الأقسام")}
             >
               <table>
                 <thead>
                   <tr>
-                    <th scope="col">{t("Email", "البريد الإلكتروني")}</th>
-                    <th scope="col">{t("Role", "الدور")}</th>
-                    <th scope="col">{t("Invited", "تاريخ الدعوة")}</th>
-                    <th scope="col">{t("Delivery status", "حالة التسليم")}</th>
+                    <th scope="col">{t("Department", "القسم")}</th>
+                    <th scope="col">{t("Description", "الوصف")}</th>
+                    <th scope="col">{t("Members", "الأعضاء")}</th>
+                    <th scope="col">{t("Created", "تاريخ الإنشاء")}</th>
                     <th scope="col">{t("Actions", "الإجراءات")}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredInvitations.map((record) => (
-                    <tr key={record.id}>
+                  {departments.map((dept) => (
+                    <tr key={dept.id}>
                       <td>
-                        <bdi>{record.email}</bdi>
-                      </td>
-                      <td>{record.roleLabel}</td>
-                      <td>{formatShortDate(record.invitedAt, locale)}</td>
-                      <td>
-                        <Badge>
-                          {formatDeliveryStatus(record.deliveryStatus, t)}
-                        </Badge>
-                        {record.deliveryErrorCode ? (
-                          <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginTop: 4 }}>
-                            {record.deliveryErrorCode}
-                          </div>
-                        ) : null}
-                      </td>
-                      <td>
-                        <div className="actions">
-                          <Button
-                            disabled={
-                              !record.canResend ||
-                              busyInvitationId === record.id
-                            }
-                            onClick={() => handleResend(record)}
-                          >
-                            {t("Resend", "إعادة إرسال")}
-                          </Button>
-                          <Button
-                            disabled={
-                              !record.canRevoke ||
-                              busyInvitationId === record.id
-                            }
-                            onClick={() => setRevokeTarget(record)}
-                          >
-                            {t("Revoke", "إلغاء")}
-                          </Button>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <Building size={15} />
+                          <strong>{dept.name}</strong>
                         </div>
+                      </td>
+                      <td style={{ color: "var(--muted)" }}>
+                        {dept.description || "—"}
+                      </td>
+                      <td>
+                        <Badge>{formatNumber(dept.memberCount, locale)}</Badge>
+                      </td>
+                      <td>{formatShortDate(dept.createdAt, locale)}</td>
+                      <td>
+                        {canManageDepartments ? (
+                          <div className="actions">
+                            <Button
+                              small
+                              onClick={() => {
+                                setDeptName(dept.name);
+                                setDeptDesc(dept.description);
+                                setDeptModal({ mode: "edit", dept });
+                              }}
+                            >
+                              <Pencil size={13} />
+                              {t("Edit", "تعديل")}
+                            </Button>
+                            <Button
+                              small
+                              danger
+                              disabled={busyId === dept.id}
+                              onClick={() => setDeleteDeptTarget(dept)}
+                            >
+                              <Trash2 size={13} />
+                              {t("Delete", "حذف")}
+                            </Button>
+                          </div>
+                        ) : (
+                          "—"
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -761,51 +1180,52 @@ export default function Team() {
             </div>
           )}
         </div>
+
         <div className="table-footer">
           <span>
             {integration.connected
               ? tab === "members"
                 ? t(
-                    `${formatNumber(members.length)} members shown`,
-                    `عرض ${formatNumber(members.length)} أعضاء`,
+                    `${formatNumber(filteredMembers.length, locale)} members shown`,
+                    `عرض ${formatNumber(filteredMembers.length, locale)} أعضاء`,
                   )
-                : t(
-                    `${formatNumber(filteredInvitations.length)} pending invitations`,
-                    `${formatNumber(filteredInvitations.length)} دعوات معلقة`,
-                  )
-              : t("Sign in to view organization records", "سجّل الدخول لعرض سجلات المؤسسة")}
+                : tab === "invitations"
+                  ? t(
+                      `${formatNumber(filteredInvitations.length, locale)} pending invitations`,
+                      `${formatNumber(filteredInvitations.length, locale)} دعوات معلقة`,
+                    )
+                  : t(
+                      `${formatNumber(departments.length, locale)} departments`,
+                      `${formatNumber(departments.length, locale)} أقسام`,
+                    )
+              : t(
+                  "Sign in to view organization records",
+                  "سجّل الدخول لعرض سجلات المؤسسة",
+                )}
           </span>
           <div className="actions">
             {integration.connected ? (
-              <Button onClick={() => setDataRefreshTick((n) => n + 1)}>
+              <Button small onClick={() => setDataRefreshTick((n) => n + 1)}>
                 {t("Refresh", "تحديث")}
               </Button>
             ) : null}
           </div>
         </div>
       </Panel>
+
+      {/* Invite Members Modal */}
       {invite ? (
-        <Modal title={t("Invite your team", "ادعُ فريقك")} onClose={close}>
+        <Modal title={t("Invite your team", "ادعُ فريقك")} onClose={closeInvite}>
           <p className="modal-description">
             {integration.connected && integration.capabilities.canInviteMembers
               ? t(
                   `Invite teammates to ${org?.name || "your organization"}. HIRZEXA Flow delivers invitation emails and verifies recipient identity on acceptance.`,
                   `ادعُ أعضاء فريقك إلى ${org?.name || "مؤسستك"}. يتولى هيرزيكسا فلو إرسال دعوات البريد والتحقق من هوية المستلم عند القبول.`,
                 )
-              : !integration.identity
-                ? t(
-                    "Sign in with your HIRZEXA Flow account to send invitations. You can still check recipient email formatting below.",
-                    "سجّل الدخول بحساب هيرزيكسا فلو لإرسال الدعوات. يمكنك فحص تنسيق عناوين البريد أدناه.",
-                  )
-                : !org
-                  ? t(
-                      "Create or select an organization before sending invitations.",
-                      "أنشئ مؤسسة أو اخترها قبل إرسال الدعوات.",
-                    )
-                  : t(
-                      "Your current organization role does not have permission to invite new members.",
-                      "دورك الحالي في المؤسسة لا يملك صلاحية دعوة أعضاء جدد.",
-                    )}
+              : t(
+                  "Sign in as an organization owner or admin to send invitations.",
+                  "سجّل الدخول كمالك أو مسؤول للمؤسسة لإرسال الدعوات.",
+                )}
           </p>
           <form
             onSubmit={(e) => {
@@ -824,7 +1244,7 @@ export default function Team() {
               onChange={(e) => {
                 setEmails(e.target.value);
                 setReviewed(false);
-                setActionFeedback(null);
+                setFeedback(null);
               }}
               placeholder={t(
                 "One email per line, or separate with commas",
@@ -834,48 +1254,31 @@ export default function Team() {
             />
             <p id="invite-help" className="field-help">
               {t(
-                `Up to ${MAX_DRAFT_RECIPIENTS} unique email addresses per batch. Addresses are normalized and deduplicated before sending.`,
-                `حتى ${MAX_DRAFT_RECIPIENTS} عنوان بريد فريد لكل دفعة. تُنسّق العناوين وتُزال التكرارات قبل الإرسال.`,
+                `Up to ${MAX_DRAFT_RECIPIENTS} unique email addresses per batch.`,
+                `حتى ${MAX_DRAFT_RECIPIENTS} عنوان بريد فريد لكل دفعة.`,
               )}
             </p>
             <Select
               label={t("Organization role", "الدور في المؤسسة")}
               value={effectiveRole || "unavailable"}
-              onChange={(value) => setSelectedRole(value)}
-              disabled={
-                !integration.connected || invitableRoleOptions.length === 0
-              }
+              onChange={setSelectedRole}
+              disabled={!integration.connected || invitableRoleOptions.length === 0}
               options={
                 integration.connected && invitableRoleOptions.length > 0
                   ? invitableRoleOptions.map((role) => ({
                       value: role.key,
                       label: role.label,
                     }))
-                  : [
-                      {
-                        value: "unavailable",
-                        label: !integration.identity
-                          ? t("Sign in to load organization roles", "سجّل الدخول لتحميل الأدوار")
-                          : !org
-                            ? t("Select an organization first", "اختر مؤسسة أولًا")
-                            : t("No invitable roles for your role", "لا توجد أدوار قابلة للدعوة لصلاحيتك"),
-                      },
-                    ]
+                  : [{ value: "unavailable", label: t("Unavailable", "غير متاح") }]
               }
             />
             {reviewed ? (
               <div className="draft-result" role="status">
                 {!parsed.unique.length ? (
-                  t(
-                    "Add at least one email address.",
-                    "أضف عنوان بريد واحدًا على الأقل.",
-                  )
+                  t("Add at least one email address.", "أضف عنوان بريد واحدًا على الأقل.")
                 ) : parsed.invalid.length ? (
                   <>
-                    {t(
-                      "Check these email addresses:",
-                      "تحقق من عناوين البريد التالية:",
-                    )}
+                    {t("Check these email addresses:", "تحقق من عناوين البريد التالية:")}
                     <ul>
                       {parsed.invalid.map((e) => (
                         <li key={e}>
@@ -883,15 +1286,6 @@ export default function Team() {
                         </li>
                       ))}
                     </ul>
-                    {parsed.duplicateCount > 0 ? (
-                      <p className="field-help">
-                        {formatNumber(parsed.duplicateCount)}{" "}
-                        {t(
-                          "duplicate entries removed.",
-                          "عناوين مكررة تمت إزالتها.",
-                        )}
-                      </p>
-                    ) : null}
                   </>
                 ) : parsed.exceedsDraftLimit ? (
                   t(
@@ -900,18 +1294,8 @@ export default function Team() {
                   )
                 ) : (
                   <>
-                    {formatNumber(parsed.valid.length)}{" "}
-                    {t(
-                      "unique email addresses ready to send.",
-                      "عناوين بريد فريدة جاهزة للإرسال.",
-                    )}
-                    {parsed.duplicateCount > 0 ? (
-                      <>
-                        {" "}
-                        ({formatNumber(parsed.duplicateCount)}{" "}
-                        {t("duplicates removed", "تكرارات تمت إزالتها")})
-                      </>
-                    ) : null}
+                    {formatNumber(parsed.valid.length, locale)}{" "}
+                    {t("unique email addresses ready to send.", "عناوين بريد فريدة جاهزة للإرسال.")}
                   </>
                 )}
               </div>
@@ -920,37 +1304,28 @@ export default function Team() {
               <div className="draft-result" role="status">
                 <strong>
                   {t(
-                    `${formatNumber(batchResult.created_count)} invited · ${formatNumber(batchResult.skipped_count)} skipped · ${formatNumber(batchResult.failed_count)} failed`,
-                    `تمت دعوة ${formatNumber(batchResult.created_count)} · تم تجاوز ${formatNumber(batchResult.skipped_count)} · فشل ${formatNumber(batchResult.failed_count)}`,
+                    `${formatNumber(batchResult.created_count, locale)} invited · ${formatNumber(batchResult.skipped_count, locale)} skipped · ${formatNumber(batchResult.failed_count, locale)} failed`,
+                    `تمت دعوة ${formatNumber(batchResult.created_count, locale)} · تم تجاوز ${formatNumber(batchResult.skipped_count, locale)} · فشل ${formatNumber(batchResult.failed_count, locale)}`,
                   )}
                 </strong>
                 <ul>
                   {batchResult.results.map((item) => (
                     <li key={`${item.email}-${item.outcome}`}>
                       <bdi>{item.email}</bdi> — {formatOutcome(item.outcome, t)}
-                      {item.invitation?.delivery_status
-                        ? ` (${formatDeliveryStatus(
-                            item.invitation
-                              .delivery_status as InvitationDeliveryStatus,
-                            t,
-                          )})`
-                        : ""}
                       {item.error_message ? `: ${item.error_message}` : ""}
                     </li>
                   ))}
                 </ul>
               </div>
             ) : null}
-            {actionFeedback ? (
+            {feedback ? (
               <div className="draft-result" role="alert">
-                {actionFeedback}
+                {feedback.text}
               </div>
             ) : null}
             <div className="modal-actions">
-              <Button onClick={close}>{t("Cancel", "إلغاء")}</Button>
-              <Button type="submit">
-                {t("Check addresses", "فحص العناوين")}
-              </Button>
+              <Button onClick={closeInvite}>{t("Cancel", "إلغاء")}</Button>
+              <Button type="submit">{t("Check addresses", "فحص العناوين")}</Button>
               {canSubmitInvitations ? (
                 <Button primary onClick={handleSendInvitations}>
                   {submittingInvite
@@ -964,17 +1339,10 @@ export default function Team() {
               )}
             </div>
           </form>
-          {!integration.connected ? (
-            <Badge>
-              {!integration.identity
-                ? t("Sign in required", "يلزم تسجيل الدخول")
-                : t("Organization required", "يلزم اختيار مؤسسة")}
-            </Badge>
-          ) : !integration.capabilities.canInviteMembers ? (
-            <Badge>{t("Admin permission required", "يلزم إذن مسؤول")}</Badge>
-          ) : null}
         </Modal>
       ) : null}
+
+      {/* Revoke Invitation Modal */}
       {revokeTarget ? (
         <Modal
           title={t("Revoke invitation", "إلغاء الدعوة")}
@@ -982,16 +1350,164 @@ export default function Team() {
         >
           <p className="modal-description">
             {t(
-              `Revoke the pending invitation for ${revokeTarget.email}? The recipient will no longer be able to accept it.`,
-              `هل تريد إلغاء الدعوة المعلقة للبريد ${revokeTarget.email}؟ لن يتمكن المستلم من قبولها بعد الإلغاء.`,
+              `Revoke the pending invitation for ${revokeTarget.email}?`,
+              `هل تريد إلغاء الدعوة المعلقة للبريد ${revokeTarget.email}؟`,
             )}
           </p>
           <div className="modal-actions">
             <Button onClick={() => setRevokeTarget(null)}>
               {t("Cancel", "إلغاء")}
             </Button>
-            <Button primary onClick={handleConfirmRevoke}>
+            <Button primary danger onClick={handleConfirmRevoke}>
               {t("Confirm revoke", "تأكيد الإلغاء")}
+            </Button>
+          </div>
+        </Modal>
+      ) : null}
+
+      {/* Remove Member Confirmation Modal */}
+      {removeMemberTarget ? (
+        <Modal
+          title={t("Remove team member", "إزالة عضو من الفريق")}
+          onClose={() => setRemoveMemberTarget(null)}
+        >
+          <p className="modal-description">
+            {t(
+              `Remove ${removeMemberTarget.displayName} (${removeMemberTarget.email}) from ${org?.name || "this organization"}? Their seat will be released immediately and they will lose access to shared workspace resources.`,
+              `هل تريد إزالة ${removeMemberTarget.displayName} (${removeMemberTarget.email}) من ${org?.name || "هذه المؤسسة"}؟ سيُحرَّر مقعدهم فورًا ويفقدون الوصول إلى موارد مساحة العمل المشتركة.`,
+            )}
+          </p>
+          <div className="modal-actions">
+            <Button onClick={() => setRemoveMemberTarget(null)}>
+              {t("Cancel", "إلغاء")}
+            </Button>
+            <Button primary danger onClick={handleConfirmRemoveMember}>
+              {t("Remove member", "إزالة العضو")}
+            </Button>
+          </div>
+        </Modal>
+      ) : null}
+
+      {/* Assign Member Departments Modal */}
+      {deptAssignMember ? (
+        <Modal
+          title={t(
+            `Departments for ${deptAssignMember.displayName}`,
+            `أقسام ${deptAssignMember.displayName}`,
+          )}
+          onClose={() => setDeptAssignMember(null)}
+        >
+          <p className="modal-description">
+            {t(
+              "Select which departments this teammate belongs to.",
+              "اختر الأقسام التي ينتمي إليها هذا العضو.",
+            )}
+          </p>
+          <div style={{ display: "grid", gap: 8 }}>
+            {departments.map((dept) => {
+              const checked = deptAssignMember.departmentChips.some(
+                (c) => c.id === dept.id,
+              );
+              const busy = busyId === `${deptAssignMember.membershipId}:${dept.id}`;
+              return (
+                <button
+                  key={dept.id}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleToggleMemberDept(deptAssignMember, dept)}
+                  className="org-switcher-item"
+                  aria-selected={checked}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <span>
+                    <strong>{dept.name}</strong>
+                    {dept.description ? <small>{dept.description}</small> : null}
+                  </span>
+                  {checked ? <Check size={16} /> : null}
+                </button>
+              );
+            })}
+          </div>
+          <div className="modal-actions">
+            <Button primary onClick={() => setDeptAssignMember(null)}>
+              {t("Done", "تم")}
+            </Button>
+          </div>
+        </Modal>
+      ) : null}
+
+      {/* Create / Edit Department Modal */}
+      {deptModal ? (
+        <Modal
+          title={
+            deptModal.mode === "create"
+              ? t("Create department", "إنشاء قسم جديد")
+              : t("Edit department", "تعديل القسم")
+          }
+          onClose={() => setDeptModal(null)}
+        >
+          <form onSubmit={handleSaveDepartment} style={{ marginTop: 14 }}>
+            <label className="field-label" htmlFor="dept-name-input">
+              {t("Department name", "اسم القسم")}
+            </label>
+            <input
+              id="dept-name-input"
+              className="modal-input"
+              required
+              minLength={2}
+              maxLength={120}
+              value={deptName}
+              onChange={(e) => setDeptName(e.target.value)}
+              placeholder={t("e.g. Engineering", "مثال: الهندسة")}
+              style={{ marginBottom: 14 }}
+            />
+            <label className="field-label" htmlFor="dept-desc-input">
+              {t("Description (optional)", "الوصف (اختياري)")}
+            </label>
+            <input
+              id="dept-desc-input"
+              className="modal-input"
+              maxLength={320}
+              value={deptDesc}
+              onChange={(e) => setDeptDesc(e.target.value)}
+              placeholder={t("Short summary of this team", "وصف مختصر لهذا القسم")}
+            />
+            <div className="modal-actions">
+              <Button onClick={() => setDeptModal(null)}>
+                {t("Cancel", "إلغاء")}
+              </Button>
+              <Button primary type="submit" disabled={busyId === "dept-modal"}>
+                {deptModal.mode === "create"
+                  ? t("Create", "إنشاء")
+                  : t("Save changes", "حفظ التغييرات")}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      ) : null}
+
+      {/* Delete Department Confirmation Modal */}
+      {deleteDeptTarget ? (
+        <Modal
+          title={t("Delete department", "حذف القسم")}
+          onClose={() => setDeleteDeptTarget(null)}
+        >
+          <p className="modal-description">
+            {t(
+              `Delete "${deleteDeptTarget.name}"? Members will remain in the organization, only the department grouping will be removed.`,
+              `هل تريد حذف قسم "${deleteDeptTarget.name}"؟ سيبقى الأعضاء في المؤسسة ولن يُزال سوى تجميع القسم.`,
+            )}
+          </p>
+          <div className="modal-actions">
+            <Button onClick={() => setDeleteDeptTarget(null)}>
+              {t("Cancel", "إلغاء")}
+            </Button>
+            <Button primary danger onClick={handleConfirmDeleteDept}>
+              {t("Delete department", "حذف القسم")}
             </Button>
           </div>
         </Modal>

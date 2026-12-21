@@ -87,6 +87,21 @@ export interface FlowApiCallResult<T> {
 
 const ALLOWED_FLOW_API_PREFIX = "/api/v1/";
 
+export function extractEdgeGeoHeaders(request: Request): Record<string, string> {
+  const out: Record<string, string> = {};
+  const allow = [
+    "cf-ipcountry",
+    "x-vercel-ip-country",
+    "cf-connecting-ip",
+    "x-forwarded-for",
+  ];
+  for (const name of allow) {
+    const val = request.headers.get(name)?.trim();
+    if (val) out[name] = val;
+  }
+  return out;
+}
+
 export async function flowApiRequest<T>(
   path: string,
   options: {
@@ -94,6 +109,7 @@ export async function flowApiRequest<T>(
     accessToken?: string;
     body?: unknown;
     idempotencyKey?: string;
+    extraHeaders?: Record<string, string>;
     timeoutMs?: number;
   } = {},
 ): Promise<FlowApiCallResult<T>> {
@@ -105,6 +121,7 @@ export async function flowApiRequest<T>(
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Correlation-Id": correlationId,
+    ...(options.extraHeaders || {}),
   };
   if (options.accessToken) {
     headers.Authorization = `Bearer ${options.accessToken}`;
@@ -444,6 +461,7 @@ export async function flowAuthedRequest<T>(
     method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
     body?: unknown;
     idempotencyKey?: string;
+    extraHeaders?: Record<string, string>;
     timeoutMs?: number;
   } = {},
 ): Promise<{
@@ -492,6 +510,130 @@ export async function flowAuthedRequest<T>(
     ...options,
     accessToken: nextSession.access_token,
   });
+  return {
+    result: retried,
+    session: nextSession,
+    refreshed: true,
+    invalidated: retried.status === 401,
+  };
+}
+
+export interface FlowRawCallResult {
+  ok: boolean;
+  status: number;
+  body: ArrayBuffer | null;
+  contentType: string;
+  contentDisposition: string | null;
+  error: { code: string; message: string; correlation_id?: string } | null;
+}
+
+async function fetchFlowRaw(
+  path: string,
+  accessToken: string,
+  timeoutMs = 25000,
+): Promise<FlowRawCallResult> {
+  if (!path.startsWith(ALLOWED_FLOW_API_PREFIX) || path.includes("..")) {
+    throw new Error(`Disallowed Flow API path: ${path}`);
+  }
+  const baseUrl = getFlowApiBaseUrl();
+  const correlationId = randomUUID();
+  try {
+    const response = await fetch(`${baseUrl}${path}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "X-Correlation-Id": correlationId,
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (response.ok) {
+      return {
+        ok: true,
+        status: response.status,
+        body: await response.arrayBuffer(),
+        contentType:
+          response.headers.get("content-type") || "application/octet-stream",
+        contentDisposition: response.headers.get("content-disposition"),
+        error: null,
+      };
+    }
+    const text = await response.text();
+    let envelope: { code?: string; message?: string; correlation_id?: string } | undefined;
+    try {
+      envelope = (JSON.parse(text) as { error?: typeof envelope })?.error;
+    } catch {
+      envelope = undefined;
+    }
+    return {
+      ok: false,
+      status: response.status,
+      body: null,
+      contentType: "application/json",
+      contentDisposition: null,
+      error: {
+        code: envelope?.code || `http_${response.status}`,
+        message: envelope?.message || "Unable to export organization report.",
+        correlation_id: envelope?.correlation_id || correlationId,
+      },
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 503,
+      body: null,
+      contentType: "application/json",
+      contentDisposition: null,
+      error: {
+        code: "upstream_unavailable",
+        message: "HIRZEXA Flow backend is temporarily unreachable.",
+        correlation_id: correlationId,
+      },
+    };
+  }
+}
+
+export async function flowAuthedRawRequest(
+  session: SealedPortalSession,
+  path: string,
+  timeoutMs = 25000,
+): Promise<{
+  result: FlowRawCallResult;
+  session: SealedPortalSession;
+  refreshed: boolean;
+  invalidated: boolean;
+}> {
+  const first = await fetchFlowRaw(path, session.access_token, timeoutMs);
+  if (first.status !== 401) {
+    return { result: first, session, refreshed: false, invalidated: false };
+  }
+  const refresh = await flowApiRequest<{
+    access_token: string;
+    refresh_token: string;
+    expires_in: number;
+    user: PortalSessionUser;
+  }>("/api/v1/auth/portal/session/refresh", {
+    method: "POST",
+    body: {
+      refresh_token: session.refresh_token,
+      session_fingerprint: session.session_fingerprint,
+    },
+  });
+  if (
+    !refresh.ok ||
+    !refresh.data ||
+    !isValidPortalAccessToken(refresh.data.access_token)
+  ) {
+    return { result: first, session, refreshed: false, invalidated: true };
+  }
+  const nextSession: SealedPortalSession = {
+    access_token: refresh.data.access_token,
+    refresh_token: refresh.data.refresh_token,
+    session_fingerprint: session.session_fingerprint,
+    expires_at_ms: Date.now() + refresh.data.expires_in * 1000,
+    user: refresh.data.user,
+  };
+  const retried = await fetchFlowRaw(path, nextSession.access_token, timeoutMs);
   return {
     result: retried,
     session: nextSession,

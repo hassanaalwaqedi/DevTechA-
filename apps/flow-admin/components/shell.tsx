@@ -42,6 +42,7 @@ import type {
   FlowCapabilities,
   FlowEntitlementSummary,
   FlowIdentity,
+  FlowOrganizationPolicy,
   FlowOrganizationSummary,
   FlowRoleOption,
 } from "@/lib/integration/types";
@@ -131,6 +132,8 @@ export function PortalShell({
   const [entitlement, setEntitlement] = useState<FlowEntitlementSummary | null>(
     null,
   );
+  const [policy, setPolicy] = useState<FlowOrganizationPolicy | null>(null);
+  const [myPermissions, setMyPermissions] = useState<string[]>([]);
   const [capabilities, setCapabilities] =
     useState<FlowCapabilities>(initialCapabilities);
   const [roles, setRoles] = useState<FlowRoleOption[]>([]);
@@ -182,6 +185,8 @@ export function PortalShell({
       setActiveOrgId(null);
       setActiveOrganization(null);
       setEntitlement(null);
+      setPolicy(null);
+      setMyPermissions([]);
       setCapabilities(EMPTY_CAPABILITIES);
       setRoles([]);
       setInvitableRoles([]);
@@ -255,7 +260,9 @@ export function PortalShell({
     setCapabilities(EMPTY_CAPABILITIES);
     setRoles([]);
     setInvitableRoles([]);
+    setMyPermissions([]);
     setEntitlement(null);
+    setPolicy(null);
     setStatus("loading");
 
     async function loadOrgContext(targetOrgId: string) {
@@ -275,8 +282,10 @@ export function PortalShell({
       setCapabilities(res.data.capabilities);
       setRoles(res.data.roles);
       setInvitableRoles(res.data.invitableRoles);
+      setMyPermissions(res.data.myPermissions);
       setAllowedSections(res.data.allowedSections);
       setEntitlement(res.data.entitlement);
+      setPolicy(res.data.policy);
       setStatus("connected");
       setErrorMessage(null);
     }
@@ -355,6 +364,8 @@ export function PortalShell({
     organizations,
     activeOrganization,
     entitlement,
+    policy,
+    myPermissions,
     capabilities,
     roles,
     invitableRoles,
@@ -367,6 +378,7 @@ export function PortalShell({
       setCreateOrgOpen(true);
     },
     refreshWorkspace: () => setRefreshTick((n) => n + 1),
+    setPolicyLocal: (next) => setPolicy(next),
   };
 
   useEffect(() => {
@@ -754,14 +766,12 @@ export function PortalShell({
               </div>
             </div>
             <div className="topbar-actions">
-              <span className="connection-label">
-                <span />
-                {identity
-                  ? activeOrganization
-                    ? t("Connected", "متصل")
-                    : t("Signed in", "تم تسجيل الدخول")
-                  : t("Not connected", "غير متصل")}
-              </span>
+              {status === "error" ? (
+                <span className="connection-label is-warn">
+                  <span />
+                  {t("Sync issue", "مشكلة مزامنة")}
+                </span>
+              ) : null}
               <button
                 className="icon-button"
                 onClick={toggleTheme}

@@ -1,121 +1,266 @@
 "use client";
-import { FileText, LockKeyhole, ShieldCheck } from "lucide-react";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  ExternalLink,
+  FileCheck2,
+  Lock,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
+import { updateOrganizationPolicy } from "@/lib/integration/bff-adapter";
 import { usePortal } from "../context";
-import { Badge, DataState, PageHeading, Panel, UnavailableButton } from "../ui";
+import { formatNumber } from "../format";
+import { Badge, Button, PageHeading, Panel, SwitchToggle } from "../ui";
 
 export default function Privacy() {
-  const { t, locale } = usePortal();
+  const { t, locale, integration } = usePortal();
+  const org = integration.activeOrganization;
+  const policy = integration.policy;
+  const canUpdatePolicy = integration.myPermissions.includes("policies:update");
+
+  const [savingToggle, setSavingToggle] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    text: string;
+    isError?: boolean;
+  } | null>(null);
+
+  const sectionHref = (path: string) =>
+    org?.slug ? `/orgs/${org.slug}${path}` : path;
+
+  async function handleToggleExternalSharing(next: boolean) {
+    if (!org?.id || !canUpdatePolicy) return;
+    setSavingToggle(true);
+    setFeedback(null);
+    const res = await updateOrganizationPolicy(org.id, {
+      allow_external_meeting_sharing: next,
+    });
+    setSavingToggle(false);
+    if (!res.ok) {
+      setFeedback({ text: res.error.message, isError: true });
+      return;
+    }
+    integration.setPolicyLocal(res.data);
+    setFeedback({
+      text: next
+        ? t(
+            "External meeting note sharing enabled.",
+            "تم تفعيل المشاركة الخارجية لملاحظات الاجتماعات.",
+          )
+        : t(
+            "External meeting note sharing disabled.",
+            "تم تعطيل المشاركة الخارجية لملاحظات الاجتماعات.",
+          ),
+    });
+  }
+
   return (
     <>
       <PageHeading
-        title={t("Privacy", "الخصوصية")}
+        title={t("Privacy & Data Governance", "الخصوصية وحوكمة البيانات")}
         description={t(
-          "Understand your data, policies and organization controls.",
-          "تعرّف على بياناتك وسياساتك وضوابط مؤسستك.",
+          "Live privacy guarantees, data boundaries, and legal commitments for your organization.",
+          "ضمانات الخصوصية المباشرة وحدود البيانات والالتزامات القانونية لمؤسستك.",
         )}
       />
-      <div className="notice">
-        <ShieldCheck size={22} />
-        <div>
-          <strong>
-            {t("Administrative visibility has limits", "للرؤية الإدارية حدود")}
-          </strong>
-          <p>
-            {t(
-              "Usage reporting does not expose private emails, dictated text, recordings or meeting transcripts.",
-              "لا تكشف تقارير الاستخدام الرسائل الخاصة أو النصوص المُملاة أو التسجيلات أو نصوص الاجتماعات.",
-            )}
-          </p>
+
+      {feedback ? (
+        <div
+          className={`toast-banner${feedback.isError ? " is-error" : ""}`}
+          role={feedback.isError ? "alert" : "status"}
+        >
+          <span>{feedback.text}</span>
+          <Button small onClick={() => setFeedback(null)}>
+            {t("Dismiss", "إغلاق")}
+          </Button>
         </div>
-      </div>
-      <div className="two-columns">
-        {[
-          {
-            title: t("Privacy Policy", "سياسة الخصوصية"),
-            text: t(
-              "Read how HIRZEXA describes its data practices.",
-              "اطّلع على ممارسات البيانات لدى هيرزيكسا.",
-            ),
-            path: "privacy",
-          },
-          {
-            title: t("Terms of Service", "شروط الخدمة"),
-            text: t(
-              "Review the official terms for HIRZEXA Flow.",
-              "راجع الشروط الرسمية لهيرزيكسا فلو.",
-            ),
-            path: "terms",
-          },
-        ].map((item) => (
-          <Panel key={item.path}>
-            <div className="legal-card">
-              <FileText size={23} />
-              <h2>{item.title}</h2>
-              <p>{item.text}</p>
-              <a
-                className="button"
-                href={`https://hirzexa.com/${item.path}?lang=${locale}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t("Read document", "قراءة المستند")}
-                <span className="sr-only">
-                  {t(" (opens in a new tab)", " (يفتح في علامة تبويب جديدة)")}
-                </span>
-              </a>
-            </div>
-          </Panel>
-        ))}
-      </div>
-      <Panel title={t("Organization data controls", "ضوابط بيانات المؤسسة")}>
+      ) : null}
+
+      <Panel
+        title={t("Active organization privacy policy", "سياسة خصوصية المؤسسة النشطة")}
+        description={t(
+          "Live security and privacy settings enforced across every member's desktop app.",
+          "إعدادات الأمان والخصوصية المطبّقة مباشرة على تطبيق سطح المكتب لكل عضو.",
+        )}
+        action={
+          policy ? (
+            <Badge variant="success">
+              {t(`Policy v${policy.policyVersion}`, `السياسة v${policy.policyVersion}`)}
+            </Badge>
+          ) : undefined
+        }
+      >
         <div className="setting-rows">
-          {[
-            [
-              "Data requests",
-              "طلبات البيانات",
-              "Supported request workflows will appear after connection.",
-              "ستظهر إجراءات الطلبات المدعومة بعد الاتصال.",
-            ],
-            [
-              "Retention policy",
-              "سياسة الاحتفاظ",
-              "The effective organization policy is not connected.",
-              "سياسة المؤسسة الفعلية غير متصلة.",
-            ],
-            [
-              "Organization privacy settings",
-              "إعدادات خصوصية المؤسسة",
-              "No privacy setting can be changed from this shell.",
-              "لا يمكن تغيير أي إعداد خصوصية من هذه الواجهة حاليًا.",
-            ],
-          ].map(([en, ar, subEn, subAr]) => (
-            <div key={en} className="setting-row">
-              <div>
-                <h3>{t(en, ar)}</h3>
-                <p>{t(subEn, subAr)}</p>
-              </div>
-              <UnavailableButton>
-                <LockKeyhole size={14} />
-                {t("Unavailable", "غير متاح")}
-              </UnavailableButton>
+          <div className="setting-row">
+            <div>
+              <h3>{t("Zero Data Training", "عدم التدريب على البيانات")}</h3>
+              <p>
+                {t(
+                  "Audio, dictated text, and meeting notes from your organization are permanently excluded from AI model training.",
+                  "تُستبعد الصوتيات والنصوص المُملاة وملاحظات اجتماعات مؤسستك بشكل دائم من تدريب نماذج الذكاء الاصطناعي.",
+                )}
+              </p>
             </div>
-          ))}
+            <Badge variant="success">
+              <Lock size={12} />
+              {t("Always enforced", "مُفعّل دائمًا")}
+            </Badge>
+          </div>
+
+          <div className="setting-row">
+            <div>
+              <h3>
+                {t(
+                  "External meeting note sharing",
+                  "المشاركة الخارجية لملاحظات الاجتماعات",
+                )}
+              </h3>
+              <p>
+                {t(
+                  "Allows team members to create public share links or email shared notes to external recipients.",
+                  "يتيح لأعضاء الفريق إنشاء روابط مشاركة عامة أو إرسال ملاحظات بالبريد لمستلمين خارجيين.",
+                )}
+              </p>
+            </div>
+            {policy ? (
+              canUpdatePolicy ? (
+                <SwitchToggle
+                  checked={policy.allowExternalMeetingSharing}
+                  disabled={savingToggle}
+                  onChange={handleToggleExternalSharing}
+                  label={t(
+                    "Allow external meeting sharing",
+                    "السماح بالمشاركة الخارجية لملاحظات الاجتماعات",
+                  )}
+                />
+              ) : (
+                <Badge
+                  variant={policy.allowExternalMeetingSharing ? "success" : "warning"}
+                >
+                  {policy.allowExternalMeetingSharing
+                    ? t("Allowed", "مسموح")
+                    : t("Restricted", "مقيّد")}
+                </Badge>
+              )
+            ) : (
+              <Badge>{t("Sign in to view", "سجّل الدخول للعرض")}</Badge>
+            )}
+          </div>
+
+          <div className="setting-row">
+            <div>
+              <h3>{t("Audit log retention", "مدة حفظ سجلات التدقيق")}</h3>
+              <p>
+                {t(
+                  "Administrative security events are retained and exportable as CSV or JSON.",
+                  "تُحفظ أحداث الأمان الإدارية وتبقى قابلة للتصدير بصيغة CSV أو JSON.",
+                )}
+              </p>
+            </div>
+            <div className="actions">
+              <Badge>
+                {policy
+                  ? t(
+                      `${formatNumber(policy.auditRetentionDays, locale)} days`,
+                      `${formatNumber(policy.auditRetentionDays, locale)} يومًا`,
+                    )
+                  : "—"}
+              </Badge>
+              <Link className="text-link" href={sectionHref("/settings")}>
+                {t("Configure", "تعديل")}
+              </Link>
+            </div>
+          </div>
+
+          <div className="setting-row">
+            <div>
+              <h3>{t("Personal workspace isolation", "عزل المساحة الشخصية")}</h3>
+              <p>
+                {t(
+                  "Organization admins can only view aggregate usage counts and audit metadata. Personal dictations, private transcripts, and raw audio are never visible in this portal.",
+                  "يطلع مسؤولو المؤسسة فقط على إحصاءات الاستخدام المجمّعة وبيانات التدقيق الوصفية. لا تظهر الإملاءات الشخصية أو النصوص الخاصة أو الصوت الخام أبدًا في هذه البوابة.",
+                )}
+              </p>
+            </div>
+            <Badge variant="success">
+              {t("Isolated by design", "معزول بالتصميم")}
+            </Badge>
+          </div>
         </div>
       </Panel>
-      <Panel
-        title={t("Legal documents", "المستندات القانونية")}
-        action={<Badge>{t("Verification required", "يلزم التحقق")}</Badge>}
-      >
-        <DataState
-          title={t(
-            "No verified organization agreements connected",
-            "لم تُربط اتفاقيات مؤسسة موثقة",
+
+      <div className="two-columns">
+        <Panel className="legal-card">
+          <ShieldCheck size={24} />
+          <h2>{t("Privacy Policy", "سياسة الخصوصية")}</h2>
+          <p>
+            {t(
+              "How HIRZEXA Flow handles account data, voice processing, retention, and sub-processors.",
+              "كيف تتعامل هيرزيكسا فلو مع بيانات الحساب ومعالجة الصوت والاحتفاظ ومقدمي الخدمة.",
+            )}
+          </p>
+          <a
+            className="button"
+            href="https://hirzexa.com/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("Open Privacy Policy", "فتح سياسة الخصوصية")}
+            <ExternalLink size={14} />
+          </a>
+        </Panel>
+
+        <Panel className="legal-card">
+          <FileCheck2 size={24} />
+          <h2>{t("Terms of Service & Security", "شروط الخدمة والأمان")}</h2>
+          <p>
+            {t(
+              "Service terms, billing policies, encryption standards, and organizational responsibilities.",
+              "شروط الخدمة وسياسات الفوترة ومعايير التشفير ومسؤوليات المؤسسة.",
+            )}
+          </p>
+          <div className="actions">
+            <a
+              className="button"
+              href="https://hirzexa.com/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("Terms", "الشروط")}
+              <ExternalLink size={14} />
+            </a>
+            <a
+              className="button"
+              href="https://hirzexa.com/security"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("Security", "الأمان")}
+              <ExternalLink size={14} />
+            </a>
+          </div>
+        </Panel>
+      </div>
+
+      <Panel className="legal-card">
+        <Trash2 size={22} />
+        <h2>{t("Account & Data Deletion", "حذف الحساب والبيانات")}</h2>
+        <p>
+          {t(
+            "Members and workspace owners can request account or workspace data deletion at any time in accordance with our privacy commitments.",
+            "يمكن للأعضاء ومالكي مساحات العمل طلب حذف الحساب أو بيانات مساحة العمل في أي وقت وفقًا لالتزامات الخصوصية لدينا.",
           )}
-          description={t(
-            "Only approved, applicable legal documents will be listed. No compliance certifications are claimed here.",
-            "ستُدرج المستندات القانونية المعتمدة والمنطبقة فقط. لا يتم الادعاء بأي شهادات امتثال هنا.",
-          )}
-        />
+        </p>
+        <a
+          className="button"
+          href="https://hirzexa.com/account-deletion"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("Open account deletion page", "فتح صفحة حذف الحساب")}
+          <ExternalLink size={14} />
+        </a>
       </Panel>
     </>
   );
