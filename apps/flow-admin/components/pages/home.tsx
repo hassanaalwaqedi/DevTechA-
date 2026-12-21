@@ -310,7 +310,7 @@ export default function Home() {
               </strong>
             </div>
           </div>
-          {!integration.connected ? (
+          {!integration.identity ? (
             <div className="chart-placeholder">
               <DataState
                 compact
@@ -321,7 +321,7 @@ export default function Home() {
                 )}
               />
             </div>
-          ) : usageLoading ? (
+          ) : !integration.connected || usageLoading ? (
             <DataState state="loading" />
           ) : (
             <ActivityChart series={usage?.dailySeries || []} compact />
@@ -442,12 +442,12 @@ export default function Home() {
             </Link>
           }
         >
-          {!integration.connected ? (
+          {!integration.identity ? (
             <DataState
               compact
               title={t("Sign in to view audit events", "سجّل الدخول لعرض أحداث التدقيق")}
             />
-          ) : auditLoading ? (
+          ) : !integration.connected || auditLoading ? (
             <DataState state="loading" />
           ) : recentAudit.length === 0 ? (
             <div style={{ padding: "18px 24px", color: "var(--muted)", fontSize: "0.85rem" }}>

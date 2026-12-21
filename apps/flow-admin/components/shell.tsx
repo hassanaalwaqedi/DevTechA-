@@ -121,6 +121,8 @@ export function PortalShell({
   const [status, setStatus] = useState<ContractConnectionStatus>(
     initialIdentity ? "loading" : "disconnected",
   );
+  const loadedContextOrgIdRef = useRef<string | null>(null);
+  const bootstrappedUserIdRef = useRef<string | null>(null);
   const [teamsEnabled, setTeamsEnabled] = useState(false);
   const [emailDeliveryConfigured, setEmailDeliveryConfigured] = useState(false);
   const [organizations, setOrganizations] = useState<FlowOrganizationSummary[]>(
@@ -176,10 +178,18 @@ export function PortalShell({
         ? t("Invitation", "دعوة")
         : t(current.en, current.ar);
 
-  // Sync server-provided identity changes on router.refresh()
+  // Sync server-provided identity changes on router.refresh() using value equality
+  // so soft navigation never creates a spurious new identity reference or loading deadlock.
+  const initialUserId = initialIdentity?.userId ?? null;
+  const initialEmail = initialIdentity?.email ?? null;
+  const initialDisplayName = initialIdentity?.displayName ?? null;
+  const identityUserId = identity?.userId ?? null;
+
   useEffect(() => {
-    setIdentity(initialIdentity);
-    if (!initialIdentity) {
+    if (!initialUserId) {
+      bootstrappedUserIdRef.current = null;
+      loadedContextOrgIdRef.current = null;
+      setIdentity(null);
       setStatus("disconnected");
       setOrganizations([]);
       setActiveOrgId(null);
@@ -191,15 +201,39 @@ export function PortalShell({
       setRoles([]);
       setInvitableRoles([]);
       setErrorMessage(null);
+      return;
     }
-  }, [initialIdentity]);
+    setIdentity((prev) => {
+      if (
+        prev &&
+        prev.userId === initialUserId &&
+        prev.email === initialEmail &&
+        prev.displayName === initialDisplayName
+      ) {
+        return prev;
+      }
+      return {
+        userId: initialUserId,
+        email: initialEmail || "",
+        emailVerified: true,
+        displayName: initialDisplayName,
+      };
+    });
+  }, [initialUserId, initialEmail, initialDisplayName]);
 
-  // Bootstrap organizations & capabilities strictly when authenticated with admin-eligible shell mode
+  // Bootstrap organizations & capabilities once per signed-in user (or manual refreshTick)
   useEffect(() => {
-    if (!identity || initialShellMode === "member_only") return;
+    if (!identityUserId || initialShellMode === "member_only") return;
     const controller = new AbortController();
     let cancelled = false;
-    setStatus("loading");
+
+    const alreadyLoadedSameUser =
+      bootstrappedUserIdRef.current === identityUserId &&
+      loadedContextOrgIdRef.current !== null &&
+      loadedContextOrgIdRef.current === activeOrgId;
+    if (!alreadyLoadedSameUser) {
+      setStatus("loading");
+    }
     setErrorMessage(null);
 
     async function loadWorkspace() {
@@ -207,6 +241,8 @@ export function PortalShell({
       if (cancelled) return;
       if (!boot.ok) {
         if (boot.error.code === "UNAUTHENTICATED") {
+          bootstrappedUserIdRef.current = null;
+          loadedContextOrgIdRef.current = null;
           setIdentity(null);
           setStatus("disconnected");
         } else {
@@ -216,14 +252,18 @@ export function PortalShell({
         return;
       }
 
+      bootstrappedUserIdRef.current = identityUserId;
       setTeamsEnabled(boot.data.teamsEnabled);
       setEmailDeliveryConfigured(boot.data.emailDeliveryConfigured);
       setOrganizations(boot.data.organizations);
 
       if (!boot.data.teamsEnabled || boot.data.organizations.length === 0) {
+        loadedContextOrgIdRef.current = null;
         setActiveOrgId(null);
         setActiveOrganization(null);
         setEntitlement(null);
+        setPolicy(null);
+        setMyPermissions([]);
         setCapabilities(EMPTY_CAPABILITIES);
         setRoles([]);
         setInvitableRoles([]);
@@ -238,8 +278,15 @@ export function PortalShell({
         ? boot.data.organizations.find((o) => o.id === activeOrgId)
         : null;
       const byActive = boot.data.organizations.find((o) => o.isActiveContext);
-      const chosen = bySlug || byCurrent || byActive || boot.data.organizations[0];
-      setActiveOrgId(chosen.id);
+      const chosen =
+        bySlug || byCurrent || byActive || boot.data.organizations[0];
+
+      if (chosen.id === activeOrgId && loadedContextOrgIdRef.current === chosen.id) {
+        // Context for this org is already loaded; ensure status never strands in "loading".
+        setStatus("connected");
+      } else {
+        setActiveOrgId(chosen.id);
+      }
     }
 
     void loadWorkspace();
@@ -248,28 +295,42 @@ export function PortalShell({
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity, refreshTick, activeOrgSlug]);
+  }, [identityUserId, refreshTick]);
 
-  // Load authoritative organization context, RBAC roles, and entitlements on org switch
+  // Sync URL org slug switches smoothly without re-bootstrapping the whole workspace
   useEffect(() => {
-    if (!identity || !activeOrgId) return;
+    if (!activeOrgSlug || organizations.length === 0) return;
+    const matched = organizations.find((o) => o.slug === activeOrgSlug);
+    if (matched && matched.id !== activeOrgId) {
+      setActiveOrgId(matched.id);
+    }
+  }, [activeOrgSlug, organizations, activeOrgId]);
+
+  // Load authoritative organization context, RBAC roles, entitlements, and policy on org switch
+  useEffect(() => {
+    if (!identityUserId || !activeOrgId) return;
     const controller = new AbortController();
     let cancelled = false;
 
-    // Immediately clear prior org permissions/roles to prevent cross-tenant flash
-    setCapabilities(EMPTY_CAPABILITIES);
-    setRoles([]);
-    setInvitableRoles([]);
-    setMyPermissions([]);
-    setEntitlement(null);
-    setPolicy(null);
-    setStatus("loading");
+    const switchingOrg = loadedContextOrgIdRef.current !== activeOrgId;
+    if (switchingOrg) {
+      // Immediately clear prior org permissions/roles to prevent cross-tenant flash
+      setCapabilities(EMPTY_CAPABILITIES);
+      setRoles([]);
+      setInvitableRoles([]);
+      setMyPermissions([]);
+      setEntitlement(null);
+      setPolicy(null);
+      setStatus("loading");
+    }
 
     async function loadOrgContext(targetOrgId: string) {
       const res = await fetchOrganizationContext(targetOrgId, controller.signal);
       if (cancelled) return;
       if (!res.ok) {
         if (res.error.code === "UNAUTHENTICATED") {
+          bootstrappedUserIdRef.current = null;
+          loadedContextOrgIdRef.current = null;
           setIdentity(null);
           setStatus("disconnected");
         } else {
@@ -278,6 +339,7 @@ export function PortalShell({
         }
         return;
       }
+      loadedContextOrgIdRef.current = targetOrgId;
       setActiveOrganization(res.data.organization);
       setCapabilities(res.data.capabilities);
       setRoles(res.data.roles);
@@ -295,7 +357,7 @@ export function PortalShell({
       cancelled = true;
       controller.abort();
     };
-  }, [identity, activeOrgId, refreshTick]);
+  }, [identityUserId, activeOrgId, refreshTick]);
 
   const handleSelectOrganization = useCallback(
     (organizationId: string) => {

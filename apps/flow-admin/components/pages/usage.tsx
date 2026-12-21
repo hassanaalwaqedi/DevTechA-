@@ -381,7 +381,7 @@ export default function Usage() {
               : t("Team Members", "أعضاء الفريق")
         }
       >
-        {!integration.connected ? (
+        {!integration.identity ? (
           <Panel>
             <DataState
               title={t("Sign in to view live usage", "سجّل الدخول لعرض الاستخدام المباشر")}
@@ -390,6 +390,18 @@ export default function Usage() {
                 "تظهر إحصاءات الإملاء والاجتماعات ولوحة صدارة الفريق بعد ربط مؤسستك.",
               )}
             />
+          </Panel>
+        ) : integration.status === "error" ? (
+          <Panel>
+            <DataState
+              state="error"
+              description={integration.errorMessage || undefined}
+              retry={integration.refreshWorkspace}
+            />
+          </Panel>
+        ) : !integration.connected ? (
+          <Panel>
+            <DataState state="loading" />
           </Panel>
         ) : tab === "overview" ? (
           usageLoading ? (

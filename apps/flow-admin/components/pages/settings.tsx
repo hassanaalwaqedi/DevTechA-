@@ -257,11 +257,23 @@ export default function Settings() {
         </div>
       ) : null}
 
-      {!integration.connected || !org ? (
+      {!integration.identity ? (
         <Panel>
           <DataState
             title={t("Sign in to configure settings", "سجّل الدخول لإدارة الإعدادات")}
           />
+        </Panel>
+      ) : integration.status === "error" ? (
+        <Panel>
+          <DataState
+            state="error"
+            description={integration.errorMessage || undefined}
+            retry={integration.refreshWorkspace}
+          />
+        </Panel>
+      ) : !integration.connected || !org ? (
+        <Panel>
+          <DataState state="loading" />
         </Panel>
       ) : (
         <div className="settings-layout">

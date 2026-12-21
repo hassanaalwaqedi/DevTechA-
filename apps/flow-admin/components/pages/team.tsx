@@ -767,7 +767,7 @@ export default function Team() {
 
         <div role="tabpanel" id="portal-tab-panel">
           {tab === "members" ? (
-            !integration.connected ? (
+            !integration.identity ? (
               <EmptyTable
                 columns={[
                   t("Member", "العضو"),
@@ -779,7 +779,7 @@ export default function Team() {
                 ]}
                 title={t("Your team will appear here", "سيظهر فريقك هنا")}
               />
-            ) : membersLoading ? (
+            ) : !integration.connected || membersLoading ? (
               <DataState state="loading" />
             ) : membersError ? (
               <DataState
@@ -976,7 +976,7 @@ export default function Team() {
               </div>
             )
           ) : tab === "invitations" ? (
-            !integration.connected ? (
+            !integration.identity ? (
               <EmptyTable
                 columns={[
                   t("Email", "البريد الإلكتروني"),
@@ -987,6 +987,8 @@ export default function Team() {
                 ]}
                 title={t("Invitations will appear here", "ستظهر الدعوات هنا")}
               />
+            ) : !integration.connected ? (
+              <DataState state="loading" />
             ) : !integration.capabilities.canViewPendingInvitations ? (
               <DataState
                 state="unauthorized"
@@ -1091,11 +1093,11 @@ export default function Team() {
                 </table>
               </div>
             )
-          ) : !integration.connected ? (
+          ) : !integration.identity ? (
             <DataState
               title={t("Sign in to manage departments", "سجّل الدخول لإدارة الأقسام")}
             />
-          ) : deptsLoading ? (
+          ) : !integration.connected || deptsLoading ? (
             <DataState state="loading" />
           ) : deptsError ? (
             <DataState

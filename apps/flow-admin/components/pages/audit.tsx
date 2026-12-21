@@ -239,7 +239,7 @@ export default function Audit() {
           </div>
         </div>
 
-        {!integration.connected ? (
+        {!integration.identity ? (
           <EmptyTable
             columns={[
               t("Timestamp", "الوقت"),
@@ -254,7 +254,13 @@ export default function Audit() {
               "ستظهر الأحداث الأمنية والإدارية هنا بعد ربط مؤسستك.",
             )}
           />
-        ) : loading ? (
+        ) : integration.status === "error" ? (
+          <DataState
+            state="error"
+            description={integration.errorMessage || undefined}
+            retry={integration.refreshWorkspace}
+          />
+        ) : !integration.connected || loading ? (
           <DataState state="loading" />
         ) : error ? (
           <DataState
