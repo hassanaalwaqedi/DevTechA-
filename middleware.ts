@@ -32,6 +32,23 @@ export function middleware(request: NextRequest) {
     return NextResponse.next({ request: { headers } });
   }
   if (isCorporateAdminPath(request.nextUrl.pathname)) return refreshSupabaseSession(request);
+
+  const pathname = request.nextUrl.pathname;
+  const isArabicPrefix = pathname === "/ar" || pathname.startsWith("/ar/");
+  if (isArabicPrefix) {
+    const strippedPath = pathname === "/ar" ? "/" : pathname.slice(3);
+    if (!isFlowAdminPath(strippedPath) && !isCorporateAdminPath(strippedPath) && !strippedPath.startsWith("/api/") && !strippedPath.startsWith("/intern/")) {
+      const requestHeaders = new Headers(request.headers);
+      requestHeaders.set("x-flow-locale", "ar");
+      const rewriteUrl = new URL(strippedPath, request.url);
+      request.nextUrl.searchParams.forEach((val, key) => rewriteUrl.searchParams.set(key, val));
+      rewriteUrl.searchParams.set("lang", "ar");
+      const response = NextResponse.rewrite(rewriteUrl, { request: { headers: requestHeaders } });
+      response.cookies.set("devtech_locale", "ar", { path: "/", sameSite: "lax", maxAge: 31536000 });
+      return response;
+    }
+  }
+
   const requested = request.nextUrl.searchParams.get("lang");
   const locale = requested === "ar" || requested === "en" ? requested : request.cookies.get("devtech_locale")?.value === "ar" ? "ar" : "en";
   const requestHeaders = new Headers(request.headers);

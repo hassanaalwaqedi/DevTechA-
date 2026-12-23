@@ -1,15 +1,15 @@
 /** Public release configuration for HIRZEXA Flow website. */
 export const FLOW_WINDOWS_RELEASE = {
-  version: "0.1.2",
+  version: "0.1.4",
   channel: "Stable",
-  fileName: "HirzexaFlow-Setup-0.1.2.exe",
-  sizeLabel: "60.5 MB",
-  sha256: "12b14b9e6af4829246de4eec4c1f85dad96e75e7d0264984e9defe3b8a967a05",
+  fileName: "HirzexaFlow-Setup-0.1.4.exe",
+  sizeLabel: "61.3 MB",
+  sha256: "b8aa693ed627b72c13db18b3ab9d72234d3f221922f7570d2bce47733aab8fd3",
   downloadPath: "/download/windows",
   microsoftStoreId: "9N6NHN4CH5ST",
   microsoftStoreUrl: "https://apps.microsoft.com/detail/9N6NHN4CH5ST",
   releaseUrl:
-    "https://github.com/HIRZEXA/hirzexa-flow-releases/releases/download/v0.1.2/HirzexaFlow-Setup-0.1.2.exe",
+    "https://github.com/HIRZEXA/hirzexa-flow-releases/releases/download/v0.1.4/HirzexaFlow-Setup-0.1.4.exe",
 } as const;
 
 export const FLOW_RELEASE = {
@@ -32,10 +32,10 @@ export const FLOW_PLANS = [
     monthlyUsd: 0,
     annualMonthlyUsd: 0,
     annualTotalUsd: 0,
-    en: "Start dictating in Arabic and 100+ languages — free forever.",
-    ar: "ابدأ الإملاء بالعربية وأكثر من ١٠٠ لغة — مجانًا للأبد.",
-    quotaEn: "10 min/day · 120 min/month · 250 dictionary terms",
-    quotaAr: "١٠ دقائق/يوم · ١٢٠ دقيقة/شهر · ٢٥٠ مصطلح قاموس",
+    en: "Instant <50ms AI dictation in Arabic & 100+ languages plus basic Notetaker — free forever.",
+    ar: "إملاء صوتي فوري بالعربية واللهجات وأكثر من ١٠٠ لغة مع تدوين اجتماعات أساسي — مجانًا للأبد.",
+    quotaEn: "10 min/day · 120 min/mo · 3 file imports/mo · 5 Ask AI/day · 7-day MCP trial",
+    quotaAr: "١٠ دقائق/يوم · ١٢٠ دقيقة/شهر · ٣ ملفات/شهر · ٥ أسئلة AI/يوم · تجربة MCP ٧ أيام",
     features: ["dictation", "languages"],
   },
   {
@@ -44,10 +44,10 @@ export const FLOW_PLANS = [
     monthlyUsd: 9,
     annualMonthlyUsd: 7,
     annualTotalUsd: 84,
-    en: "Full AI voice dictation, Meeting Notetaker, Vibe Coding & MCP.",
-    ar: "إملاء صوتي متقدم، وتدوين وتلخيص الاجتماعات، وVibe Coding وMCP.",
-    quotaEn: "180 min/day · 1,200 min/month (~20 hrs) · 1,000 dictionary terms",
-    quotaAr: "١٨٠ دقيقة/يوم · ١٬٢٠٠ دقيقة/شهر (~٢٠ ساعة) · ١٬٠٠٠ مصطلح قاموس",
+    en: "Bot-free AI Meeting Notetaker, unlimited Ask AI & file imports, 8 connectors, Vibe Coding & MCP.",
+    ar: "تدوين وتلخيص اجتماعات بدون بوت، أسئلة Ask AI واستيراد غير محدود، ٨ تكاملات، Vibe Coding وMCP.",
+    quotaEn: "180 min/day · 1,200 min/mo (~20 hrs) · Unlimited Ask AI & imports · 1,000 terms",
+    quotaAr: "١٨٠ دقيقة/يوم · ١٬٢٠٠ دقيقة/شهر (~٢٠ ساعة) · Ask AI واستيراد غير محدود · ١٬٠٠٠ مصطلح",
     features: ["dictation", "languages", "meetings", "vibe-coding", "mcp"],
   },
   {
@@ -56,10 +56,10 @@ export const FLOW_PLANS = [
     monthlyUsd: 15,
     annualMonthlyUsd: 12,
     annualTotalUsd: 144,
-    en: "Shared voice intelligence, departments, and centralized seat controls.",
-    ar: "ذكاء صوتي مشترك للفرق، وأقسام، وإدارة مركزية للمقاعد.",
-    quotaEn: "180 min/day · 1,200 min/seat/month · Shared dictionary & snippets",
-    quotaAr: "١٨٠ دقيقة/يوم · ١٬٢٠٠ دقيقة/مقعد/شهر · قاموس واختصارات مشتركة",
+    en: "7-day free trial (up to 5 seats), Web Admin Portal, departments, shared dictionary & audit logs.",
+    ar: "تجربة مجانية ٧ أيام (حتى ٥ مقاعد)، بوابة إدارة ويب، أقسام، قاموس مشترك، وسجلات تدقيق PDF/CSV.",
+    quotaEn: "180 min/day · 1,200 min/seat/mo · Web Admin Portal · Shared dictionary & audit logs",
+    quotaAr: "١٨٠ دقيقة/يوم · ١٬٢٠٠ دقيقة/مقعد/شهر · بوابة إدارة · قاموس مشترك وتقارير تدقيق",
     features: ["dictation", "languages", "meetings", "vibe-coding", "team"],
   },
 ] as const;
@@ -67,6 +67,9 @@ export const FLOW_PLANS = [
 export const flowRoutes = [
   "/",
   "/notetaker",
+  "/arabic-meeting-notetaker",
+  "/compare/ai-meeting-notetakers",
+  "/vibe-coding-mcp",
   "/business",
   "/pricing",
   "/lab",

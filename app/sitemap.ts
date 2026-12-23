@@ -6,29 +6,59 @@ const WEEKLY_ROUTES = new Set([
   "/",
   "/download",
   "/notetaker",
+  "/arabic-meeting-notetaker",
+  "/compare/ai-meeting-notetakers",
+  "/vibe-coding-mcp",
   "/compare/wispr-flow",
   "/arabic-voice-dictation",
   "/windows-ai-dictation",
   "/business",
   "/pricing",
+  "/integrations",
   "/careers",
   "/about",
 ]);
 const HIGH_PRIORITY_ROUTES = new Set([
   "/download",
   "/notetaker",
+  "/arabic-meeting-notetaker",
+  "/compare/ai-meeting-notetakers",
+  "/vibe-coding-mcp",
   "/compare/wispr-flow",
   "/arabic-voice-dictation",
   "/windows-ai-dictation",
+  "/pricing",
 ]);
 const LOW_PRIORITY_ROUTES = new Set(["/privacy", "/terms", "/account-deletion"]);
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [...flowRoutes, "/book"].map(path => ({
-    url: `${SITE_URL}${path === "/" ? "" : path}`,
+function buildEntry(path: string, ar: boolean): MetadataRoute.Sitemap[number] {
+  const normalized = path === "/" ? "" : path;
+  const enUrl = `${SITE_URL}${normalized}`;
+  const arUrl = `${SITE_URL}/ar${normalized}`;
+  const isHome = path === "/";
+  const isHigh = HIGH_PRIORITY_ROUTES.has(path);
+  const isLow = LOW_PRIORITY_ROUTES.has(path);
+  return {
+    url: ar ? arUrl : enUrl,
     lastModified: new Date(),
     changeFrequency: WEEKLY_ROUTES.has(path) ? "weekly" : "monthly",
-    priority: path === "/" ? 1.0 : HIGH_PRIORITY_ROUTES.has(path) ? 0.9 : LOW_PRIORITY_ROUTES.has(path) ? 0.5 : 0.8,
-    alternates: { languages: { en: `${SITE_URL}${path}?lang=en`, ar: `${SITE_URL}${path}?lang=ar` } },
-  }));
+    priority: isHome ? 1.0 : isHigh ? 0.95 : isLow ? 0.5 : 0.8,
+    alternates: {
+      languages: {
+        en: enUrl,
+        ar: arUrl,
+        "ar-SA": arUrl,
+      },
+    },
+  };
+}
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const routes = [...flowRoutes, "/book"];
+  const entries: MetadataRoute.Sitemap = [];
+  for (const path of routes) {
+    entries.push(buildEntry(path, false));
+    entries.push(buildEntry(path, true));
+  }
+  return entries;
 }

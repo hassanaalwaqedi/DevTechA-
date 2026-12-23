@@ -9,7 +9,9 @@ export const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 export function getCanonicalPublicUrls(): string[] {
   const unique = new Set<string>();
   for (const route of [...flowRoutes, "/book"]) {
-    unique.add(`${SITE_URL}${route === "/" ? "/" : route}`);
+    const normalized = route === "/" ? "" : route;
+    unique.add(`${SITE_URL}${normalized}`);
+    unique.add(`${SITE_URL}/ar${normalized}`);
   }
   return Array.from(unique);
 }

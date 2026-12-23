@@ -196,20 +196,20 @@ export function DownloadPage({ ar }: { ar: boolean }) {
         <div className="flow-seo-grid flow-seo-grid-2">
           {(ar
             ? [
-                ["متاح الآن", "الإملاء الصوتي في كل التطبيقات (Voice Dictation)", "اكتب بصوتك مباشرة داخل Gmail وOutlook وWhatsApp وWord وVS Code وNotion عبر اختصار واحد على Windows."],
-                ["متاح الآن", "التعرف على الكلام بالعربية واللهجات والإنجليزية", "يدعم الفصحى واللهجات السعودية والخليجية والمصرية والشامية واليمنية، مع المزج الطبيعي بالإنجليزية."],
-                ["متاح الآن", "تحسين الصياغة بالذكاء الاصطناعي (AI Refinement)", "إزالة كلمات التردد وإضافة علامات الترقيم وضبط النبرة لتصبح رسائلك وتقاريرك جاهزة فورًا."],
-                ["متاح الآن", "تفريغ وتلخيص الاجتماعات (AI Meeting Notetaker)", "التقاط صوت الميكروفون والجهاز وتوليد نص الاجتماع والملخص المنظم والقرارات والمهام ومشاركة الملاحظات."],
-                ["قيد التطوير", "موصلات التقاويم الخارجية وGmail وZoom العامة", "التقويم المحلي متاح اليوم؛ بينما موصلات Google Calendar وGmail وZoom العامة تخضع حاليًا لمراجعة المزوّدين."],
-                ["سجل الإصدارات", `الإصدار الحالي v${FLOW_WINDOWS_RELEASE.version} (ديسمبر 2026)`, "الإطلاق الرسمي الأول على Microsoft Store لنظام Windows 10 و 11 (64-bit) مع تحديثات تلقائية عبر المتجر."],
+                ["متاح الآن", "إملاء صوتي فوري بأقل من 50ms (Hold-to-Talk)", "اضغط مع الاستمرار على Ctrl + Win أو مفتاح واحد مثل Right Ctrl أو Right Alt ليفتح الميكروفون محليًا فورًا دون أي تأخير، مع وضع Hands-Free بضغط Space."],
+                ["متاح الآن", "العربية والفصحى واللهجات + 100 لغة والمزج بالإنجليزية", "يفهم الفصحى والسعودية والخليجية والمصرية والشامية واليمنية، ويُزيل التردد ويضبط الترقيم والنبرة مع سجل إملاء محلي مشفر بـ Windows DPAPI لا يُرفع للسحابة."],
+                ["متاح الآن", "تدوين وتلخيص اجتماعات بدون بوت (Bot-Free AI Notetaker)", "يعمل مع Zoom وGoogle Meet وMicrosoft Teams والاجتماعات الحضورية بالتقاط الميكروفون وصوت النظام دون إدخال بوت، مع ملخصات وقرارات ومهام وتسمية المتحدثين وحل تداخل الاجتماعات."],
+                ["متاح الآن", "اسأل الذكاء الاصطناعي (Ask AI) + استيراد الملفات", "اسأل عبر اجتماعاتك مع إجابات مدعومة بالتوقيت الزمني (Timestamps)، واستورد ملفات PDF وDOCX وMD وTXT مباشرة إلى مساحة عملك."],
+                ["متاح الآن", "8 تكاملات عمل + Vibe Coding + Knowledge MCP", "تصدير بضغطة زر وتكاملات مع Google Calendar وOutlook وTeams وOneDrive وNotion وSlack وJira وGitHub وZoom، مع Vibe Coding (@file ورموز الكود) وربط اجتماعاتك بـ ChatGPT وClaude وCursor عبر OAuth 2.1 MCP."],
+                ["سجل الإصدارات", `الإصدار الحالي v${FLOW_WINDOWS_RELEASE.version}`, "يتضمن محرك الإملاء الفوري (<50ms)، اختصار Right Ctrl / Left Ctrl، باقات Pro وTeam عبر Polar.sh، تجربة فريق مجانية 7 أيام (حتى 5 مقاعد)، وبوابة إدارة الفرق على الويب وتحديثات Microsoft Store التلقائية."],
               ]
             : [
-                ["Available Now", "System-Wide Voice Dictation", "Press one hotkey anywhere on Windows 10 & 11 to insert text directly into Gmail, Outlook, WhatsApp, Word, VS Code, Notion, and browsers."],
-                ["Available Now", "Multilingual Speech-to-Text (Arabic & English)", "Recognizes English, Modern Standard Arabic, Gulf/Saudi, Egyptian, Levantine, Yemeni dialects, and mixed bilingual speech."],
-                ["Available Now", "AI Text Enhancement & Tone Refinement", "Automatically removes filler words, adds punctuation, and refines clarity while preserving technical terminology."],
-                ["Available Now", "Meeting Transcription & Summarization (AI Notetaker)", "Captures microphone and system audio on Windows to generate transcripts, structured summaries, decisions, action items, and shareable notes."],
-                ["In Development", "Public External Calendar, Gmail & Zoom Connectors", "Built-in local scheduling is live today; public Google Calendar, Gmail, and Zoom connectors are undergoing provider verification."],
-                ["Release Log", `Current Release v${FLOW_WINDOWS_RELEASE.version} (December 2026)`, "Official Microsoft Store release for Windows 10 & 11 (64-bit) featuring voice dictation, AI refinement, built-in Notetaker, and automatic Store updates."],
+                ["Available Now", "Instant <50ms Hold-to-Talk Voice Dictation", "Hold Ctrl + Win or a single key (Right Ctrl, Left Ctrl, or Right Alt) for instant local WASAPI mic capture with zero wait, plus one-tap Space for Hands-Free mode."],
+                ["Available Now", "Arabic Dialects, 100+ Languages & Zero-Cloud Dictation History", "Recognizes MSA, Saudi/Gulf, Egyptian, Levantine, Yemeni, English & mixed technical speech — with AI cleanup and local Windows DPAPI-encrypted dictation history that never touches our cloud."],
+                ["Available Now", "Bot-Free AI Meeting Notetaker (Zoom, Meet & Teams)", "Captures microphone + system audio at the OS level with zero awkward bots joining your calls. Generates transcripts, structured summaries, decisions, action items, speaker names & overlapping meeting resolution."],
+                ["Available Now", "Ask AI with Timestamp Citations & File Imports", "Query your meetings with timestamp-linked answers and import PDF (up to 120 pages on Pro), DOCX, Markdown, and TXT documents directly into your workspace."],
+                ["Available Now", "8 Workspace Connectors, Vibe Coding & Knowledge MCP", "Connect calendars and 1-click export across Google Calendar, Outlook, Teams, OneDrive, Notion, Slack, Jira, GitHub & Zoom — plus @file Vibe Coding and read-only OAuth 2.1 MCP for ChatGPT, Claude & Cursor."],
+                ["Release Log", `Current Release v${FLOW_WINDOWS_RELEASE.version}`, "Ships instant <50ms dictation, single-key shortcuts, live Pro & Team billing via Polar.sh, a 7-day Team free trial (up to 5 seats), Web Admin Portal, and automatic Microsoft Store updates."],
               ]
           ).map(([statusLabel, title, desc]) => (
             <article key={title} className="flow-seo-card">
@@ -426,10 +426,10 @@ export function PricingPage({ ar }: { ar: boolean }) {
             <article className={index === 1 ? "featured" : ""} key={plan.id}>
               <p className="flow-eyebrow">
                 {isFree
-                  ? (ar ? "متاح الآن · مجانًا" : "AVAILABLE NOW · FREE")
+                  ? (ar ? "متاح الآن · مجانًا للأبد" : "AVAILABLE NOW · FREE FOREVER")
                   : index === 1
                     ? (ar ? "الأكثر طلبًا · أفراد" : "MOST POPULAR · INDIVIDUAL")
-                    : (ar ? "للفرق والشركات" : "FOR TEAMS")}
+                    : (ar ? "تجربة مجانية 7 أيام (حتى 5 مقاعد)" : "7-DAY FREE TRIAL · UP TO 5 SEATS")}
               </p>
               <h2>{plan.name}</h2>
               <p>{ar ? plan.ar : plan.en}</p>
@@ -454,7 +454,7 @@ export function PricingPage({ ar }: { ar: boolean }) {
                   <span>{ar ? "تنزيل مجاني لويندوز" : "Download Free for Windows"}</span>
                 </a>
               ) : isTeam ? (
-                <FlowButton href="/download">{ar ? "ابدأ مع فريقك في التطبيق" : "Upgrade Team in App"}</FlowButton>
+                <FlowButton href="/download">{ar ? "ابدأ تجربة 7 أيام مجانًا في التطبيق" : "Start 7-Day Team Trial in App"}</FlowButton>
               ) : (
                 <FlowButton href="/download">{ar ? "ابدأ وقم بالترقية من التطبيق" : "Start & Upgrade in App"}</FlowButton>
               )}
@@ -486,24 +486,30 @@ export function PricingPage({ ar }: { ar: boolean }) {
                 ? [
                     ["الدقائق الصوتية اليومية", "10 دقائق/يوم", "180 دقيقة/يوم", "180 دقيقة/مقعد/يوم"],
                     ["الدقائق الصوتية الشهرية", "120 دقيقة/شهر", "1,200 دقيقة/شهر (~20 ساعة)", "1,200 دقيقة/مقعد/شهر"],
-                    ["الإملاء الصوتي وتحسين النصوص (العربية + 100 لغة)", "مشمول", "مشمول (أولوية)", "مشمول (أولوية)"],
-                    ["تدوين وتلخيص الاجتماعات (AI Notetaker)", "أساسي (ضمن الحصة)", "كامل + ملخصات ومهام", "كامل + مشاركة الفريق"],
-                    ["Vibe Coding (تاق @file ورموز الكود)", "مشمول", "مشمول بالكامل", "مشمول بالكامل"],
-                    ["القاموس الشخصي والمشترك", "250 مصطلحًا", "1,000 مصطلح", "1,000 + قاموس فريق مشترك"],
-                    ["الموصلات (Google Calendar / Outlook / Zoom / MCP)", "متاح", "كامل", "كامل + ضوابط المؤسسة"],
-                    ["الأقسام وإدارة المقاعد وسجل التدقيق", "—", "—", "مشمول"],
-                    ["الإلغاء وضمان الاسترداد", "مجاني بلا بطاقة", "إلغاء بأي وقت · استرداد 14 يومًا", "إلغاء بأي وقت · استرداد 14 يومًا"],
+                    ["الإملاء الفوري (<50ms) · Ctrl+Win أو Right Ctrl", "مشمول (100+ لغة ولهجات)", "مشمول (أولوية معالجة)", "مشمول (أولوية معالجة)"],
+                    ["تدوين الاجتماعات بدون بوت (Zoom / Meet / Teams)", "أساسي (ضمن الحصة)", "حتى ساعتين/اجتماع + تسمية المتحدثين", "كامل + مساحة فريق مشتركة"],
+                    ["اسأل الذكاء الاصطناعي (Ask AI بالتوقيت الزمني)", "5 أسئلة / يوم", "غير محدود", "غير محدود"],
+                    ["استيراد الملفات (PDF / DOCX / MD / TXT)", "3 ملفات/شهر (PDF حتى 20 صفحة)", "غير محدود (PDF حتى 120 صفحة)", "غير محدود"],
+                    ["التكاملات الـ 8 (التقاويم + Notion/Slack/Jira/GitHub)", "تقويم واحد + تطبيق واحد (تبديل كل 30 يومًا)", "كل الـ 8 تكاملات + تصدير بضغطة زر", "كل الـ 8 تكاملات + ضوابط الفريق"],
+                    ["Knowledge MCP (ChatGPT / Claude / Cursor)", "تجربة مجانية 7 أيام", "كامل (OAuth 2.1 للقراءة فقط)", "كامل + سياسة المؤسسة"],
+                    ["Vibe Coding (@file + رموز الكود) و AI Transforms", "أساسي", "مشمول بالكامل", "مشمول بالكامل"],
+                    ["القاموس الشخصي والاختصارات", "250 مصطلحًا", "1,000 مصطلح", "1,000 + قاموس واختصارات الفريق"],
+                    ["بوابة إدارة الفرق (hirzexa.com/admin.flow)", "—", "—", "تجربة 7 أيام (حتى 5 مقاعد) · أقسام · لوحة صدارة · تقارير PDF/CSV"],
+                    ["مكافأة الإحالة والإلغاء والاسترداد", "ادعُ 3 أصدقاء = شهر Pro مجاني (حتى 12 شهرًا)", "إلغاء بأي وقت · استرداد 14 يومًا", "إلغاء بأي وقت · استرداد 14 يومًا"],
                   ]
                 : [
                     ["Daily voice audio allowance", "10 min / day", "180 min / day", "180 min / seat / day"],
                     ["Monthly voice audio allowance", "120 min / month", "1,200 min / month (~20 hrs)", "1,200 min / seat / month"],
-                    ["AI voice dictation & refinement (Arabic + 100 languages)", "Included", "Included (Priority)", "Included (Priority)"],
-                    ["AI Meeting Notetaker & summaries", "Included (within quota)", "Full Notetaker & summaries", "Full + team workspace"],
-                    ["Vibe Coding (@file mentions & code symbols)", "Included", "Full Vibe Coding", "Full Vibe Coding"],
-                    ["Personal & shared dictionary", "250 terms", "1,000 terms", "1,000 + shared org dictionary"],
-                    ["Connectors (Google Calendar, Outlook, Zoom & MCP)", "Available", "Full access", "Full + org policy controls"],
-                    ["Departments, seat management & audit log", "—", "—", "Included"],
-                    ["Cancellation & refund policy", "Free, no card required", "Cancel anytime · 14-day refund", "Cancel anytime · 14-day refund"],
+                    ["Instant <50ms Dictation (Ctrl+Win / Right Ctrl)", "Included (Arabic + 100+ languages)", "Included (Priority)", "Included (Priority)"],
+                    ["Bot-Free AI Meeting Notetaker (Zoom / Meet / Teams)", "Basic (within quota)", "Up to 2 hrs/meeting + speaker naming", "Full + shared team workspace"],
+                    ["Ask AI across meetings (with timestamp citations)", "5 questions / day", "Unlimited", "Unlimited"],
+                    ["Document imports (PDF / DOCX / MD / TXT)", "3 files/mo (up to 20-page PDF)", "Unlimited (up to 120-page PDF)", "Unlimited"],
+                    ["8 Calendar & Workspace Connectors", "1 calendar + 1 app (30-day swap)", "All 8 connectors + 1-click export", "All 8 + org controls"],
+                    ["Knowledge MCP (ChatGPT, Claude & Cursor)", "7-day free trial", "Full read-only OAuth 2.1 MCP", "Full MCP + org policy"],
+                    ["Vibe Coding (@file & symbols) & AI Transforms", "Basic", "Full access", "Full access"],
+                    ["Personal & shared dictionary", "250 terms", "1,000 terms", "1,000 + shared org dictionary & snippets"],
+                    ["Web Admin Portal (hirzexa.com/admin.flow)", "—", "—", "7-day trial (up to 5 seats), departments, leaderboard, PDF/CSV audit logs"],
+                    ["Referrals, cancellation & refund policy", "Invite 3 friends = 1 free mo Pro (up to 12 mos)", "Cancel anytime · 14-day refund", "Cancel anytime · 14-day refund"],
                   ]
               ).map(([feature, freeVal, proVal, teamVal]) => (
                 <tr key={feature}>

@@ -1,16 +1,21 @@
 import Link from "next/link";
 import {
   Check,
+  Code2,
+  Cpu,
   Globe,
   Laptop,
   Languages,
+  Link2,
+  Lock,
   Mic,
   NotebookPen,
   ShieldCheck,
   Sparkles,
+  Terminal,
   Zap,
 } from "lucide-react";
-import { SITE_URL } from "@/lib/site";
+import { canonicalUrlFor } from "@/lib/flow-metadata";
 import { Campaign, FlowButton, VoiceCapsule, WindowsDownloadButton } from "./primitives";
 
 interface FaqItem {
@@ -20,25 +25,31 @@ interface FaqItem {
 
 function SeoStructuredData({
   path,
+  ar,
   pageTitle,
   faqs,
 }: {
   path: string;
+  ar: boolean;
   pageTitle: string;
   faqs: FaqItem[];
 }) {
+  const pageUrl = canonicalUrlFor(path, ar);
+  const homeUrl = canonicalUrlFor("/", ar);
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "HIRZEXA Flow", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: pageTitle, item: SITE_URL + path },
+          { "@type": "ListItem", position: 1, name: ar ? "هيرزيكسا فلو" : "HIRZEXA Flow", item: homeUrl },
+          { "@type": "ListItem", position: 2, name: pageTitle, item: pageUrl },
         ],
       },
       {
         "@type": "FAQPage",
+        inLanguage: ar ? "ar" : "en",
+        url: pageUrl,
         mainEntity: faqs.map((item) => ({
           "@type": "Question",
           name: item.q,
@@ -76,6 +87,7 @@ function SeoFaqSection({ ar, heading, items }: { ar: boolean; heading: string; i
 }
 
 export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
+  const loc = (href: string) => (ar ? `/ar${href}` : href);
   const rows: Array<{
     feature: string;
     hirzexa: string;
@@ -83,55 +95,75 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
   }> = ar
     ? [
         {
+          feature: "سرعة التقاط الصوت واختصارات التشغيل",
+          hirzexa: "فتح محلي فوري للميكروفون بأقل من 50ms عبر Ctrl + Win أو مفتاح واحد (Right Ctrl / Left Ctrl / Right Alt) مع وضع Hands-Free بضغط Space",
+          wispr: "إملاء فوري باختصارات سطح المكتب",
+        },
+        {
           feature: "العربية واللهجات (سعودي، مصري، شامي، يمني، فصحى)",
-          hirzexa: "مصمم للعربية واللهجات مع التبديل التلقائي بين العربية والإنجليزية في نفس الجملة",
+          hirzexa: "مصمم للعربية واللهجات و100+ لغة مع التبديل التلقائي بين العربية والإنجليزية في نفس الجملة",
           wispr: "تركيز أساسي على الإنجليزية مع دعم محدود للهجات العربية والتبديل التقني",
         },
         {
-          feature: "التوزيع على Windows",
-          hirzexa: "تطبيق رسمي موقّع على Microsoft Store لـ Windows 10 و 11 بضغطة زر",
-          wispr: "مثبّت مستقل خارج متجر مايكروسوفت",
-        },
-        {
-          feature: "تدوين الاجتماعات بالذكاء الاصطناعي (AI Notetaker)",
-          hirzexa: "مدمج داخل نفس التطبيق: نصوص + ملخصات + قرارات + مهام متابعة",
+          feature: "تدوين الاجتماعات بدون بوت (Bot-Free AI Notetaker)",
+          hirzexa: "مدمج داخل نفس التطبيق: نصوص + ملخصات + قرارات + مهام + Ask AI بالتوقيت الزمني + استيراد PDF/DOCX",
           wispr: "يركز على الإملاء الصوتي بدون نظام تدوين اجتماعات مدمج كامل",
         },
         {
-          feature: "الإملاء في كل تطبيقات Windows",
-          hirzexa: "يعمل في WhatsApp وOutlook وGmail وWord وVS Code وNotion والمتصفحات",
-          wispr: "يعمل عبر تطبيقات النظام",
+          feature: "التكاملات و Vibe Coding و Knowledge MCP",
+          hirzexa: "8 تكاملات (Google Calendar/Outlook/Teams/OneDrive/Notion/Slack/Jira/GitHub/Zoom) + Vibe Coding (@file) + Knowledge MCP لـ ChatGPT وClaude وCursor",
+          wispr: "تخصيص نصي بدون Knowledge MCP أو تصدير اجتماعات إلى Notion/Jira/Slack",
+        },
+        {
+          feature: "خصوصية نصوص الإملاء",
+          hirzexa: "لا تدريب على بياناتك؛ وسجل الإملاء محلي فقط بتشفير Windows DPAPI لا يُخزّن في قاعدة بياناتنا السحابية",
+          wispr: "سحابي مع خيارات خصوصية منفصلة",
+        },
+        {
+          feature: "السعر والتوزيع على Windows",
+          hirzexa: "مجاني للأبد للبدء · Pro بـ 7$/شهر سنويًا · Team بـ 12$/مقعد مع تجربة 7 أيام · تطبيق رسمي على Microsoft Store",
+          wispr: "اشتراك Pro أعلى سعرًا (~12$-15$/شهر) ومثبّت مستقل خارج متجر مايكروسوفت",
         },
         {
           feature: "تغطية المنصات الحالية",
-          hirzexa: "متاح اليوم مجانًا على Windows (Microsoft Store) · Android وmacOS وiOS قريبًا",
+          hirzexa: "متاح اليوم على Windows (v0.1.4 عبر Microsoft Store) · Android قيد التطوير · macOS وiOS ضمن الخارطة",
           wispr: "متاح على macOS وWindows وiOS",
         },
       ]
     : [
         {
+          feature: "Mic Response Speed & Shortcuts",
+          hirzexa: "Instant <50ms local WASAPI mic capture via Hold-to-Talk (Ctrl+Win or single-key Right Ctrl / Left Ctrl / Right Alt) + Space Hands-Free",
+          wispr: "Fast desktop push-to-talk dictation",
+        },
+        {
           feature: "Arabic, Regional Dialects & Bilingual Code-Switching",
-          hirzexa: "Arabic-first architecture built for MSA, Gulf/Saudi, Egyptian, Levantine, Yemeni, and seamless Arabic-English mixed speech",
+          hirzexa: "Arabic-first architecture built for MSA, Gulf/Saudi, Egyptian, Levantine, Yemeni, 100+ languages & seamless Arabic-English mixed speech",
           wispr: "Primarily optimized for monolingual English workflows",
         },
         {
-          feature: "Windows Installation & Trust",
-          hirzexa: "Official Microsoft Store app for Windows 10 & 11 (signed, automatic updates, zero SmartScreen friction)",
-          wispr: "Standalone web installer",
-        },
-        {
-          feature: "Built-In AI Meeting Notetaker",
-          hirzexa: "Included natively: captures meeting audio and generates structured summaries, decisions, and action items",
+          feature: "Built-In Bot-Free AI Meeting Notetaker",
+          hirzexa: "Included natively: Zoom/Meet/Teams capture with zero bots, summaries, decisions, action items, timestamped Ask AI & PDF/DOCX imports",
           wispr: "Focused on dictation rather than a full built-in meeting workspace",
         },
         {
-          feature: "System-Wide Dictation Across Apps",
-          hirzexa: "Works in Gmail, Outlook, WhatsApp Desktop, Slack, VS Code, Notion, Word, and browsers",
-          wispr: "System-wide dictation across desktop apps",
+          feature: "Workspace Connectors, Vibe Coding & Knowledge MCP",
+          hirzexa: "8 calendar & workspace connectors + @file Vibe Coding + read-only OAuth 2.1 Knowledge MCP for ChatGPT, Claude & Cursor",
+          wispr: "Focused on text insertion without Knowledge MCP or Notion/Jira/Slack meeting exports",
+        },
+        {
+          feature: "Dictation Privacy Posture",
+          hirzexa: "Zero AI model training; dictation history stays strictly local with Windows DPAPI encryption (never stored in our cloud DB)",
+          wispr: "Cloud-centric sync with separate privacy toggles",
+        },
+        {
+          feature: "Pricing & Windows Distribution",
+          hirzexa: "Free forever tier · Pro $7/mo annual ($9 monthly) · Team $12/seat annual (7-day trial) · Official Microsoft Store app",
+          wispr: "Higher Pro pricing (~$12–$15/mo) and standalone web installer",
         },
         {
           feature: "Platform Availability (Transparent Roadmap)",
-          hirzexa: "Available now on Windows (free on Microsoft Store); Android in development; macOS & iOS planned",
+          hirzexa: "Available now on Windows (v0.1.4 via Microsoft Store); Android in development; macOS & iOS planned",
           wispr: "Available on macOS, Windows, and iOS",
         },
       ];
@@ -206,6 +238,7 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
     <main id="flow-main" className="flow-page">
       <SeoStructuredData
         path="/compare/wispr-flow"
+        ar={ar}
         pageTitle={ar ? "مقارنة HIRZEXA Flow مقابل Wispr Flow" : "HIRZEXA Flow vs Wispr Flow"}
         faqs={faqs}
       />
@@ -226,7 +259,7 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
-          <FlowButton href="/notetaker" light={false}>
+          <FlowButton href={loc("/notetaker")} light={false}>
             {ar ? "استكشف تدوين الاجتماعات" : "Explore Meeting Notetaker"}
           </FlowButton>
         </div>
@@ -404,6 +437,7 @@ export function ArabicVoiceDictationPage({ ar }: { ar: boolean }) {
     <main id="flow-main" className="flow-page">
       <SeoStructuredData
         path="/arabic-voice-dictation"
+        ar={ar}
         pageTitle={ar ? "الإملاء الصوتي العربي بالذكاء الاصطناعي لويندوز" : "Arabic Voice Dictation for Windows"}
         faqs={faqs}
       />
@@ -602,6 +636,7 @@ export function WindowsAiDictationPage({ ar }: { ar: boolean }) {
     <main id="flow-main" className="flow-page">
       <SeoStructuredData
         path="/windows-ai-dictation"
+        ar={ar}
         pageTitle={ar ? "الإملاء الصوتي بالذكاء الاصطناعي لويندوز 10 و 11" : "AI Voice Dictation for Windows 10 & 11"}
         faqs={faqs}
       />
@@ -671,6 +706,704 @@ export function WindowsAiDictationPage({ ar }: { ar: boolean }) {
       <SeoFaqSection
         ar={ar}
         heading={ar ? "أسئلة شائعة عن النسخة الخاصة بـ Windows." : "Windows AI dictation FAQs."}
+        items={faqs}
+      />
+
+      <Campaign ar={ar} />
+    </main>
+  );
+}
+
+export function ArabicMeetingNotetakerPage({ ar }: { ar: boolean }) {
+  const loc = (href: string) => (ar ? `/ar${href}` : href);
+
+  const pillars = ar
+    ? [
+        {
+          icon: ShieldCheck,
+          title: "بدون أي بوت محرج داخل الاجتماع",
+          body: "عكس Fireflies وOtter وRead.ai التي تُدخل حسابًا آليًا يظهر أمام عملائك ومديريك، يلتقط HIRZEXA Flow صوت الميكروفون والنظام محليًا على Windows (بموافقة المشاركين) بهدوء تام مع Zoom وGoogle Meet وMicrosoft Teams.",
+        },
+        {
+          icon: Languages,
+          title: "يفهم الفصحى واللهجات والمزج مع الإنجليزية",
+          body: "مُدرَّب عمليًا لبيئة العمل العربية: يفهم اللهجة السعودية والخليجية والمصرية والشامية واليمنية والفصحى حتى عند خلط مصطلحات إنجليزية مثل SLA وRoadmap وSprint وDeployment في نفس الجملة.",
+        },
+        {
+          icon: Sparkles,
+          title: "ملخصات تنفيذية، قرارات، مهام و Ask AI بالتوقيت",
+          body: "بعد انتهاء الاجتماع (حتى ساعتين في Pro وTeam)، يحوّل النقاش تلقائيًا إلى ملخص منظم، قائمة قرارات، ومهام بأصحابها، مع Ask AI يجاوبك مباشرةً مع رابط التوقيت الزمني (Timestamp) في التسجيل.",
+        },
+        {
+          icon: Link2,
+          title: "تصدير بضغطة زر إلى أدوات عملك + Knowledge MCP",
+          body: "اربط تقويمك وصدّر ملخصات الاجتماعات والمهام مباشرة إلى Notion وSlack وJira وGitHub وOneDrive، أو اربط أرشيف اجتماعاتك بأمان مع ChatGPT وClaude وCursor عبر Knowledge MCP.",
+        },
+      ]
+    : [
+        {
+          icon: ShieldCheck,
+          title: "100% Bot-Free Across Zoom, Google Meet & Teams",
+          body: "Unlike Fireflies, Otter, or Read.ai that invite an intrusive third-party bot into client calls, HIRZEXA Flow captures microphone and OS system audio natively on Windows (with participant consent) across every meeting platform.",
+        },
+        {
+          icon: Languages,
+          title: "Built for Arabic Dialects + English Code-Switching",
+          body: "Understands Modern Standard Arabic, Saudi/Gulf, Egyptian, Levantine, and Yemeni dialects alongside 100+ languages — accurately preserving English technical and business terms spoken mid-sentence.",
+        },
+        {
+          icon: Sparkles,
+          title: "Executive Summaries, Decisions, Tasks & Timestamped Ask AI",
+          body: "Turns up to 2-hour discussions into structured summaries, clear decisions, and assigned action items — plus speaker naming, overlapping meeting resolution, and Ask AI with clickable timestamp citations.",
+        },
+        {
+          icon: Link2,
+          title: "8 Workspace Connectors, PDF Imports & Knowledge MCP",
+          body: "Import PDF, DOCX, MD, and TXT documents, export notes in 1 click to Notion, Slack, Jira, GitHub & OneDrive, or connect your meeting memory to ChatGPT, Claude & Cursor via read-only OAuth 2.1 MCP.",
+        },
+      ];
+
+  const examples = ar
+    ? [
+        {
+          tag: "اجتماع Zoom عربي + مصطلحات إنجليزية ← محضر اجتماع جاهز",
+          spoken: "«شباب يعطيكم العافية، خلونا نعتمد الـ Launch حق النسخة الجديدة يوم الأحد الساعة ١٠ الصباح، وأحمد يراجع الـ API security checklist قبل الخميس ونرسل التحديث للعميل في Slack.»",
+          written: "القرار: اعتماد إطلاق الإصدار الجديد يوم الأحد الساعة 10:00 صباحًا.\nالمهمة (أحمد): مراجعة قائمة التحقق الأمني للـ API قبل يوم الخميس.\nالمتابعة: إرسال تحديث الإطلاق إلى قناة العميل في Slack فور اكتمال المراجعة.",
+        },
+        {
+          tag: "سؤال عبر Ask AI بعد أسبوعين ← إجابة موثّقة بالتوقيت",
+          spoken: "سؤالك: «ما هو الموعد النهائي الذي اتفقنا عليه مع العميل لتسليم لوحة التقارير؟»",
+          written: "الإجابة [00:18:42]: تم الاتفاق مع العميل على تسليم النسخة الأولية من لوحة التقارير يوم الثلاثاء القادم، مع مراجعة نهائية قبل اعتماد الفاتورة.",
+        },
+      ]
+    : [
+        {
+          tag: "BILINGUAL ARABIC-ENGLISH ZOOM CALL → STRUCTURED MINUTES",
+          spoken: "“Team, let’s lock the new release launch for Sunday at 10 AM — Ahmed will verify the API security checklist before Thursday and post the update in the client Slack channel.”",
+          written: "Decision: Launch new release Sunday at 10:00 AM.\nAction Item (Ahmed): Complete API security checklist before Thursday.\nFollow-up: Share launch status in the client Slack channel once verified.",
+        },
+        {
+          tag: "ASK AI TWO WEEKS LATER → TIMESTAMP-CITED ANSWER",
+          spoken: "Your question: “What deadline did we agree on with the client for the analytics dashboard?”",
+          written: "Answer [00:18:42]: The team agreed to deliver the initial analytics dashboard on Tuesday, followed by a final sign-off review prior to invoicing.",
+        },
+      ];
+
+  const platforms = [
+    "Zoom",
+    "Google Meet",
+    "Microsoft Teams",
+    "Cisco Webex",
+    "Slack Huddles",
+    "Discord",
+    "WhatsApp Calls",
+    "In-Person Meetings",
+    "Notion Export",
+    "Jira & GitHub Tasks",
+  ];
+
+  const faqs: FaqItem[] = ar
+    ? [
+        {
+          q: "ما هو أفضل محرر ومُدوّن لقاءات واجتماعات أونلاين عربي بدون بوت؟",
+          a: "يُعد هيرزيكسا فلو (HIRZEXA Flow) الخيار الأقوى للفرق والمحترفين العرب على Windows؛ لأنه يفرّغ ويلخّص اجتماعات Zoom وGoogle Meet وMicrosoft Teams بالعربية الفصحى واللهجات (السعودي والمصري والشامي واليمني) دون دخول أي بوت للمكالمة، مع Ask AI بالتوقيت الزمني وتصدير مباشر إلى Notion وSlack وJira وGitHub.",
+        },
+        {
+          q: "هل يعمل هيرزيكسا فلو مع اجتماعات Zoom وGoogle Meet وMicrosoft Teams؟",
+          a: "نعم، يعمل مع جميع منصات الاجتماعات أونلاين وكذلك الاجتماعات الحضورية عبر التقاط صوت الميكروفون وصوت النظام محليًا على Windows 10 و11 (بعد الحصول على موافقة المشاركين).",
+        },
+        {
+          q: "هل يفهم اللهجات العربية إذا كان الاجتماع يخلط بين العربي والإنجليزي؟",
+          a: "نعم بدقة عالية. صُمّم هيرزيكسا فلو خصيصًا للتعامل مع اللهجة السعودية والخليجية والمصرية والشامية واليمنية والفصحى والمزج الطبيعي مع المصطلحات الإنجليزية داخل نفس الجملة.",
+        },
+        {
+          q: "هل يمكنني تلخيص ملفات PDF أو مستندات الاجتماعات السابقة أيضًا؟",
+          a: "نعم. يدعم التطبيق استيراد ملفات PDF وDOCX وMarkdown وTXT (حتى 3 ملفات/شهر في الباقة المجانية، وبشكل غير محدود حتى 120 صفحة PDF في باقتي Pro وTeam) لتلخيصها والبحث فيها عبر Ask AI.",
+        },
+        {
+          q: "هل توجد باقة مجانية لتجربة تدوين الاجتماعات بالعربي؟",
+          a: "نعم! يمكنك تنزيل HIRZEXA Flow مجانًا من Microsoft Store دون بطاقة بنكية والبدء فورًا (120 دقيقة شهريًا + 3 ملفات + 5 أسئلة Ask AI يوميًا + تجربة Knowledge MCP 7 أيام)، أو الترقية إلى Pro بـ 7$/شهر سنويًا أو تجربة Team المجانية لمدة 7 أيام (حتى 5 مقاعد).",
+        },
+      ]
+    : [
+        {
+          q: "What is the best Arabic AI meeting notetaker without a bot?",
+          a: "HIRZEXA Flow is built Arabic-first for Windows 10 & 11, capturing Zoom, Google Meet, Microsoft Teams, and in-person meetings natively without inviting a bot — delivering MSA & regional dialect transcripts, executive summaries, decisions, action items, timestamped Ask AI, and 1-click exports.",
+        },
+        {
+          q: "Does HIRZEXA Flow work with Zoom, Google Meet, and Microsoft Teams?",
+          a: "Yes. Because it captures microphone and system audio at the Windows OS level (with participant consent), it works reliably with Zoom, Google Meet, Microsoft Teams, Webex, Slack Huddles, and in-person meetings.",
+        },
+        {
+          q: "How accurately does it handle Gulf, Egyptian, Levantine, and mixed Arabic-English calls?",
+          a: "HIRZEXA Flow is tuned specifically for real regional Arabic business conversations — accurately handling Saudi/Gulf, Egyptian, Levantine, Yemeni, MSA, and bilingual English technical terms in the same sentence.",
+        },
+        {
+          q: "Can I ask questions across my past meetings or import PDFs?",
+          a: "Yes. Ask AI searches across your meeting notes with timestamped citations, and you can import PDF, DOCX, Markdown, and TXT files (3/month on Free; unlimited up to 120-page PDFs on Pro and Team).",
+        },
+        {
+          q: "How much does it cost to start?",
+          a: "Start free forever on the Microsoft Store with no credit card required (120 min/mo, 3 file imports/mo, 5 Ask AI/day, 7-day MCP trial). Upgrade anytime to Pro ($7/mo billed annually) or try Team free for 7 days (up to 5 seats).",
+        },
+      ];
+
+  const howToSchema = {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: ar
+      ? "كيف تفرّغ وتلخّص اجتماعاتك أونلاين بالعربي بدون بوت باستخدام HIRZEXA Flow"
+      : "How to transcribe and summarize Arabic online meetings without a bot using HIRZEXA Flow",
+    step: (ar
+      ? [
+          ["تثبيت HIRZEXA Flow من Microsoft Store", "حمّل التطبيق مجانًا على Windows 10 أو 11 خلال ثوانٍ دون بطاقة بنكية."],
+          ["بدء تدوين الاجتماع بدون بوت", "بعد موافقة المشاركين، افتح تبويب Notetaker واضغط بدء التسجيل أثناء مكالمة Zoom أو Google Meet أو Teams."],
+          ["استلام الملخص والقرارات والمهام", "أوقف التسجيل ليولّد فلو النص المفرّغ، الملخص التنفيذي، القرارات، المهام، وإمكانية Ask AI بالتوقيت الزمني."],
+          ["التصدير إلى أدوات عملك أو ChatGPT/Claude", "صدّر الملاحظات بضغطة زر إلى Notion أو Slack أو Jira أو GitHub أو اربطها عبر Knowledge MCP."],
+        ]
+      : [
+          ["Install HIRZEXA Flow from Microsoft Store", "Download the signed Windows 10/11 app free with no credit card required."],
+          ["Start bot-free capture", "With participant consent, open Notetaker and start recording during your Zoom, Google Meet, or Teams call."],
+          ["Review structured summaries & Ask AI", "Stop recording to generate transcripts, executive summaries, decisions, action items, and timestamp-cited Ask AI answers."],
+          ["Export or connect via MCP", "Export in one click to Notion, Slack, Jira, GitHub, or OneDrive — or query notes from ChatGPT, Claude & Cursor via MCP."],
+        ]
+    ).map(([name, text], i) => ({ "@type": "HowToStep", position: i + 1, name, text })),
+  };
+
+  return (
+    <main id="flow-main" className="flow-page">
+      <SeoStructuredData
+        path="/arabic-meeting-notetaker"
+        ar={ar}
+        pageTitle={ar ? "أفضل محرر ومُدوّن لقاءات واجتماعات أونلاين عربي" : "Best Arabic AI Meeting Notetaker (Bot-Free)"}
+        faqs={faqs}
+      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
+
+      <section className="flow-hero flow-short-hero">
+        <p className="flow-eyebrow">
+          {ar
+            ? "أفضل محرر ومُدوّن لقاءات واجتماعات أونلاين عربي · بدون بوت"
+            : "BEST ARABIC AI MEETING NOTETAKER · BOT-FREE FOR WINDOWS"}
+        </p>
+        <h1>
+          {ar ? "لخّص اجتماعاتك بالعربي." : "Summarize Arabic meetings."}
+          <br />
+          <em>{ar ? "بدون أي بوت." : "Without a bot."}</em>
+        </h1>
+        <p className="flow-hero-copy">
+          {ar
+            ? "فرّغ ولخّص اجتماعات Zoom وGoogle Meet وMicrosoft Teams بالفصحى واللهجات (السعودي، المصري، الشامي، اليمني) والمزج بالإنجليزية — مع قرارات ومهام وAsk AI بالتوقيت الزمني وتصدير مباشر إلى Notion وSlack وJira وGitHub."
+            : "Transcribe and summarize Zoom, Google Meet, and Microsoft Teams calls in Modern Standard Arabic, regional dialects, and English — with decisions, action items, timestamped Ask AI, and zero awkward bots."}
+        </p>
+        <div className="flow-seo-cta-row">
+          <WindowsDownloadButton ar={ar} />
+          <FlowButton href={loc("/compare/ai-meeting-notetakers")} light={false}>
+            {ar ? "قارن ضد Fireflies وOtter وRead.ai" : "Compare vs Fireflies, Otter & Read.ai"}
+          </FlowButton>
+        </div>
+        <p className="flow-platform-note">
+          {ar
+            ? "متاح مجانًا على Microsoft Store (الإصدار v0.1.4) · Pro بـ 7$/شهر سنويًا · تجربة Team مجانية 7 أيام"
+            : "Free on Microsoft Store (v0.1.4) · Pro $7/mo annual · 7-day free Team trial"}
+        </p>
+      </section>
+
+      <section className="flow-wrap flow-seo-section">
+        <div className="flow-section-top">
+          <div>
+            <p className="flow-eyebrow">{ar ? "مصمم لاجتماعات العالم العربي" : "ENGINEERED FOR ARABIC & BILINGUAL MEETINGS"}</p>
+            <h2>
+              {ar ? "خصوصية أعلى." : "Higher privacy."}
+              <br />
+              <em>{ar ? "ودقة تفهم لهجتك." : "True dialect accuracy."}</em>
+            </h2>
+          </div>
+          <p>
+            {ar
+              ? "أدوات التلخيص الأجنبية تدخل بوتًا محرجًا في اجتماعاتك وتشوّه الكلام العربي المختلط بالإنجليزية. هيرزيكسا فلو يحل المشكلتين معًا."
+              : "English-only meeting bots disrupt client trust and mangle bilingual Arabic speech. HIRZEXA Flow solves both natively on Windows."}
+          </p>
+        </div>
+        <div className="flow-seo-grid flow-seo-grid-2">
+          {pillars.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <article key={pillar.title} className="flow-seo-card">
+                <div className="flow-seo-icon">
+                  <Icon size={22} />
+                </div>
+                <h3>{pillar.title}</h3>
+                <p>{pillar.body}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="flow-seo-dark" data-flow-dark>
+        <div className="flow-wrap">
+          <p className="flow-eyebrow">{ar ? "من نقاش حي إلى محضر اجتماع تنفيذي" : "FROM LIVE DISCUSSION TO EXECUTIVE MINUTES"}</p>
+          <h2>
+            {ar ? "شاهد كيف يحوّل فلو" : "See how Flow turns"}
+            <br />
+            <em>{ar ? "اجتماعك إلى قرارات." : "meetings into clarity."}</em>
+          </h2>
+          <div className="flow-seo-example-grid">
+            {examples.map((ex) => (
+              <article key={ex.tag} className="flow-seo-example-card">
+                <span className="flow-seo-badge">{ex.tag}</span>
+                <div className="flow-seo-before">
+                  <small>{ar ? "المدخلات" : "Input"}</small>
+                  <p>{ex.spoken}</p>
+                </div>
+                <div className="flow-seo-after">
+                  <small>{ar ? "مخرجات HIRZEXA Flow" : "HIRZEXA Flow Output"}</small>
+                  <p style={{ whiteSpace: "pre-line" }}>{ex.written}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="flow-seo-apps-strip">
+            <span>{ar ? "يعمل مع جميع منصات الاجتماعات وأدوات عملك:" : "Works across every meeting platform and workspace tool:"}</span>
+            <div>
+              {platforms.map((app) => (
+                <span key={app} className="flow-seo-app-pill">
+                  {app}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <SeoFaqSection
+        ar={ar}
+        heading={ar ? "أسئلة شائعة حول تفريغ وتلخيص الاجتماعات بالعربي." : "Arabic AI meeting notetaker FAQs."}
+        items={faqs}
+      />
+
+      <Campaign ar={ar} />
+    </main>
+  );
+}
+
+export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
+  const loc = (href: string) => (ar ? `/ar${href}` : href);
+
+  const rows: Array<{
+    feature: string;
+    hirzexa: string;
+    fireflies: string;
+    otter: string;
+    granola: string;
+  }> = ar
+    ? [
+        {
+          feature: "العربية واللهجات + المزج بالإنجليزية",
+          hirzexa: "مصمم للعربية واللهجات (سعودي، مصري، شامي، يمني، فصحى) + 100 لغة ومزج تقني سلس",
+          fireflies: "دعم عام للعربية لكنه يضعف مع اللهجات والمزج السريع بالإنجليزية",
+          otter: "تركيز أساسي على الإنجليزية فقط (ضعيف جدًا أو غير داعم للعربية)",
+          granola: "مصمم أساسًا للاجتماعات الإنجليزية",
+        },
+        {
+          feature: "تسجيل بدون بوت داخل المكالمة",
+          hirzexa: "نعم — بدون بوت 100% (التقاط صوت النظام والميكروفون على Windows)",
+          fireflies: "لا افتراضيًا — يُدخل بوت Fireflies Notetaker أمام المشاركين",
+          otter: "لا افتراضيًا — يُدخل OtterPilot Bot في Zoom وMeet وTeams",
+          granola: "نعم — بدون بوت (لكن تركيزه الأساسي على macOS)",
+        },
+        {
+          feature: "إملاء صوتي فوري (<50ms) و Vibe Coding مدمج",
+          hirzexa: "مدمج بالكامل في نفس التطبيق (Ctrl+Win / Right Ctrl + @file في Cursor وVS Code)",
+          fireflies: "غير متوفر",
+          otter: "غير متوفر",
+          granola: "غير متوفر",
+        },
+        {
+          feature: "Ask AI بالتوقيت الزمني + استيراد PDF/DOCX",
+          hirzexa: "مشمول (غير محدود في Pro وTeam حتى 120 صفحة PDF)",
+          fireflies: "متوفر في الباقات المدفوعة الأعلى",
+          otter: "Otter AI Chat (للإنجليزية أساسًا)",
+          granola: "استفسارات داخل الملاحظات دون استيراد PDF ضخم",
+        },
+        {
+          feature: "ربط الاجتماعات مع ChatGPT وClaude وCursor (MCP)",
+          hirzexa: "مدمج عبر HIRZEXA Knowledge MCP (OAuth 2.1 للقراءة فقط + تجربة مجانية 7 أيام)",
+          fireflies: "تكاملات ويب محددة (ليست OAuth MCP موحدة للقراءة فقط)",
+          otter: "غير متوفر",
+          granola: "محدود",
+        },
+        {
+          feature: "التسعير الشفاف (للأفراد والفرق)",
+          hirzexa: "Free مجاني · Pro بـ 7$/شهر سنويًا · Team بـ 12$/مقعد (تجربة 7 أيام)",
+          fireflies: "يبدأ من 10$-19$/مقعد/شهر سنويًا",
+          otter: "يبدأ من ~8.33$-20$/مقعد/شهر سنويًا",
+          granola: "يبدأ من ~14$-18$/شهر (تركيز macOS)",
+        },
+      ]
+    : [
+        {
+          feature: "Arabic Dialects & Bilingual Code-Switching",
+          hirzexa: "Arabic-first for MSA, Gulf/Saudi, Egyptian, Levantine, Yemeni + 100+ languages & English tech terms",
+          fireflies: "Generic Arabic support; struggles with regional dialects and fast code-switching",
+          otter: "English-first (no native regional Arabic workflow)",
+          granola: "Primarily English-focused",
+        },
+        {
+          feature: "Bot-Free Recording (No Bot Joining Calls)",
+          hirzexa: "100% bot-free native Windows audio capture across Zoom, Meet & Teams",
+          fireflies: "Bot joins calls by default as a visible participant",
+          otter: "OtterPilot bot joins calls by default",
+          granola: "Bot-free (primarily macOS-first)",
+        },
+        {
+          feature: "Built-In <50ms AI Dictation & Vibe Coding",
+          hirzexa: "Included natively in the same app (Ctrl+Win / Right Ctrl + @file IDE coding)",
+          fireflies: "Not included",
+          otter: "Not included",
+          granola: "Not included",
+        },
+        {
+          feature: "Timestamped Ask AI & PDF/DOCX Imports",
+          hirzexa: "Included (Unlimited Ask AI & up to 120-page PDFs on Pro/Team)",
+          fireflies: "Higher-tier paid plans",
+          otter: "English-centric Otter AI Chat",
+          granola: "Note Q&A without large PDF library ingestion",
+        },
+        {
+          feature: "Knowledge MCP for ChatGPT, Claude & Cursor",
+          hirzexa: "Built-in read-only OAuth 2.1 Knowledge MCP (7-day free trial included)",
+          fireflies: "Standard web integrations",
+          otter: "Not available",
+          granola: "Limited",
+        },
+        {
+          feature: "Transparent Pricing (Individual & Team)",
+          hirzexa: "Free forever · Pro $7/mo annual · Team $12/seat annual (7-day free trial)",
+          fireflies: "Typically $10–$19/seat/mo billed annually",
+          otter: "Typically $8.33–$20/seat/mo billed annually",
+          granola: "Typically $14–$18/mo (macOS-centric)",
+        },
+      ];
+
+  const faqs: FaqItem[] = ar
+    ? [
+        {
+          q: "ما هو أفضل بديل عربي لـ Fireflies.ai و Otter.ai و Read.ai؟",
+          a: "إذا كنت تعمل على Windows وتجري اجتماعات بالعربية أو بلهجة خليجية/مصرية/شامية مختلطة بالإنجليزية ولا تريد دخول بوت محرج للمكالمة، فإن HIRZEXA Flow هو البديل المتكامل؛ كما يمنحك إملاءً صوتيًا فوريًا وKnowledge MCP بسعر أقل (7$/شهر سنويًا لباقة Pro).",
+        },
+        {
+          q: "متى يكون خيار آخر مثل Granola أنسب؟",
+          a: "نشاركك الحقيقة بوضوح: إذا كان فريقك يستخدم أجهزة macOS فقط اليوم، فنسخة macOS من هيرزيكسا فلو ما زالت ضمن خارطة الطريق، بينما إصدار Windows 10 و11 متاح ومكتمل اليوم على Microsoft Store.",
+        },
+        {
+          q: "هل أستطيع تصدير ملخصات الاجتماعات من HIRZEXA Flow إلى Notion وSlack وJira؟",
+          a: "نعم! يدعم هيرزيكسا فلو 8 تكاملات تشمل Google Calendar وOutlook وTeams وOneDrive وNotion وSlack وJira وGitHub وZoom مع تصدير بضغطة زر.",
+        },
+      ]
+    : [
+        {
+          q: "What is the best Arabic & Windows alternative to Fireflies.ai, Otter.ai, and Read.ai?",
+          a: "HIRZEXA Flow combines bot-free Zoom/Meet/Teams transcription tuned for Arabic dialects and English code-switching, timestamped Ask AI, instant <50ms dictation, 8 connectors, and Knowledge MCP — starting free and $7/mo annually for Pro.",
+        },
+        {
+          q: "When might another tool like Granola be a better fit today?",
+          a: "We keep comparisons transparent: if your team is exclusively on macOS today, our macOS build is still on the roadmap while our Windows 10 & 11 app is live and mature today on the Microsoft Store.",
+        },
+        {
+          q: "Can I export HIRZEXA Flow meeting notes to Notion, Slack, Jira, and GitHub?",
+          a: "Yes. HIRZEXA Flow integrates with 8 calendar and workspace tools (Google Calendar, Outlook, Teams, OneDrive, Notion, Slack, Jira, GitHub & Zoom) plus read-only Knowledge MCP for ChatGPT, Claude, and Cursor.",
+        },
+      ];
+
+  return (
+    <main id="flow-main" className="flow-page">
+      <SeoStructuredData
+        path="/compare/ai-meeting-notetakers"
+        ar={ar}
+        pageTitle={ar ? "مقارنة أفضل أدوات تلخيص الاجتماعات بالعربي" : "Best Arabic AI Meeting Notetakers Compared"}
+        faqs={faqs}
+      />
+
+      <section className="flow-hero flow-short-hero">
+        <p className="flow-eyebrow">
+          {ar
+            ? "مقارنة شفافة · بديل FIREFLIES و OTTER و READ.AI و GRANOLA"
+            : "HONEST COMPARISON · FIREFLIES VS OTTER VS GRANOLA VS HIRZEXA FLOW"}
+        </p>
+        <h1>
+          {ar ? "مقارنة أدوات" : "AI Meeting Notetakers"}
+          <br />
+          <em>{ar ? "تدوين الاجتماعات." : "compared honestly."}</em>
+        </h1>
+        <p className="flow-hero-copy">
+          {ar
+            ? "قارن بين HIRZEXA Flow وFireflies.ai وOtter.ai وGranola في دعم العربية واللهجات، التسجيل بدون بوت، الإملاء الصوتي المدمج، Knowledge MCP، والسعر الحقيقي."
+            : "Compare HIRZEXA Flow against Fireflies.ai, Otter.ai, and Granola across Arabic dialect accuracy, bot-free privacy, built-in dictation, Knowledge MCP, and transparent pricing."}
+        </p>
+        <div className="flow-seo-cta-row">
+          <WindowsDownloadButton ar={ar} />
+          <FlowButton href={loc("/arabic-meeting-notetaker")} light={false}>
+            {ar ? "دليل محرر الاجتماعات العربي" : "Read Arabic Notetaker Guide"}
+          </FlowButton>
+        </div>
+      </section>
+
+      <section className="flow-plan-comparison flow-wrap" style={{ paddingTop: 20 }}>
+        <h2>{ar ? "المقارنة الكاملة وجهًا لوجه." : "Feature-by-feature comparison."}</h2>
+        <p>
+          {ar
+            ? "نظرة عملية وواقعية على الميزات المتاحة اليوم لمساعدتك في اختيار أفضل أداة لتلخيص اجتماعاتك وفريقك."
+            : "A practical, no-hype comparison to help you pick the right meeting notetaker for Arabic, bilingual, and Windows teams."}
+        </p>
+        <div className="flow-table-scroll">
+          <table className="flow-seo-compare-table">
+            <thead>
+              <tr>
+                <th>{ar ? "المعيار" : "Capability"}</th>
+                <th className="is-highlight">HIRZEXA Flow</th>
+                <th>Fireflies.ai</th>
+                <th>Otter.ai</th>
+                <th>Granola</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.feature}>
+                  <th scope="row">{row.feature}</th>
+                  <td className="is-highlight">
+                    <span className="flow-seo-check">
+                      <Check size={15} />
+                      <span>{row.hirzexa}</span>
+                    </span>
+                  </td>
+                  <td>{row.fireflies}</td>
+                  <td>{row.otter}</td>
+                  <td>{row.granola}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <SeoFaqSection
+        ar={ar}
+        heading={ar ? "أسئلة شائعة قبل اختيار أداة الاجتماعات." : "Frequently asked comparison questions."}
+        items={faqs}
+      />
+
+      <Campaign ar={ar} />
+    </main>
+  );
+}
+
+export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
+  const loc = (href: string) => (ar ? `/ar${href}` : href);
+
+  const cards = ar
+    ? [
+        {
+          icon: Terminal,
+          title: "Vibe Coding: اكتب الكود والمطالبات بصوتك في Cursor وVS Code",
+          body: "اضغط مع الاستمرار على Right Ctrl أو Ctrl + Win وتحدث بالعربية أو الإنجليزية أو كليهما ليملي عليك فلو مطالبات دقيقة داخل Cursor وVS Code وWindsurf وJetBrains وTerminal بأقل من 50ms.",
+        },
+        {
+          icon: Code2,
+          title: "وعي فوري بملفات المشروع (@file) ورموز الكود",
+          body: "يتعرف هيرزيكسا فلو على أسماء ملفاتك ورموز مشروعك ومصطلحاتك الخاصة (حتى 1,000 مصطلح في القاموس الشخصي)، ليحافظ على أسماء الدوال والمتغيرات والمسارات دون أخطاء إملائية.",
+        },
+        {
+          icon: Cpu,
+          title: "HIRZEXA Knowledge MCP: ذاكرة اجتماعاتك داخل ChatGPT وClaude وCursor",
+          body: "اربط https://mcp.hirzexa.com/mcp مباشرة بـ ChatGPT أو Claude أو Cursor عبر OAuth 2.1 PKCE لتسأل مساعدك البرمجي عن قرارات العميل أو متطلبات السبرنت من آخر اجتماع دون نسخ ولصق.",
+        },
+        {
+          icon: Lock,
+          title: "قراءة فقط عبر 7 أدوات مع تحكم وإلغاء فوري",
+          body: "يقتصر Knowledge MCP على القراءة فقط وافتراضيًا على الاجتماعات التي تحددها أنت فقط (selected_meetings)، ولا يكشف الصوت الخام أو الرموز أبدًا، مع إلغاء فوري من «الإعدادات ← MCP».",
+        },
+      ]
+    : [
+        {
+          icon: Terminal,
+          title: "Vibe Coding: Dictate Prompts & Specs in Cursor & VS Code",
+          body: "Hold Right Ctrl or Ctrl + Win and speak naturally in English, Arabic, or mixed speech inside Cursor, VS Code, Windsurf, JetBrains & Windows Terminal with <50ms instant mic capture.",
+        },
+        {
+          icon: Code2,
+          title: "Context-Aware @file Mentions & Live Code Symbols",
+          body: "Flow preserves camelCase, snake_case, file paths, @file references, and up to 1,000 personal technical dictionary terms so your engineering prompts land clean on the first pass.",
+        },
+        {
+          icon: Cpu,
+          title: "HIRZEXA Knowledge MCP for ChatGPT, Claude & Cursor",
+          body: "Connect https://mcp.hirzexa.com/mcp over OAuth 2.1 PKCE so your coding assistant can read authorized meeting summaries, decisions, action items, and timestamped transcripts directly.",
+        },
+        {
+          icon: Lock,
+          title: "Strictly Read-Only (7 Tools) & Instant Revocation",
+          body: "Defaults to selected meetings only (selected_meetings), never exposes raw audio or credentials, cannot edit or delete meetings, and revokes immediately from Settings → MCP → Manage access.",
+        },
+      ];
+
+  const workflows = ar
+    ? [
+        {
+          tag: "VIBE CODING داخل CURSOR / VS CODE",
+          spoken: "«عدّل ملف @billing_service.py عشان نضيف 7-day trial validation قبل تفعيل checkout في Polar وحدث الـ unit tests»",
+          written: "Update @billing_service.py to add 7-day trial validation before initiating Polar checkout, and add corresponding unit tests.",
+        },
+        {
+          tag: "KNOWLEDGE MCP داخل CLAUDE / CHATGPT / CURSOR",
+          spoken: "«اقرأ قرارات اجتماع العميل يوم الثلاثاء من HIRZEXA MCP وولّد قائمة مهام Jira ومواصفات الـ API المطلوبة»",
+          written: "يستدعي العميل أدوات HIRZEXA MCP المصرح بها (meetings.read / summaries.read / action_items.read) ويولّد مواصفات الـ API ومهام Jira بدقة مع الاستشهاد بالتوقيت الزمني.",
+        },
+      ]
+    : [
+        {
+          tag: "VIBE CODING IN CURSOR / VS CODE",
+          spoken: "“Update @billing_service.py to validate the 7-day Team trial before launching Polar checkout and add unit tests for expired trials.”",
+          written: "Update @billing_service.py to validate 7-day Team trial eligibility before starting Polar checkout, and add unit tests covering expired-trial transitions.",
+        },
+        {
+          tag: "KNOWLEDGE MCP IN CLAUDE / CHATGPT / CURSOR",
+          spoken: "“Use HIRZEXA MCP to pull Tuesday’s client architecture call decisions and draft the API spec and Jira tickets.”",
+          written: "Your AI client invokes authorized read-only HIRZEXA MCP tools (meetings.read, summaries.read, action_items.read) and produces grounded specs & tickets with source timestamps.",
+        },
+      ];
+
+  const faqs: FaqItem[] = ar
+    ? [
+        {
+          q: "ما هو HIRZEXA Knowledge MCP وهل يعمل مع ChatGPT وClaude وCursor؟",
+          a: "نعم. يوفر HIRZEXA Knowledge MCP خادم OAuth 2.1 PKCE للقراءة فقط على العنوان https://mcp.hirzexa.com/mcp يتيح لـ ChatGPT وClaude وCursor وأي عميل MCP متوافق قراءة ملخصات وقرارات ومهام ونصوص اجتماعاتك المصرح بها بأمان.",
+        },
+        {
+          q: "هل أستطيع تجربة Knowledge MCP مجانًا؟",
+          a: "نعم! تتضمن الباقة المجانية (Free) تجربة مجانية لمدة 7 أيام لـ Knowledge MCP، بينما توفر باقتا Pro (7$/شهر سنويًا) وTeam وصولًا كاملًا ومستمرًا.",
+        },
+        {
+          q: "كيف يعمل Vibe Coding على Windows؟",
+          a: "أثناء عملك داخل Cursor أو VS Code أو Windsurf أو JetBrains أو Terminal، اضغط Right Ctrl أو Ctrl + Win وتحدث بطبيعتك. يفهم فلو مصطلحات البرمجة ورموز @file ويدرج النص فورًا في نافذة الدردشة أو المحرر.",
+        },
+        {
+          q: "هل يستطيع مساعد الذكاء الاصطناعي الخارجي تعديل أو حذف اجتماعاتي عبر MCP؟",
+          a: "لا أبدًا. HIRZEXA Knowledge MCP مصمم للقراءة فقط عبر 7 أدوات محددة، ويقتصر افتراضيًا على الاجتماعات التي تختار مشاركتها فقط، ويمكنك إلغاء التفويض بضغطة زر في أي لحظة.",
+        },
+      ]
+    : [
+        {
+          q: "What is HIRZEXA Knowledge MCP and which AI clients work with it?",
+          a: "HIRZEXA Knowledge MCP (https://mcp.hirzexa.com/mcp) is an OAuth 2.1 PKCE read-only MCP server that connects your authorized meeting summaries, decisions, action items, and timestamped transcripts to ChatGPT, Claude, Cursor, and any OAuth 2.1 MCP client.",
+        },
+        {
+          q: "Can I try Knowledge MCP on the Free plan?",
+          a: "Yes. The Free plan includes a 7-day free trial of Knowledge MCP, while Pro ($7/mo billed annually) and Team include full ongoing access.",
+        },
+        {
+          q: "Which IDEs and terminals work with Vibe Coding?",
+          a: "Vibe Coding works natively on Windows across Cursor, VS Code, Windsurf, JetBrains IDEs, and Windows Terminal — triggered in <50ms with Right Ctrl or Ctrl + Win.",
+        },
+        {
+          q: "Can ChatGPT or Claude edit or delete my meetings over MCP?",
+          a: "Never. HIRZEXA Knowledge MCP is strictly read-only across 7 scoped tools, defaults to selected meetings only, never exposes raw audio, and can be revoked instantaneously from Settings → MCP → Manage access.",
+        },
+      ];
+
+  return (
+    <main id="flow-main" className="flow-page">
+      <SeoStructuredData
+        path="/vibe-coding-mcp"
+        ar={ar}
+        pageTitle={ar ? "Vibe Coding بالصوت و HIRZEXA Knowledge MCP" : "Vibe Coding by Voice & HIRZEXA Knowledge MCP"}
+        faqs={faqs}
+      />
+
+      <section className="flow-hero flow-short-hero">
+        <p className="flow-eyebrow">
+          {ar ? "للمطورين والفرق التقنية · VIBE CODING + KNOWLEDGE MCP" : "FOR DEVELOPERS & BUILDERS · VIBE CODING + KNOWLEDGE MCP"}
+        </p>
+        <h1>
+          {ar ? "برمج بصوتك." : "Code by voice."}
+          <br />
+          <em>{ar ? "واربط ذاكرة اجتماعاتك." : "Connect meeting memory."}</em>
+        </h1>
+        <p className="flow-hero-copy">
+          {ar
+            ? "اكتب مطالبات البرمجة بصوتك داخل Cursor وVS Code مع @file ورموز المشروع بأقل من 50ms، واربط ملخصات وقرارات اجتماعاتك مباشرة مع ChatGPT وClaude وCursor عبر Knowledge MCP."
+            : "Speak engineering prompts with @file mentions and live code symbols inside Cursor & VS Code in <50ms, and give ChatGPT, Claude & Cursor read-only access to your meeting decisions via Knowledge MCP."}
+        </p>
+        <div className="flow-seo-cta-row">
+          <WindowsDownloadButton ar={ar} />
+          <FlowButton href={loc("/integrations")} light={false}>
+            {ar ? "استعرض جميع التكاملات الـ 8" : "Explore All 8 Connectors"}
+          </FlowButton>
+        </div>
+        <p className="flow-platform-note">
+          {ar
+            ? "تجربة مجانية 7 أيام لـ Knowledge MCP في الباقة المجانية · كامل في Pro وTeam · OAuth 2.1 للقراءة فقط"
+            : "7-day free Knowledge MCP trial on Free · Full access on Pro & Team · Read-only OAuth 2.1 PKCE"}
+        </p>
+      </section>
+
+      <section className="flow-wrap flow-seo-section">
+        <div className="flow-seo-grid flow-seo-grid-2">
+          {cards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <article key={card.title} className="flow-seo-card">
+                <div className="flow-seo-icon">
+                  <Icon size={22} />
+                </div>
+                <h3>{card.title}</h3>
+                <p>{card.body}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="flow-seo-dark" data-flow-dark>
+        <div className="flow-wrap">
+          <p className="flow-eyebrow">{ar ? "أمثلة عملية من يوم المطور" : "REAL DEVELOPER WORKFLOWS"}</p>
+          <h2>
+            {ar ? "من اجتماع العميل" : "From client call"}
+            <br />
+            <em>{ar ? "إلى Pull Request جاهز." : "straight to shipped code."}</em>
+          </h2>
+          <div className="flow-seo-example-grid">
+            {workflows.map((ex) => (
+              <article key={ex.tag} className="flow-seo-example-card">
+                <span className="flow-seo-badge">{ex.tag}</span>
+                <div className="flow-seo-before">
+                  <small>{ar ? "ما تقوله أو تسأله" : "Prompt / Spoken Input"}</small>
+                  <p>{ex.spoken}</p>
+                </div>
+                <div className="flow-seo-after">
+                  <small>{ar ? "النتيجة" : "Outcome"}</small>
+                  <p>{ex.written}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="flow-seo-apps-strip">
+            <span>{ar ? "يعمل مع أدوات المطورين ومساعدي الذكاء الاصطناعي:" : "Built for modern developer tools & AI clients:"}</span>
+            <div>
+              {["Cursor", "VS Code", "Windsurf", "JetBrains IDEs", "Windows Terminal", "ChatGPT", "Claude", "GitHub", "Jira", "Notion"].map((app) => (
+                <span key={app} className="flow-seo-app-pill">
+                  {app}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <SeoFaqSection
+        ar={ar}
+        heading={ar ? "أسئلة شائعة حول Vibe Coding و Knowledge MCP." : "Vibe Coding & Knowledge MCP FAQs."}
         items={faqs}
       />
 

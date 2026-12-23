@@ -4,40 +4,58 @@ import { SITE_URL } from "@/lib/site";
 
 const titles: Record<string, [string, string]> = {
   "/": [
-    "HIRZEXA Flow — AI Voice Dictation & Meeting Notetaker",
-    "هيرزيكسا فلو (HIRZEXA Flow) — الإملاء الصوتي وتدوين الاجتماعات بالذكاء الاصطناعي",
+    "HIRZEXA Flow — AI Voice Dictation & Bot-Free Meeting Notetaker",
+    "هيرزيكسا فلو (HIRZEXA Flow) — أفضل برنامج إملاء صوتي ومُدوّن اجتماعات عربي بالذكاء الاصطناعي",
   ],
   "/notetaker": [
-    "HIRZEXA Flow Notetaker — AI Meeting Transcription & Summaries",
-    "تدوين الاجتماعات بالذكاء الاصطناعي — هيرزيكسا فلو (HIRZEXA Flow)",
+    "HIRZEXA Flow Notetaker — Bot-Free AI Meeting Transcription, Ask AI & Summaries",
+    "تدوين وتلخيص الاجتماعات أونلاين بالعربي بدون بوت — هيرزيكسا فلو (HIRZEXA Flow)",
   ],
-  "/business": ["Give your team the power of voice.", "امنح فريقك قوة العمل بالصوت."],
-  "/pricing": ["Plans & pricing", "الخطط والأسعار"],
+  "/arabic-meeting-notetaker": [
+    "Best Arabic AI Meeting Notetaker (Bot-Free for Zoom, Teams & Google Meet) | HIRZEXA Flow",
+    "أفضل محرر ومُدوّن لقاءات واجتماعات أونلاين عربي بدون بوت (Zoom وMeet وTeams) | HIRZEXA Flow",
+  ],
+  "/compare/ai-meeting-notetakers": [
+    "Best Arabic AI Meeting Notetakers Compared: HIRZEXA Flow vs Fireflies, Otter, Read.ai & Granola",
+    "مقارنة أفضل أدوات تلخيص وتفريغ الاجتماعات بالعربي: HIRZEXA Flow مقابل Fireflies وOtter وRead.ai",
+  ],
+  "/vibe-coding-mcp": [
+    "Vibe Coding by Voice & Knowledge MCP for Cursor, Claude & ChatGPT | HIRZEXA Flow",
+    "البرمجة بالصوت (Vibe Coding) وربط اجتماعاتك مع ChatGPT وClaude وCursor عبر MCP | HIRZEXA Flow",
+  ],
+  "/business": [
+    "HIRZEXA Flow for Teams — Shared Voice AI, Web Admin Portal & Audit Logs",
+    "هيرزيكسا فلو للفرق والشركات — بوابة إدارة، قاموس مشترك وتجربة مجانية 7 أيام",
+  ],
+  "/pricing": [
+    "Plans & Pricing (Free, Pro & Team) — Transparent Voice AI Pricing",
+    "الخطط والأسعار (Free وPro وTeam) — تسعير شفاف وتجربة مجانية للفريق",
+  ],
   "/lab": ["HIRZEXA Lab", "مختبر هيرزيكسا"],
   "/download": [
-    "Download HIRZEXA Flow for Windows — Official Microsoft Store App",
-    "تنزيل هيرزيكسا فلو (HIRZEXA Flow) لويندوز — متجر مايكروسوفت الرسمي",
+    "Download HIRZEXA Flow v0.1.4 for Windows — Official Microsoft Store App",
+    "تنزيل هيرزيكسا فلو v0.1.4 (HIRZEXA Flow) لويندوز — متجر مايكروسوفت الرسمي",
   ],
   "/compare/wispr-flow": [
     "HIRZEXA Flow vs Wispr Flow — Best Windows & Arabic AI Dictation Alternative",
-    "مقارنة HIRZEXA Flow مقابل Wispr Flow — أفضل بديل للإملاء الصوتي على ويندوز",
+    "مقارنة HIRZEXA Flow مقابل Wispr Flow — أفضل بديل للإملاء الصوتي وتدوين الاجتماعات على ويندوز",
   ],
   "/arabic-voice-dictation": [
-    "Arabic Voice Dictation for Windows — Dialects & Bilingual AI | HIRZEXA Flow",
-    "أفضل برنامج إملاء صوتي عربي لويندوز — الفصحى واللهجات والإنجليزية | HIRZEXA Flow",
+    "Arabic Voice Dictation for Windows — Dialects, Instant <50ms Hold-to-Talk & Bilingual AI | HIRZEXA Flow",
+    "أفضل برنامج تحويل الصوت إلى نص عربي لويندوز — الفصحى واللهجات والإنجليزية | HIRZEXA Flow",
   ],
   "/windows-ai-dictation": [
-    "AI Voice Dictation for Windows 10 & 11 — Microsoft Store App | HIRZEXA Flow",
-    "الإملاء الصوتي بالذكاء الاصطناعي لويندوز 10 و 11 — متجر مايكروسوفت | HIRZEXA Flow",
+    "AI Voice Dictation for Windows 10 & 11 — Instant Hold-to-Talk & Microsoft Store App | HIRZEXA Flow",
+    "الإملاء الصوتي الفوري بالذكاء الاصطناعي لويندوز 10 و 11 — متجر مايكروسوفت | HIRZEXA Flow",
   ],
-  "/integrations": ["Applications & integrations", "التطبيقات والتكاملات"],
+  "/integrations": ["Apps, 8 Workspace Connectors & Knowledge MCP", "التطبيقات و8 تكاملات عمل وKnowledge MCP"],
   "/contact": ["Talk to the Flow team", "تواصل مع فريق فلو"],
   "/book": ["Book a Flow demo", "احجز عرضًا لفلو"],
-  "/security": ["Security & privacy", "الأمان والخصوصية"],
-  "/help": ["Help with Flow", "المساعدة في فلو"],
+  "/security": ["Security, Zero-Training & Local Dictation Privacy", "الأمان والخصوصية — بدون تدريب وحفظ إملاء محلي"],
+  "/help": ["Help, Shortcuts & Quickstart for Flow", "المساعدة واختصارات التشغيل في فلو"],
   "/about": [
-    "About HIRZEXA — AI & Software Engineering",
-    "عن هيرزيكسا (HIRZEXA) — الذكاء الاصطناعي وهندسة البرمجيات",
+    "About HIRZEXA — Arabic-First AI Voice & Meeting Intelligence",
+    "عن هيرزيكسا (HIRZEXA) — الذكاء الاصطناعي الصوتي وهندسة البرمجيات",
   ],
   "/careers": ["Careers at HIRZEXA", "العمل في هيرزيكسا"],
   "/privacy": ["Privacy Policy", "سياسة الخصوصية"],
@@ -46,43 +64,83 @@ const titles: Record<string, [string, string]> = {
   "/integrations/google": ["Google connections and permissions", "ربط Google والصلاحيات"],
   "/docs/zoom": ["Zoom integration guide", "دليل تكامل Zoom"],
 };
+
 const descriptions: Record<string, [string, string]> = {
-  "/account-deletion": ["Request HIRZEXA Flow account deletion without reinstalling the app, and learn what account data is removed.", "اطلب حذف حساب هيرزيكسا فلو دون إعادة تثبيت التطبيق وتعرّف على البيانات المحذوفة."],
-  "/privacy": ["How HIRZEXA Flow handles account, audio, Gmail and Calendar data, cloud AI processing, retention, disconnection and deletion requests.", "كيف تعالج هيرزيكسا فلو بيانات الحساب والصوت وGmail والتقويم، والذكاء الاصطناعي السحابي والاحتفاظ وقطع الربط وطلبات الحذف."],
-  "/terms": ["Terms for HIRZEXA Flow: individual operator, development access, content ownership, Google permissions, recording consent and your rights.", "شروط هيرزيكسا فلو: المشغّل الفردي ونسخ التطوير وملكية المحتوى وصلاحيات Google وموافقة التسجيل وحقوقك."],
-  "/integrations/google": ["Understand Google Sign-In, Gmail and read-only Calendar access in HIRZEXA Flow, with connection, revocation and deletion guidance.", "تعرّف على تسجيل الدخول وGmail ووصول التقويم للقراءة في فلو، وكيفية الربط وإلغاء الصلاحيات وطلب الحذف."],
-  "/docs/zoom": ["Step-by-step guide to adding, using, and removing the read-only Zoom integration in HIRZEXA Flow.", "دليل خطوة بخطوة لإضافة واستخدام وإزالة تكامل Zoom للقراءة فقط في هيرزيكسا فلو."],
+  "/account-deletion": [
+    "Request HIRZEXA Flow account deletion without reinstalling the app, and learn what account data is removed.",
+    "اطلب حذف حساب هيرزيكسا فلو دون إعادة تثبيت التطبيق وتعرّف على البيانات المحذوفة.",
+  ],
+  "/privacy": [
+    "How HIRZEXA Flow handles account, audio, Gmail, Calendar, and Knowledge MCP data, cloud AI processing, retention, disconnection and deletion requests.",
+    "كيف تعالج هيرزيكسا فلو بيانات الحساب والصوت وGmail والتقويم وKnowledge MCP، والذكاء الاصطناعي السحابي والاحتفاظ وقطع الربط وطلبات الحذف.",
+  ],
+  "/terms": [
+    "Terms for HIRZEXA Flow: individual operator, v0.1.4 availability, Polar.sh billing, 14-day refund policy, content ownership, recording consent and your rights.",
+    "شروط هيرزيكسا فلو: المشغّل الفردي وإتاحة v0.1.4 وفوترة Polar.sh وضمان الاسترداد خلال 14 يومًا وملكية المحتوى وموافقة التسجيل وحقوقك.",
+  ],
+  "/integrations/google": [
+    "Understand Google Sign-In, Gmail and read-only Calendar access in HIRZEXA Flow, with connection, revocation and deletion guidance.",
+    "تعرّف على تسجيل الدخول وGmail ووصول التقويم للقراءة في فلو، وكيفية الربط وإلغاء الصلاحيات وطلب الحذف.",
+  ],
+  "/docs/zoom": [
+    "Step-by-step guide to adding, using, and removing the read-only Zoom integration in HIRZEXA Flow.",
+    "دليل خطوة بخطوة لإضافة واستخدام وإزالة تكامل Zoom للقراءة فقط في هيرزيكسا فلو.",
+  ],
   "/": [
-    "HIRZEXA Flow is an Arabic-first and multilingual AI voice dictation and meeting notetaker for Windows. Speak naturally and write effortlessly in every app. Free on Microsoft Store.",
-    "هيرزيكسا فلو (HIRZEXA Flow) تطبيق إملاء صوتي وتدوين اجتماعات بالذكاء الاصطناعي لويندوز يدعم العربية واللهجات والإنجليزية. تحدث بطبيعتك واكتب في كل تطبيق. متاح مجانًا على Microsoft Store.",
+    "HIRZEXA Flow v0.1.4 is an Arabic-first and multilingual AI voice dictation (<50ms instant Hold-to-Talk) and bot-free AI Meeting Notetaker for Windows with Ask AI, Vibe Coding, 8 connectors & MCP. Free on Microsoft Store.",
+    "هيرزيكسا فلو (HIRZEXA Flow v0.1.4) أفضل تطبيق إملاء صوتي فوري وتدوين وتلخيص اجتماعات أونلاين بالعربي واللهجات بدون بوت على ويندوز، مع Ask AI وVibe Coding و8 تكاملات وMCP. مجاني على Microsoft Store.",
   ],
   "/notetaker": [
-    "Capture meeting transcripts, structured summaries, key decisions, and action items automatically with HIRZEXA Flow Notetaker for Windows.",
-    "التقط نصوص الاجتماعات والملخصات المنظمة والقرارات والمهام تلقائيًا عبر تدوين الاجتماعات في هيرزيكسا فلو (HIRZEXA Flow) لويندوز.",
+    "Bot-free AI meeting notetaker for Zoom, Google Meet, Microsoft Teams, and in-person meetings. Capture Arabic & English transcripts, structured summaries, Ask AI with timestamps, file imports, and 1-click export to Notion, Slack, Jira & GitHub.",
+    "محرر ومُدوّن اجتماعات أونلاين بالذكاء الاصطناعي بدون بوت لـ Zoom وGoogle Meet وMicrosoft Teams. تفريغ فوري للعربية واللهجات، ملخصات وقرارات ومهام، Ask AI مع التوقيت الزمني، وتصدير بضغطة زر إلى Notion وSlack وJira وGitHub.",
   ],
-  "/business": ["Voice productivity for Saudi, Gulf, and international teams. Book a conversation about HIRZEXA Flow.", "الإنتاجية بالصوت للفرق السعودية والخليجية والدولية. احجز محادثة حول هيرزيكسا فلو."],
+  "/arabic-meeting-notetaker": [
+    "Looking for the best Arabic AI meeting notetaker? HIRZEXA Flow transcribes and summarizes Zoom, Google Meet, and Microsoft Teams calls in MSA, Saudi/Gulf, Egyptian, Levantine & Yemeni dialects without adding an awkward bot.",
+    "تبحث عن أفضل محرر ومُدوّن لقاءات واجتماعات أونلاين عربي؟ يفرّغ HIRZEXA Flow ويلخّص اجتماعات Zoom وGoogle Meet وMicrosoft Teams بالعربية والفصحى واللهجات (السعودي والمصري والشامي واليمني) بدون دخول أي بوت للمكالمة.",
+  ],
+  "/compare/ai-meeting-notetakers": [
+    "Honest comparison of HIRZEXA Flow vs Fireflies.ai, Otter.ai, Read.ai, Tactiq, and Granola for Arabic dialects, bot-free privacy, Ask AI, built-in <50ms dictation, 8 connectors, Knowledge MCP, and $7/mo Pro pricing.",
+    "مقارنة شاملة وصادقة بين HIRZEXA Flow وFireflies.ai وOtter.ai وRead.ai وGranola: دقة العربية واللهجات، تسجيل بدون بوت محرج، Ask AI بالتوقيت، إملاء صوتي فوري مدمج، 8 تكاملات وMCP بسعر يبدأ من 7$ شهريًا.",
+  ],
+  "/vibe-coding-mcp": [
+    "Speak code naturally in Cursor, VS Code, Windsurf, JetBrains & Terminal with @file mentions and live code symbols, and connect your meeting knowledge to ChatGPT, Claude & Cursor via read-only OAuth 2.1 Knowledge MCP.",
+    "اكتب الأكواد والمطالبات بصوتك داخل Cursor وVS Code وWindsurf وJetBrains مع تاق @file ورموز المشروع، واربط ملاحظات اجتماعاتك مع ChatGPT وClaude وCursor بأمان عبر HIRZEXA Knowledge MCP.",
+  ],
+  "/business": [
+    "Voice productivity and bot-free meeting notes for Saudi, Gulf, and global teams. Start a 7-day Team trial (up to 5 seats) with our live Web Admin Portal, departments, shared dictionary, leaderboard, and PDF/CSV audit logs.",
+    "إنتاجية صوتية وتدوين اجتماعات للفرق السعودية والخليجية والعالمية. ابدأ تجربة مجانية 7 أيام لفريقك (حتى 5 مقاعد) مع بوابة إدارة ويب، أقسام، قاموس مشترك، وتقارير تدقيق PDF/CSV.",
+  ],
   "/pricing": [
-    "Start free with HIRZEXA Flow on Windows, and explore Free, Pro, and Business plans for individuals and teams.",
-    "ابدأ مجانًا مع هيرزيكسا فلو (HIRZEXA Flow) على ويندوز، واستكشف خطط Free وPro وBusiness للأفراد والفرق.",
+    "Start free forever with HIRZEXA Flow on Windows, or upgrade to Pro ($7/mo annual) and Team ($12/seat/mo annual with 7-day free trial) — billed transparently via Polar.sh with a 14-day refund policy.",
+    "ابدأ مجانًا للأبد مع هيرزيكسا فلو على ويندوز، أو انتقل إلى Pro (7$/شهر سنويًا) وTeam (12$/مقعد/شهر سنويًا مع تجربة مجانية 7 أيام) — فوترة شفافة عبر Polar.sh وضمان استرداد 14 يومًا.",
   ],
   "/download": [
-    "Download HIRZEXA Flow for Windows 10 & 11 directly from the Microsoft Store. Start free with Arabic and English AI voice dictation and meeting notes.",
-    "حمّل هيرزيكسا فلو (HIRZEXA Flow) لويندوز 10 و 11 مباشرة من Microsoft Store. ابدأ مجانًا مع الإملاء الصوتي وتدوين الاجتماعات بالذكاء الاصطناعي.",
+    "Download HIRZEXA Flow v0.1.4 for Windows 10 & 11 directly from the official Microsoft Store. Start free with instant <50ms Arabic & English dictation, bot-free AI Meeting Notetaker, Vibe Coding, and MCP.",
+    "حمّل هيرزيكسا فلو v0.1.4 لويندوز 10 و 11 مباشرة من Microsoft Store. ابدأ مجانًا مع الإملاء الصوتي الفوري وتدوين الاجتماعات بدون بوت وVibe Coding وMCP.",
   ],
   "/compare/wispr-flow": [
-    "Compare HIRZEXA Flow vs Wispr Flow on Windows: Arabic & regional dialects, seamless Arabic-English code-switching, built-in AI Meeting Notetaker, and official Microsoft Store installation.",
-    "قارن بين HIRZEXA Flow و Wispr Flow على ويندوز: دعم العربية واللهجات، المزج مع الإنجليزية، تدوين الاجتماعات المدمج، والتثبيت الرسمي من Microsoft Store.",
+    "Compare HIRZEXA Flow vs Wispr Flow on Windows: <50ms instant Hold-to-Talk, Right Ctrl single-key dictation, Arabic dialects & code-switching, built-in bot-free AI Meeting Notetaker, 8 connectors, MCP, and $7/mo Pro pricing.",
+    "قارن بين HIRZEXA Flow و Wispr Flow على ويندوز: استجابة فورية بأقل من 50ms، اختصار Right Ctrl، دعم العربية واللهجات، تدوين اجتماعات مدمج بدون بوت، 8 تكاملات وMCP، بسعر أقل.",
   ],
   "/arabic-voice-dictation": [
-    "Type faster in Arabic and English on Windows 10 & 11. HIRZEXA Flow understands MSA, Gulf/Saudi, Egyptian, Levantine, Yemeni dialects, and mixed technical speech. Free on Microsoft Store.",
-    "اكتب بصوتك بالعربية واللهجات والإنجليزية على ويندوز 10 و 11. يفهم HIRZEXA Flow الفصحى والسعودي والمصري والشامي واليمني ويصيغ نصوصًا احترافية مجانًا على Microsoft Store.",
+    "Type 4x faster in Arabic and English on Windows 10 & 11. HIRZEXA Flow starts listening in <50ms, understands MSA, Saudi/Gulf, Egyptian, Levantine, Yemeni dialects, and mixed technical speech. Free on Microsoft Store.",
+    "حوّل الصوت إلى نص عربي وإنجليزي فوريًا على ويندوز 10 و 11. يبدأ HIRZEXA Flow الالتقاط بأقل من 50 مللي ثانية ويفهم الفصحى والسعودي والمصري والشامي واليمني ويصيغ نصوصًا احترافية مجانًا على Microsoft Store.",
   ],
   "/windows-ai-dictation": [
-    "System-wide AI voice dictation and meeting notetaker built for Windows 10 & 11. Press one hotkey in any app and install free directly from the Microsoft Store.",
-    "تطبيق إملاء صوتي وتدوين اجتماعات بالذكاء الاصطناعي لنظام Windows 10 و 11. اضغط اختصارًا واحدًا في أي تطبيق وحمّله مجانًا من Microsoft Store.",
+    "System-wide AI voice dictation (<50ms Hold-to-Talk with Ctrl+Win or Right Ctrl) and bot-free meeting notetaker built natively for Windows 10 & 11. Install free from the Microsoft Store.",
+    "تطبيق إملاء صوتي فوري (باختصار Ctrl+Win أو Right Ctrl) وتدوين اجتماعات بدون بوت لنظام Windows 10 و 11. حمّله مجانًا من Microsoft Store.",
+  ],
+  "/integrations": [
+    "Connect HIRZEXA Flow with 8 live calendar and workspace tools — Google Calendar, Outlook, Teams, OneDrive, Notion, Slack, Jira, GitHub & Zoom — plus Vibe Coding and Knowledge MCP for ChatGPT, Claude & Cursor.",
+    "اربط هيرزيكسا فلو مع 8 أدوات تقويم وعمل — Google Calendar وOutlook وTeams وOneDrive وNotion وSlack وJira وGitHub وZoom — إضافةً إلى Vibe Coding وKnowledge MCP لـ ChatGPT وClaude وCursor.",
+  ],
+  "/security": [
+    "Zero AI model training on customer data, local DPAPI-encrypted dictation history that never touches our cloud database, transparent meeting retention with cascade deletion, and OAuth 2.1 read-only MCP controls.",
+    "عدم تدريب نماذج الذكاء الاصطناعي على بياناتك، سجل إملاء صوتي محلي مشفر بـ DPAPI لا يُرفع للسحابة، وتحكم كامل في حفظ وحذف الاجتماعات وصلاحيات MCP.",
   ],
 };
-const FLOW_KEYWORDS = [
+
+const BASE_KEYWORDS = [
   "HIRZEXA",
   "HIRZEXA Flow",
   "HirzexaFlow",
@@ -91,23 +149,119 @@ const FLOW_KEYWORDS = [
   "AI voice dictation",
   "Arabic voice dictation",
   "AI meeting notetaker",
+  "Arabic AI meeting notetaker",
+  "bot-free meeting notetaker",
   "Windows dictation app",
+  "أفضل محرر لقاءات اجتماعات أونلاين عربي",
+  "تدوين الاجتماعات بالذكاء الاصطناعي بالعربي",
+  "تلخيص اجتماعات زووم وتيمز وجوجل ميت بالعربي",
+  "تفريغ الاجتماعات بالعربي بدون بوت",
+  "تحويل الصوت إلى نص عربي",
+  "إملاء صوتي عربي لويندوز",
 ];
+
+const ROUTE_KEYWORDS: Record<string, string[]> = {
+  "/notetaker": [
+    "تلخيص اجتماعات Zoom بالعربي",
+    "تدوين اجتماعات Google Meet بدون بوت",
+    "تفريغ اجتماعات Microsoft Teams بالعربي",
+    "مساعد اجتماعات ذكاء اصطناعي عربي",
+    "Ask AI meeting notes",
+    "bot-free AI notetaker Windows",
+  ],
+  "/arabic-meeting-notetaker": [
+    "أفضل محرر لقاءات اجتماعات أونلاين عربي",
+    "أفضل برنامج تلخيص اجتماعات عربي",
+    "تفريغ اجتماعات أونلاين باللهجة السعودية والمصرية",
+    "مسجل ومفرغ اجتماعات زووم وتيمز بدون بوت",
+    "Arabic Zoom transcription",
+    "Arabic Google Meet notetaker",
+    "Arabic Microsoft Teams meeting summary",
+    "bot-free Arabic meeting assistant",
+  ],
+  "/compare/ai-meeting-notetakers": [
+    "بديل Fireflies عربي",
+    "بديل Otter.ai يدعم العربي",
+    "بديل Read.ai بدون بوت",
+    "بديل Granola لويندوز",
+    "Fireflies vs Otter vs HIRZEXA Flow",
+    "best Arabic meeting transcription comparison",
+  ],
+  "/vibe-coding-mcp": [
+    "Vibe Coding voice dictation",
+    "Cursor voice coding @file",
+    "VS Code voice dictation",
+    "Knowledge MCP ChatGPT Claude Cursor",
+    "البرمجة بالصوت في Cursor و VS Code",
+    "ربط الاجتماعات مع ChatGPT و Claude عبر MCP",
+  ],
+  "/compare/wispr-flow": [
+    "بديل Wispr Flow لويندوز",
+    "بديل Wispr Flow يدعم العربي",
+    "Wispr Flow Windows alternative",
+    "Wispr Flow Arabic alternative",
+  ],
+};
+
+export function canonicalUrlFor(path: string, ar: boolean): string {
+  const normalized = path === "/" ? "" : path.replace(/\/+$/, "");
+  return ar ? `${SITE_URL}/ar${normalized}` : `${SITE_URL}${normalized}`;
+}
+
 export async function flowMetadata(path: string): Promise<Metadata> {
   const ar = (await getLocale()) === "ar";
   const entry = titles[path] ?? titles["/"];
   const rawTitle = entry[ar ? 1 : 0];
-  const title = /hirzexa/i.test(rawTitle)
+  const title = /hirzexa|هيرزيكسا/i.test(rawTitle)
     ? rawTitle
     : `${rawTitle}${ar ? " | هيرزيكسا فلو (HIRZEXA Flow)" : " | HIRZEXA Flow"}`;
-  const description = (descriptions[path] ?? ["Explore " + entry[0] + " for HIRZEXA Flow, the Arabic-first voice productivity platform.", "تعرّف على " + entry[1] + " في هيرزيكسا فلو، منصة الإنتاجية بالصوت التي تبدأ بالعربية."])[ar ? 1 : 0];
-  const canonical = `${SITE_URL}${path}${ar ? "?lang=ar" : ""}`;
+  const description = (
+    descriptions[path] ?? [
+      "Explore " + entry[0] + " for HIRZEXA Flow, the Arabic-first AI voice dictation and bot-free meeting notetaker.",
+      "تعرّف على " + entry[1] + " في هيرزيكسا فلو، منصة الإملاء الصوتي وتدوين الاجتماعات بالذكاء الاصطناعي للعربية واللهجات.",
+    ]
+  )[ar ? 1 : 0];
+
+  const enUrl = canonicalUrlFor(path, false);
+  const arUrl = canonicalUrlFor(path, true);
+  const canonical = ar ? arUrl : enUrl;
+  const keywords = [...BASE_KEYWORDS, ...(ROUTE_KEYWORDS[path] ?? [])];
+
   return {
     title: { absolute: title },
     description,
-    keywords: FLOW_KEYWORDS,
-    alternates: { canonical, languages: { en: `${SITE_URL}${path}?lang=en`, ar: `${SITE_URL}${path}?lang=ar`, "x-default": `${SITE_URL}${path}` } },
-    openGraph: { title, description, url: canonical, siteName: "HIRZEXA Flow", locale: ar ? "ar_SA" : "en_US", alternateLocale: ar ? "en_US" : "ar_SA", type: "website", images: [{ url: "/brand/v2/social-card.png", width: 1200, height: 630, alt: "HIRZEXA Flow" }] },
-    twitter: { card: "summary_large_image", title, description, images: ["/brand/v2/social-card.png"] },
+    keywords,
+    alternates: {
+      canonical,
+      languages: {
+        en: enUrl,
+        ar: arUrl,
+        "ar-SA": arUrl,
+        "x-default": enUrl,
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      siteName: "HIRZEXA Flow",
+      locale: ar ? "ar_SA" : "en_US",
+      alternateLocale: ar ? "en_US" : "ar_SA",
+      type: "website",
+      images: [
+        {
+          url: "/brand/v2/social-card.png",
+          width: 1200,
+          height: 630,
+          alt: ar ? "هيرزيكسا فلو — الإملاء الصوتي وتدوين الاجتماعات بالذكاء الاصطناعي" : "HIRZEXA Flow — AI Voice Dictation & Bot-Free Meeting Notetaker",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/brand/v2/social-card.png"],
+    },
   };
 }
