@@ -23,6 +23,7 @@ import { FLOW_WINDOWS_RELEASE } from "@/lib/flow-config";
 import { canonicalUrlFor } from "@/lib/flow-metadata";
 import type { LegalDocument } from "@/lib/flow-legal-content";
 import { LegalLayout } from "./legal";
+import { ConnectorsMarquee } from "./connectors-marquee";
 import { Campaign, FlowButton, WindowsDownloadButton } from "./primitives";
 
 export function FeaturesPage({ ar }: { ar: boolean }) {
@@ -269,10 +270,11 @@ export function FeaturesPage({ ar }: { ar: boolean }) {
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
-          <FlowButton href={loc("/pricing")} light={false}>
+          <FlowButton href={loc("/pricing")} secondary>
             {ar ? "قارن الباقات والأسعار" : "Compare Plans & Pricing"}
           </FlowButton>
         </div>
+        <ConnectorsMarquee ar={ar} compact />
       </section>
 
       {coreGroups.map((group, idx) => (
@@ -460,7 +462,7 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} label={ar ? `تنزيل أحدث إصدار v${FLOW_WINDOWS_RELEASE.version}` : `Download Latest v${FLOW_WINDOWS_RELEASE.version}`} />
-          <FlowButton href={loc("/features")} light={false}>
+          <FlowButton href={loc("/features")} secondary>
             {ar ? "استعرض جميع الميزات" : "Explore All Features"}
           </FlowButton>
         </div>

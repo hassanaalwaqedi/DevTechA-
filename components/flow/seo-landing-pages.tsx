@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { canonicalUrlFor } from "@/lib/flow-metadata";
+import { ConnectorsMarquee } from "./connectors-marquee";
 import { Campaign, FlowButton, VoiceCapsule, WindowsDownloadButton } from "./primitives";
 
 interface FaqItem {
@@ -259,7 +260,7 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
-          <FlowButton href={loc("/notetaker")} light={false}>
+          <FlowButton href={loc("/notetaker")} secondary>
             {ar ? "استكشف تدوين الاجتماعات" : "Explore Meeting Notetaker"}
           </FlowButton>
         </div>
@@ -458,7 +459,7 @@ export function ArabicVoiceDictationPage({ ar }: { ar: boolean }) {
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
-          <FlowButton href="/compare/wispr-flow" light={false}>
+          <FlowButton href="/compare/wispr-flow" secondary>
             {ar ? "قارن مع Wispr Flow" : "Compare with Wispr Flow"}
           </FlowButton>
         </div>
@@ -893,13 +894,13 @@ export function ArabicMeetingNotetakerPage({ ar }: { ar: boolean }) {
         </h1>
         <p className="flow-hero-copy">
           {ar
-            ? "فرّغ ولخّص اجتماعات Zoom وGoogle Meet وMicrosoft Teams بالفصحى واللهجات (السعودي، المصري، الشامي، اليمني) والمزج بالإنجليزية — مع قرارات ومهام وAsk AI بالتوقيت الزمني وتصدير مباشر إلى Notion وSlack وJira وGitHub."
+            ? <>فرّغ ولخّص اجتماعات <bdi>Zoom</bdi> و <bdi>Google Meet</bdi> و <bdi>Microsoft Teams</bdi> بالفصحى واللهجات (السعودي، المصري، الشامي، اليمني) والمزج بالإنجليزية — مع قرارات ومهام و <bdi>Ask AI</bdi> بالتوقيت الزمني وتصدير مباشر إلى <bdi>Notion</bdi> و <bdi>Slack</bdi> و <bdi>Jira</bdi> و <bdi>GitHub</bdi>.</>
             : "Transcribe and summarize Zoom, Google Meet, and Microsoft Teams calls in Modern Standard Arabic, regional dialects, and English — with decisions, action items, timestamped Ask AI, and zero awkward bots."}
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
-          <FlowButton href={loc("/compare/ai-meeting-notetakers")} light={false}>
-            {ar ? "قارن ضد Fireflies وOtter وRead.ai" : "Compare vs Fireflies, Otter & Read.ai"}
+          <FlowButton href={loc("/compare/ai-meeting-notetakers")} secondary>
+            {ar ? <>قارن ضد <bdi>Fireflies</bdi> و <bdi>Otter</bdi> و <bdi>Read.ai</bdi></> : "Compare vs Fireflies, Otter & Read.ai"}
           </FlowButton>
         </div>
         <p className="flow-platform-note">
@@ -907,6 +908,7 @@ export function ArabicMeetingNotetakerPage({ ar }: { ar: boolean }) {
             ? "متاح مجانًا على Microsoft Store (الإصدار v0.1.4) · Pro بـ 7$/شهر سنويًا · تجربة Team مجانية 7 أيام"
             : "Free on Microsoft Store (v0.1.4) · Pro $7/mo annual · 7-day free Team trial"}
         </p>
+        <ConnectorsMarquee ar={ar} compact />
       </section>
 
       <section className="flow-wrap flow-seo-section">
@@ -1144,7 +1146,7 @@ export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
-          <FlowButton href={loc("/arabic-meeting-notetaker")} light={false}>
+          <FlowButton href={loc("/arabic-meeting-notetaker")} secondary>
             {ar ? "دليل محرر الاجتماعات العربي" : "Read Arabic Notetaker Guide"}
           </FlowButton>
         </div>
@@ -1337,7 +1339,7 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
-          <FlowButton href={loc("/docs/mcp")} light={false}>
+          <FlowButton href={loc("/docs/mcp")} secondary>
             {ar ? "دليل إعداد Knowledge MCP" : "Read Knowledge MCP Setup Guide"}
           </FlowButton>
         </div>
@@ -1346,6 +1348,7 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
             ? "تجربة مجانية 7 أيام لـ Knowledge MCP في الباقة المجانية · كامل في Pro وTeam · OAuth 2.1 للقراءة فقط"
             : "7-day free Knowledge MCP trial on Free · Full access on Pro & Team · Read-only OAuth 2.1 PKCE"}
         </p>
+        <ConnectorsMarquee ar={ar} compact />
       </section>
 
       <section className="flow-wrap flow-seo-section">

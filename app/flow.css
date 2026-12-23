@@ -188,3 +188,44 @@
 .flow-legal-deletion-cta{display:inline-block;margin-top:22px;padding:13px 19px;background:#111;color:#fff!important;border:1px solid #111;border-radius:8px;font-weight:700;text-decoration:none!important}
 .flow-legal-deletion-cta:hover,.flow-legal-deletion-cta:focus-visible{background:#333}
 @media(max-width:600px){.flow-legal-deletion-cta{display:block;text-align:center;width:100%;min-height:48px}.flow-legal-intro{margin-bottom:32px}}
+
+/* Secondary editorial button & subtle card/surface polish */
+.flow-site .flow-button-secondary{background:#fff9f5;color:#18181b;border-color:#18181b28;box-shadow:0 2px 10px #18181b08}
+.flow-site .flow-button-secondary:hover{background:#f5eee9;border-color:#92516d66;color:#18181b;transform:translateY(-2px)}
+.flow-seo-card{transition:transform .26s cubic-bezier(.2,.8,.2,1),border-color .26s ease,box-shadow .26s ease}
+.flow-seo-card:hover{transform:translateY(-3px);border-color:#92516d3d;box-shadow:0 16px 36px #18181b0d}
+.flow-seo-card:hover .flow-seo-icon{background:#f5e7eb;border-color:#92516d35;color:#92516d}
+.flow-seo-icon{transition:background .25s ease,border-color .25s ease,color .25s ease}
+.flow-plans article{transition:transform .26s cubic-bezier(.2,.8,.2,1),box-shadow .26s ease,border-color .26s ease}
+.flow-plans article:hover{transform:translateY(-3px);box-shadow:0 16px 36px #18181b0b}
+.flow-plans article.featured{box-shadow:0 18px 46px #92516d1a;border:1px solid #92516d30}
+.flow-meeting-demo{box-shadow:0 28px 80px #18181b0e;border-color:#18181b18}
+.flow-roadmap{border-radius:12px}
+
+/* Connectors infinite marquee — flows Right-to-Left smoothly for Arabic & brand showcase */
+.flow-marquee{width:100%;max-width:1240px;margin:40px auto 0;padding:12px 0;text-align:center}
+.flow-marquee.is-compact{margin:28px auto 12px}
+.flow-marquee-label{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:#68686e;margin-bottom:18px;font-weight:500}
+[dir=rtl] .flow-marquee-label{letter-spacing:0;text-transform:none;font-size:.875rem}
+.flow-marquee.is-dark .flow-marquee-label{color:#c1bac0}
+.flow-marquee-viewport{position:relative;overflow:hidden;width:100%;padding-block:6px;mask-image:linear-gradient(90deg,transparent 0%,#000 7%,#000 93%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 7%,#000 93%,transparent 100%)}
+.flow-marquee-track{display:flex;width:max-content;will-change:transform}
+.flow-marquee-track.is-rtl-flow{animation:flow-marquee-rtl 42s linear infinite}
+.flow-marquee-track.is-ltr-flow{animation:flow-marquee-rtl 46s linear infinite}
+.flow-marquee:hover .flow-marquee-track,.flow-marquee:focus-within .flow-marquee-track{animation-play-state:paused}
+.flow-marquee-group{display:flex;align-items:center;gap:14px;padding-right:14px;flex-shrink:0}
+.flow-marquee-pill{display:inline-flex;align-items:center;gap:11px;padding:9px 16px 9px 10px;border-radius:999px;background:#ffffff;border:1px solid #18181b14;box-shadow:0 3px 14px #18181b07;color:#18181b;white-space:nowrap;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease}
+.flow-marquee-pill:hover{transform:translateY(-2px);border-color:#92516d4d;background:#fff9f5;box-shadow:0 8px 22px #92516d14}
+.flow-marquee-icon{width:30px;height:30px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid #18181b0c}
+.flow-marquee-text{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2}
+.flow-marquee-text strong{font-family:var(--font-sans),Arial,sans-serif;font-size:.84375rem;font-weight:600;color:#18181b;letter-spacing:-.01em}
+.flow-marquee-text small{font-size:.6875rem;color:#68686e;margin-top:2px}
+.flow-marquee+.flow-meeting-demo{margin-top:34px}
+.flow-marquee.is-dark .flow-marquee-pill{background:#242428;border-color:#ffffff1c;color:#fff9f5;box-shadow:none}
+.flow-marquee.is-dark .flow-marquee-pill:hover{border-color:#f3b8d266;background:#2d2b30}
+.flow-marquee.is-dark .flow-marquee-icon{background:#fff9f5}
+.flow-marquee.is-dark .flow-marquee-text strong{color:#fff9f5}
+.flow-marquee.is-dark .flow-marquee-text small{color:#c1bac0}
+@keyframes flow-marquee-rtl{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media(max-width:700px){.flow-marquee{margin-top:28px}.flow-marquee-pill{padding:8px 13px 8px 9px;gap:9px}.flow-marquee-icon{width:26px;height:26px}.flow-marquee-text strong{font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){.flow-marquee-viewport{overflow-x:auto;mask-image:none;-webkit-mask-image:none}.flow-marquee-track{animation:none!important}}

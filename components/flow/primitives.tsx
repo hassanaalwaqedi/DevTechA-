@@ -24,8 +24,25 @@ export function VoiceCapsule({ ar = false }: { ar?: boolean }) {
   return <div className="flow-capsule"><Image src={HIRZEXA_BRAND.mark} alt="" width={27} height={27} /><span dir="ltr">Flow</span><Waveform /><span className="flow-capsule-key" aria-hidden="true">{ar ? "صوتك" : "voice"}</span></div>;
 }
 
-export function FlowButton({ children, href = "/download", light = false }: { children: ReactNode; href?: string; light?: boolean }) {
-  return <Link className={`flow-button${light ? " flow-button-light" : ""}`} href={href}>{children}</Link>;
+export function FlowButton({
+  children,
+  href = "/download",
+  light = false,
+  secondary = false,
+}: {
+  children: ReactNode;
+  href?: string;
+  light?: boolean;
+  secondary?: boolean;
+}) {
+  return (
+    <Link
+      className={`flow-button${light ? " flow-button-light" : ""}${secondary ? " flow-button-secondary" : ""}`}
+      href={href}
+    >
+      {children}
+    </Link>
+  );
 }
 
 export function WindowsDownloadButton({ ar, light = false, label }: { ar: boolean; light?: boolean; label?: string }) {
