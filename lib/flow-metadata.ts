@@ -7,6 +7,18 @@ const titles: Record<string, [string, string]> = {
     "HIRZEXA Flow — AI Voice Dictation & Bot-Free Meeting Notetaker",
     "هيرزيكسا فلو (HIRZEXA Flow) — أفضل برنامج إملاء صوتي ومُدوّن اجتماعات عربي بالذكاء الاصطناعي",
   ],
+  "/features": [
+    "All Features — Instant Dictation, AI Transforms, Dictionary, Snippets, Notetaker & MCP | HIRZEXA Flow",
+    "جميع ميزات هيرزيكسا فلو — الإملاء الفوري، AI Transforms، القاموس، تدوين الاجتماعات وMCP | HIRZEXA Flow",
+  ],
+  "/changelog": [
+    "Changelog & Release Notes (v0.1.4) — What’s New in HIRZEXA Flow",
+    "سجل التحديثات والإصدارات (v0.1.4) — ما الجديد في هيرزيكسا فلو (HIRZEXA Flow)",
+  ],
+  "/docs/mcp": [
+    "HIRZEXA Knowledge MCP Setup Guide — Connect Meetings to ChatGPT, Claude & Cursor",
+    "دليل إعداد HIRZEXA Knowledge MCP — ربط اجتماعاتك مع ChatGPT وClaude وCursor",
+  ],
   "/notetaker": [
     "HIRZEXA Flow Notetaker — Bot-Free AI Meeting Transcription, Ask AI & Summaries",
     "تدوين وتلخيص الاجتماعات أونلاين بالعربي بدون بوت — هيرزيكسا فلو (HIRZEXA Flow)",
@@ -85,6 +97,18 @@ const descriptions: Record<string, [string, string]> = {
   "/docs/zoom": [
     "Step-by-step guide to adding, using, and removing the read-only Zoom integration in HIRZEXA Flow.",
     "دليل خطوة بخطوة لإضافة واستخدام وإزالة تكامل Zoom للقراءة فقط في هيرزيكسا فلو.",
+  ],
+  "/docs/mcp": [
+    "Step-by-step setup guide for HIRZEXA Knowledge MCP (https://mcp.hirzexa.com/mcp): connect your authorized meeting notes to ChatGPT, Claude, and Cursor via read-only OAuth 2.1 PKCE with 7 scoped tools and instant revocation.",
+    "دليل إعداد HIRZEXA Knowledge MCP خطوة بخطوة (https://mcp.hirzexa.com/mcp): اربط ملخصات وقرارات ومهام اجتماعاتك مع ChatGPT وClaude وCursor عبر OAuth 2.1 للقراءة فقط مع 7 أدوات وإلغاء فوري.",
+  ],
+  "/features": [
+    "Explore every feature inside HIRZEXA Flow v0.1.4: <50ms instant dictation, AI Transforms, Dictionary, Voice Snippets, Per-App Styles, Scratchpad, Insights, Bot-Free Notetaker, Ask AI, 8 connectors, Vibe Coding, Knowledge MCP & Team Admin Portal.",
+    "تعرّف على جميع ميزات HIRZEXA Flow v0.1.4: الإملاء الفوري (<50ms)، AI Transforms، القاموس، الاختصارات الصوتية، أساليب التطبيقات، Scratchpad وInsights، تدوين الاجتماعات بدون بوت، 8 تكاملات، Vibe Coding وKnowledge MCP.",
+  ],
+  "/changelog": [
+    "Release history and changelog for HIRZEXA Flow on Windows: v0.1.4 (<50ms instant dictation, Right Ctrl shortcut, live Polar billing, in-app notifications, 8 connectors & MCP), v0.1.2 Microsoft Store launch, and v0.1.0.",
+    "سجل التحديثات والإصدارات لتطبيق هيرزيكسا فلو لويندوز: الإصدار v0.1.4 (الإملاء الفوري بأقل من 50ms واختصار Right Ctrl والفوترة الحية والإشعارات و8 تكاملات وMCP) وإطلاق Microsoft Store.",
   ],
   "/": [
     "HIRZEXA Flow v0.1.4 is an Arabic-first and multilingual AI voice dictation (<50ms instant Hold-to-Talk) and bot-free AI Meeting Notetaker for Windows with Ask AI, Vibe Coding, 8 connectors & MCP. Free on Microsoft Store.",
@@ -200,6 +224,26 @@ const ROUTE_KEYWORDS: Record<string, string[]> = {
     "بديل Wispr Flow يدعم العربي",
     "Wispr Flow Windows alternative",
     "Wispr Flow Arabic alternative",
+  ],
+  "/features": [
+    "AI Transforms voice writing",
+    "voice snippets Windows",
+    "Arabic custom dictionary dictation",
+    "per-app writing styles dictation",
+    "ميزات هيرزيكسا فلو",
+    "القاموس والاختصارات الصوتية بالعربي",
+  ],
+  "/changelog": [
+    "HIRZEXA Flow changelog",
+    "HIRZEXA Flow v0.1.4 release notes",
+    "سجل تحديثات هيرزيكسا فلو",
+  ],
+  "/docs/mcp": [
+    "HIRZEXA Knowledge MCP setup",
+    "connect meeting notes to Claude MCP",
+    "connect meeting notes to ChatGPT MCP",
+    "Cursor meeting notes MCP OAuth 2.1",
+    "دليل إعداد MCP لربط الاجتماعات مع ChatGPT و Claude",
   ],
 };
 

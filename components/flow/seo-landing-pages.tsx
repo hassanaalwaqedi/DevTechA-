@@ -1337,8 +1337,8 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
-          <FlowButton href={loc("/integrations")} light={false}>
-            {ar ? "استعرض جميع التكاملات الـ 8" : "Explore All 8 Connectors"}
+          <FlowButton href={loc("/docs/mcp")} light={false}>
+            {ar ? "دليل إعداد Knowledge MCP" : "Read Knowledge MCP Setup Guide"}
           </FlowButton>
         </div>
         <p className="flow-platform-note">

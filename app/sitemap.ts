@@ -4,6 +4,8 @@ import { flowRoutes } from "@/lib/flow-config";
 
 const WEEKLY_ROUTES = new Set([
   "/",
+  "/features",
+  "/changelog",
   "/download",
   "/notetaker",
   "/arabic-meeting-notetaker",
@@ -15,15 +17,19 @@ const WEEKLY_ROUTES = new Set([
   "/business",
   "/pricing",
   "/integrations",
+  "/docs/mcp",
   "/careers",
   "/about",
 ]);
 const HIGH_PRIORITY_ROUTES = new Set([
+  "/features",
+  "/changelog",
   "/download",
   "/notetaker",
   "/arabic-meeting-notetaker",
   "/compare/ai-meeting-notetakers",
   "/vibe-coding-mcp",
+  "/docs/mcp",
   "/compare/wispr-flow",
   "/arabic-voice-dictation",
   "/windows-ai-dictation",

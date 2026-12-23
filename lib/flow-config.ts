@@ -66,6 +66,8 @@ export const FLOW_PLANS = [
 
 export const flowRoutes = [
   "/",
+  "/features",
+  "/changelog",
   "/notetaker",
   "/arabic-meeting-notetaker",
   "/compare/ai-meeting-notetakers",
@@ -79,6 +81,7 @@ export const flowRoutes = [
   "/windows-ai-dictation",
   "/integrations",
   "/integrations/google",
+  "/docs/mcp",
   "/docs/zoom",
   "/security",
   "/help",
