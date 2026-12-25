@@ -1,0 +1,545 @@
+export interface GuideStep {
+  title: string;
+  body: string;
+}
+
+export interface GuideFaq {
+  q: string;
+  a: string;
+}
+
+export interface GuideLocaleContent {
+  title: string;
+  seoTitle: string;
+  description: string;
+  eyebrow: string;
+  readTime: string;
+  intro: string;
+  stepsHeading: string;
+  steps: GuideStep[];
+  proTipsHeading: string;
+  proTips: string[];
+  faqs: GuideFaq[];
+  keywords: string[];
+}
+
+export interface FlowGuide {
+  slug: string;
+  publishedAt: string;
+  relatedPath: string;
+  relatedLabelAr: string;
+  relatedLabelEn: string;
+  ar: GuideLocaleContent;
+  en: GuideLocaleContent;
+}
+
+export const FLOW_GUIDES: FlowGuide[] = [
+  {
+    slug: "record-zoom-teams-without-bot",
+    publishedAt: "2026-12-25",
+    relatedPath: "/meeting-minutes",
+    relatedLabelAr: "صفحة كتابة محضر الاجتماع وتلخيص Zoom وTeams",
+    relatedLabelEn: "Bot-Free AI Meeting Minutes",
+    ar: {
+      eyebrow: "دليل الاجتماعات · بدون بوت",
+      title: "كيف تسجّل وتلخّص اجتماع Zoom أو Teams بالعربي بدون ما يدخل بوت؟",
+      seoTitle: "كيف تسجل وتلخص اجتماع Zoom وTeams وGoogle Meet بالعربي بدون بوت | HIRZEXA Flow",
+      description:
+        "خطوات عملية لتسجيل وتفريغ وتلخيص اجتماعات Zoom وMicrosoft Teams وGoogle Meet بالعربية واللهجات على ويندوز بدون إدخال أي بوت محرج للمكالمة.",
+      readTime: "3 دقائق قراءة",
+      intro:
+        "كثير من المدراء والفرق يتجنّبون أدوات تلخيص الاجتماعات التقليدية لأنها تُدخل حسابًا غريبًا («AI Bot») يظهر أمام العملاء ويسبب إحراجًا. إليك الطريقة الأنظف لالتقاط صوت الاجتماع وتلخيصه بالعربية والإنجليزية بدون أي بوت.",
+      stepsHeading: "الخطوات العملية (أقل من دقيقتين)",
+      steps: [
+        {
+          title: "1. ثبّت HIRZEXA Flow من Microsoft Store وسجّل الدخول",
+          body: "حمّل التطبيق المجاني لنظام Windows 10/11 من متجر مايكروسوفت الرسمي. لا تحتاج إضافات متصفح أو صلاحيات مشرف Zoom.",
+        },
+        {
+          title: "2. أعلِم المشاركين بالتسجيل (موافقة واضحة وشفافة)",
+          body: "نؤمن بالتدوين المسؤول؛ احرص دائمًا على إخبار الحاضرين في بداية المكالمة أنك تستخدم أداة لتدوين ملخص الاجتماع والقرارات.",
+        },
+        {
+          title: "3. اضغط «تسجيل فوري» أو «انضمام وبدء Notetaker» من التقويم",
+          body: "يلتقط HIRZEXA Flow صوت الميكروفون وصوت النظام (WASAPI Loopback) محليًا على ويندوز، فيسمع صوتك وصوت جميع المشاركين في Zoom أو Microsoft Teams أو Google Meet بصمت تام ودون دخول أي بوت.",
+        },
+        {
+          title: "4. استلم الملخص والقرارات والمهام وصدّرها بضغطة زر",
+          body: "فور انتهاء المكالمة، يجهّز فلو نصًا كاملًا + ملخصًا تنفيذيًا + قرارات + مهام، مع إمكانية طرح أسئلة عبر Ask AI بالتوقيت الزمني وتصديرها فورًا إلى Notion أو Slack أو Jira أو GitHub.",
+        },
+      ],
+      proTipsHeading: "نصائح لأفضل دقة بالعربية واللهجات",
+      proTips: [
+        "استخدم سماعة أذن أو ميكروفون واضح لمنع صدى السماعة الخارجية أثناء التسجيل.",
+        "أضف أسماء مشاريعك وعملائك في «القاموس الشخصي» ليُكتب كل اسم بدقة 100% في المحضر.",
+        "اربط تقويم Google أو Outlook لتظهر اجتماعاتك القادمة تلقائيًا في بطاقة «التالي» أعلى صفحة الملاحظات.",
+      ],
+      faqs: [
+        {
+          q: "هل يظهر إشعار بوت للعملاء في Zoom أو Google Meet؟",
+          a: "لا، لا ينضم أي بوت أو مشارك إضافي للمكالمة لأن التقاط الصوت يتم محليًا على نظام ويندوز.",
+        },
+        {
+          q: "هل يعمل على الاجتماعات الحضورية في المكتب أيضًا؟",
+          a: "نعم، يمكنك اختيار وضع الميكروفون فقط لتلخيص أي اجتماع حضوري في قاعة الاجتماعات.",
+        },
+      ],
+      keywords: [
+        "تسجيل اجتماع زوم بدون بوت",
+        "تلخيص اجتماع تيمز بالعربي",
+        "برنامج يلخص اجتماعات Google Meet بدون بوت",
+        "تفريغ اجتماعات اونلاين عربي",
+      ],
+    },
+    en: {
+      eyebrow: "MEETING GUIDE · BOT-FREE",
+      title: "How to Record & Summarize Zoom, Teams & Google Meet Without a Bot",
+      seoTitle: "How to Summarize Zoom, Teams & Google Meet Without a Bot | HIRZEXA Flow",
+      description:
+        "Step-by-step guide to capturing and summarizing Zoom, Microsoft Teams, and Google Meet calls in Arabic & English on Windows without inviting an awkward meeting bot.",
+      readTime: "3 min read",
+      intro:
+        "Many professionals stop using cloud meeting bots because an uninvited participant titled “AI Notetaker” creates friction with clients. Here is how to capture clean bilingual transcripts and summaries silently on Windows.",
+      stepsHeading: "Step-by-Step Setup (Under 2 Minutes)",
+      steps: [
+        {
+          title: "1. Install HIRZEXA Flow from the Microsoft Store",
+          body: "Download the verified Windows 10/11 app (Store ID 9N6NHN4CH5ST). No Zoom admin approval or browser extensions required.",
+        },
+        {
+          title: "2. Inform Call Participants Clearly",
+          body: "Bot-free never means secret recording — always notify attendees at the start of the call that you are capturing meeting notes.",
+        },
+        {
+          title: "3. Click Quick Record or Start from Your Synced Calendar",
+          body: "HIRZEXA Flow captures both microphone and Windows system audio (WASAPI loopback), working seamlessly with Zoom, Microsoft Teams, Google Meet, or in-person sessions.",
+        },
+        {
+          title: "4. Review Summary, Decisions & Export in One Click",
+          body: "Within moments after ending the call, get a structured summary, decisions, action items, timestamped Ask AI answers, and 1-click export to Notion, Slack, Jira, or GitHub.",
+        },
+      ],
+      proTipsHeading: "Tips for Maximum Bilingual Accuracy",
+      proTips: [
+        "Use headphones during online calls to keep microphone and system audio tracks crisp.",
+        "Add company names, client names, and product acronyms to your Personal Dictionary.",
+        "Connect Google Calendar or Outlook so upcoming calls appear in your top hero card.",
+      ],
+      faqs: [
+        {
+          q: "Does a bot appear in the Zoom or Teams participant list?",
+          a: "Never. Audio capture happens locally on Windows via OS loopback, so zero bots enter your calls.",
+        },
+        {
+          q: "Does it work for Arabic and English mixed meetings?",
+          a: "Yes — it handles MSA, Gulf/Saudi, Egyptian, Levantine, Yemeni dialects, and mixed English terminology.",
+        },
+      ],
+      keywords: [
+        "record zoom without bot",
+        "bot-free meeting notetaker windows",
+        "summarize teams meeting without bot",
+      ],
+    },
+  },
+  {
+    slug: "write-arabic-meeting-minutes-ai",
+    publishedAt: "2026-12-25",
+    relatedPath: "/meeting-minutes",
+    relatedLabelAr: "تعرّف على ميزة محضر الاجتماع بالذكاء الاصطناعي",
+    relatedLabelEn: "Explore AI Meeting Minutes",
+    ar: {
+      eyebrow: "دليل العمل والإدارة",
+      title: "كيف تكتب محضر اجتماع رسمي بالذكاء الاصطناعي في دقيقتين؟",
+      seoTitle: "كيف تكتب محضر اجتماع رسمي بالذكاء الاصطناعي بالعربي في دقيقتين | HIRZEXA Flow",
+      description:
+        "تعلّم كيف تحوّل أي اجتماع عمل بالعربية أو اللهجات إلى محضر اجتماع رسمي متكامل (ملخص + قرارات + مهام بأسماء المسؤولين) باستخدام HIRZEXA Flow.",
+      readTime: "3 دقائق قراءة",
+      intro:
+        "كتابة محضر الاجتماع بعد المكالمات تستهلك عادةً 20 إلى 40 دقيقة من وقت المدير أو منسّق المشروع — وغالبًا ما تُنسى تفاصيل مهمة. بالذكاء الاصطناعي يمكنك تجهيز محضر رسمي دقيق قبل أن تغلق نافذة الاجتماع.",
+      stepsHeading: "طريقة إعداد محضر اجتماع احترافي تلقائيًا",
+      steps: [
+        {
+          title: "1. ابدأ التسجيل عبر HIRZEXA Flow Notetaker",
+          body: "سواء كان الاجتماع عبر Zoom أو Teams أو Google Meet أو حضوريًا، افتح صفحة «الملاحظات الذكية» واضغط «تسجيل فوري» بموافقة الفريق.",
+        },
+        {
+          title: "2. تكلّم بطبيعتك دون تكلّف",
+          body: "لا داعي لتغيير لهجتك أو التوقف لإملاء النقاط؛ يفهم التطبيق اللهجة السعودية والمصرية والشامية واليمنية ويميز المصطلحات الإنجليزية تلقائيًا.",
+        },
+        {
+          title: "3. راجع الأقسام الأربعة الجاهزة في المحضر",
+          body: "ستجد فورًا: (1) الملخص التنفيذي، (2) المواضيع الرئيسية، (3) القرارات المعتمدة، (4) بنود العمل والمهام (Action Items) المرتبطة بالتوقيت.",
+        },
+        {
+          title: "4. شارك أو صدّر المحضر للفريق فورًا",
+          body: "أرسله بضغطة زر إلى صفحة المشروع في Notion أو قناة Slack أو تذكرة Jira، أو انسخه مباشرة إلى البريد الإلكتروني.",
+        },
+      ],
+      proTipsHeading: "عناصر لا غنى عنها في أي محضر اجتماع عربي ناجح",
+      proTips: [
+        "اذكر اسم الشخص المسؤول والموعد النهائي بوضوح أثناء النقاش (مثل: «خالد يتولى إرسال العرض يوم الخميس») ليُدرج تلقائيًا في قائمة المهام.",
+        "استخدم شريط Ask AI للتحقق من أي رقم أو التزام مالي ذُكر خلال الاجتماع بالتوقيت الدقيق.",
+        "فعّل مشاركة القاموس في باقة Team حتى تتوحّد مسميات الإدارات والمشاريع لدى كل موظفي الشركة.",
+      ],
+      faqs: [
+        {
+          q: "هل ينفع للمحاضر الحكومية أو محاضر اللجان والشركات في السعودية والخليج؟",
+          a: "نعم، يُخرج التطبيق بنية رسمية واضحة (ملخص، قرارات، مهام) يمكنك تعديلها أو تصديرها مباشرة إلى قوالب شركتك في Word أو Notion.",
+        },
+      ],
+      keywords: [
+        "كتابة محضر اجتماع بالذكاء الاصطناعي",
+        "نموذج محضر اجتماع جاهز",
+        "برنامج كتابة محضر اجتماع عربي",
+        "تلخيص اجتماعات الشركات",
+      ],
+    },
+    en: {
+      eyebrow: "OPERATIONS & TEAMS GUIDE",
+      title: "How to Write Structured Arabic & English Meeting Minutes in 2 Minutes",
+      seoTitle: "Write Arabic & Bilingual Meeting Minutes Automatically with AI | HIRZEXA Flow",
+      description:
+        "Learn how to turn any bilingual team call into formal meeting minutes — executive summary, key decisions, and owners — in minutes with HIRZEXA Flow.",
+      readTime: "3 min read",
+      intro:
+        "Writing clean meeting minutes manually often costs 30 minutes per call and still misses key commitments. Here is a repeatable 2-minute workflow.",
+      stepsHeading: "4 Steps to Clean Meeting Minutes",
+      steps: [
+        {
+          title: "1. Capture the Meeting with HIRZEXA Flow Notetaker",
+          body: "Start Quick Record on Windows (with attendee consent) for Zoom, Teams, Google Meet, or room meetings.",
+        },
+        {
+          title: "2. Speak Naturally Across Arabic & English",
+          body: "Keep your natural pace and code-switching; Flow normalizes mixed speech into structured professional prose.",
+        },
+        {
+          title: "3. Review Summary, Decisions & Action Items",
+          body: "Verify the auto-extracted executive overview, topic tags, finalized decisions, and timestamped tasks.",
+        },
+        {
+          title: "4. Export to Notion, Slack, Jira, or Email",
+          body: "Send the finalized minutes directly to your workspace in one click while the context is still fresh.",
+        },
+      ],
+      proTipsHeading: "Best Practices for Crisp Minutes",
+      proTips: [
+        "Recap owners and dates aloud before wrapping up so every action item is captured cleanly.",
+        "Use Ask AI to verify exact figures or deadlines with timestamp citations.",
+        "Use a shared Team dictionary so client and department names are always spelled consistently.",
+      ],
+      faqs: [
+        {
+          q: "Can I edit or customize the minutes before exporting?",
+          a: "Yes — every summary, decision, and action item can be reviewed, checked off, copied, or exported to Notion, Slack, Jira, GitHub, or OneDrive.",
+        },
+      ],
+      keywords: [
+        "AI meeting minutes generator Arabic",
+        "automatic meeting minutes Windows",
+        "bilingual meeting summary tool",
+      ],
+    },
+  },
+  {
+    slug: "voice-typing-word-arabic-dialects",
+    publishedAt: "2026-12-25",
+    relatedPath: "/voice-to-text",
+    relatedLabelAr: "صفحة تحويل الصوت إلى نص عربي باللهجات",
+    relatedLabelEn: "Arabic Voice-to-Text & Dialects",
+    ar: {
+      eyebrow: "دليل الإملاء الصوتي السريع",
+      title: "كيف تكتب بالصوت في Microsoft Word وOutlook باللهجة السعودية والمصرية؟",
+      seoTitle: "الكتابة بالصوت في Word وOutlook باللهجة السعودية والمصرية بدون أخطاء | HIRZEXA Flow",
+      description:
+        "تغلّب على أخطاء الكتابة بالصوت المدمجة في الوورد وويندوز: خطوات الإملاء الصوتي الفوري (<50ms) باللهجات العربية وعلامات الترقيم داخل Word وOutlook وWhatsApp Web.",
+      readTime: "3 دقائق قراءة",
+      intro:
+        "إذا جربت الكتابة بالصوت المدمجة في ويندوز أو Microsoft Word، ستلاحظ أنها تتطلب نطقًا بطيئًا بالفصحى وتفشل فورًا مع اللهجة اليومية أو الكلمات الإنجليزية. إليك كيف تكتب أسرع بـ 4 مرات بصوتك الطبيعي.",
+      stepsHeading: "إعداد الإملاء الصوتي في دقيقة واحدة",
+      steps: [
+        {
+          title: "1. حمّل HIRZEXA Flow واختر لهجتك المفضلة",
+          body: "بعد تثبيت التطبيق من Microsoft Store، اختر لهجتك من الإعدادات (السعودية/الخليجية، المصرية، الشامية، اليمنية، الفصحى، أو متعددة اللغات).",
+        },
+        {
+          title: "2. اختر اختصارك المريح (Ctrl + Win أو Right Ctrl)",
+          body: "استخدم وضع الضغط والتحدث (Hold-to-Talk) عبر Ctrl + Win أو مفتاح واحد مثل Right Ctrl أو Right Alt — أو اضغط Space لوضع اليدين الحرتين (Hands-Free) للفقرات الطويلة.",
+        },
+        {
+          title: "3. ضع المؤشر داخل Word أو Outlook وتكلّم بطبيعتك",
+          body: "يفتح الميكروفون محليًا بأقل من 50 مللي ثانية حتى لا تضيع أول كلمة. ارفع يدك ليظهر النص فورًا منسّقًا بعلامات الترقيم الصحيحة.",
+        },
+        {
+          title: "4. فعّل «الأساليب حسب التطبيق» (Per-App Styles)",
+          body: "اضبط فلو ليكتب لك بأسلوب رسمي داخل Outlook وWord، وبأسلوب ودّي مختصر داخل WhatsApp Web وSlack تلقائيًا.",
+        },
+      ],
+      proTipsHeading: "حيل توفّر ساعات أسبوعيًا",
+      proTips: [
+        "أنشئ اختصارات صوتية (Snippets) مثل قول «توقيع الإيميل» أو «رابط الاجتماع» ليُدرج النص الكامل فورًا.",
+        "استخدم ميزة AI Transforms لتحويل أي نص محدد إلى إيميل رسمي أو ترجمته بضغطة واحدة.",
+        "سجل إملائك يبقى محليًا على جهازك بتشفير Windows DPAPI ولا يُرفع أبدًا لتدريب أي نماذج.",
+      ],
+      faqs: [
+        {
+          q: "هل أحتاج تغيير لغة الكيبورد بين عربي وإنجليزي قبل الكلام؟",
+          a: "لا، يمكنك التحدث بالعربية وذكر مصطلحات إنجليزية وسط الجملة دون تبديل لغة لوحة المفاتيح.",
+        },
+      ],
+      keywords: [
+        "الكتابة بالصوت في الوورد",
+        "تحويل الصوت إلى كتابة باللهجة السعودية",
+        "برنامج اتكلم وهو يكتب عربي",
+        "بديل الكتابة بالصوت في ويندوز",
+      ],
+    },
+    en: {
+      eyebrow: "VOICE DICTATION GUIDE",
+      title: "How to Voice Type in Microsoft Word & Outlook Across Arabic Dialects",
+      seoTitle: "Voice Typing in Microsoft Word & Outlook (Arabic Dialects & English) | HIRZEXA Flow",
+      description:
+        "Fix built-in Windows and Word dictation errors: dictate at <50ms speed in Saudi, Egyptian, Levantine Arabic & English inside Word, Outlook, and Chrome.",
+      readTime: "3 min read",
+      intro:
+        "Built-in Word Dictate and Windows Voice Typing often clip your opening words and break on regional Arabic dialects or mixed English terms. Here is how to dictate cleanly everywhere on Windows.",
+      stepsHeading: "Set Up Fast Voice Typing in 1 Minute",
+      steps: [
+        {
+          title: "1. Install HIRZEXA Flow & Pick Your Languages",
+          body: "Install from the Microsoft Store and choose your preferred Arabic dialect and English settings.",
+        },
+        {
+          title: "2. Pick Hold-to-Talk (Ctrl + Win or Right Ctrl)",
+          body: "Hold Ctrl + Win (or a single key like Right Ctrl / Right Alt) for quick replies, or tap Space for Hands-Free long writing.",
+        },
+        {
+          title: "3. Click Inside Word, Outlook, or Chrome & Speak",
+          body: "Local WASAPI capture starts in under 50ms. Release the key and polished, punctuated text lands straight at your cursor.",
+        },
+        {
+          title: "4. Set Per-App Writing Styles",
+          body: "Keep Outlook and Word formal while keeping WhatsApp Web and Slack concise automatically.",
+        },
+      ],
+      proTipsHeading: "Power-User Dictation Shortcuts",
+      proTips: [
+        "Create Voice Snippets for recurring email sign-offs, addresses, or calendar links.",
+        "Add brand and client names to your Personal Dictionary so they never get misspelled.",
+        "Your local dictation history stays DPAPI-encrypted on your PC — never stored in our cloud database.",
+      ],
+      faqs: [
+        {
+          q: "Do I need to switch my Windows keyboard layout before dictating?",
+          a: "No — speak Arabic, English, or mixed bilingual sentences seamlessly regardless of your keyboard layout.",
+        },
+      ],
+      keywords: [
+        "voice typing Microsoft Word Arabic",
+        "Windows dictation alternative",
+        "Arabic speech to text Word",
+      ],
+    },
+  },
+  {
+    slug: "translate-whatsapp-voice-40-languages",
+    publishedAt: "2026-12-25",
+    relatedPath: "/android",
+    relatedLabelAr: "صفحة تطبيق أندرويد والترجمة الفورية (40 لغة)",
+    relatedLabelEn: "HIRZEXA Flow for Android (40 Languages)",
+    ar: {
+      eyebrow: "دليل أندرويد وواتساب · 40 لغة",
+      title: "كيف تتكلم عربي ويترجم فوري للإنجليزي أو التركي (40 لغة) في واتساب؟",
+      seoTitle: "اتكلم عربي ويكتب انجليزي او تركي في الواتس اب (40 لغة) | HIRZEXA Flow",
+      description:
+        "طريقة استخدام ميزة الترجمة الصوتية الفورية في HIRZEXA Flow لأندرويد: اختر 3 لغات مفضلة من بين 40 لغة عالمية وتكلّم بعفوية ليردّ بلسان الطرف الآخر داخل واتساب.",
+      readTime: "3 دقائق قراءة",
+      intro:
+        "سواء كنت تتواصل مع مورّد في تركيا، أو عميل في أوروبا، أو فريق تقني بالإنجليزية، نسخ الكلام إلى تطبيق ترجمة ثم إعادته لواتساب يضيع وقتك. في HIRZEXA Flow لأندرويد، أصبحت الترجمة الصوتية تتم بضغطة واحدة داخل المحادثة.",
+      stepsHeading: "كيف تضبط لغاتك الثلاث المفضلة؟",
+      steps: [
+        {
+          title: "1. افتح الإعدادات واختر 3 لغات من قائمة 40 لغة عالمية",
+          body: "أثناء الإعداد الأولي أو من الإعدادات في أي وقت، حدد أكثر 3 لغات تستخدمها في عملك أو سفرك (مثل الإنجليزية، التركية، الفرنسية، الألمانية، الإسبانية، الصينية، وغيرها).",
+        },
+        {
+          title: "2. افتح محادثة واتساب واضغط زر الصوت العائم",
+          body: "أثناء الاستماع، يفهم هيرزيكسا فلو أي لغة أو لهجة عربية تتحدث بها دون الحاجة لتغيير إعدادات الميكروفون.",
+        },
+        {
+          title: "3. اختر لغة الإخراج من أزرارك الثلاثة السريعة",
+          body: "بلمسة واحدة تتحوّل رسالتك الصوتية إلى نص مترجم بصياغة طبيعية محترفة (وليس ترجمة حرفية مكسّرة) وجاهز للإرسال فورًا في واتساب.",
+        },
+      ],
+      proTipsHeading: "متى تكون هذه الميزة فارقة فعلًا؟",
+      proTips: [
+        "التجارة والاستيراد والتواصل اليومي مع المصانع والمورّدين في تركيا والصين وأوروبا.",
+        "الفرق متعددة الجنسيات التي تستخدم Slack وWhatsApp طوال اليوم.",
+        "السفر والعمل عن بُعد مع عملاء دوليين مع الحفاظ على سرعة الردود.",
+      ],
+      faqs: [
+        {
+          q: "هل يمكنني تغيير اللغات الثلاث لاحقًا؟",
+          a: "نعم في أي لحظة من صفحة الإعدادات، يمكنك استبدال أي لغة من اللغات الثلاث من قائمة 40 لغة عالمية.",
+        },
+        {
+          q: "كيف أحصل على نسخة أندرويد الآن؟",
+          a: "النسخة v0.1.5 في الاختبار المغلق حاليًا على Google Play؛ تواصل معنا من صفحة أندرويد لإرسال دعوة التجربة المباشرة.",
+        },
+      ],
+      keywords: [
+        "اتكلم عربي ويكتب انجليزي في الواتس",
+        "ترجمة فورية في الواتس اب بالصوت",
+        "كيبورد يترجم عربي تركي انجليزي",
+        "ترجمة رسائل الواتساب 40 لغة",
+      ],
+    },
+    en: {
+      eyebrow: "ANDROID & WHATSAPP GUIDE · 40 LANGUAGES",
+      title: "How to Speak Arabic and Reply Instantly in English, Turkish, or 40 Languages on WhatsApp",
+      seoTitle: "Speak Arabic & Translate Instantly in WhatsApp (40 Languages) | HIRZEXA Flow",
+      description:
+        "Configure 3 pinned quick-translate languages out of 40 global languages in HIRZEXA Flow for Android and reply naturally inside WhatsApp without copy-pasting.",
+      readTime: "3 min read",
+      intro:
+        "Copy-pasting messages back and forth between WhatsApp and translation apps breaks your flow. With HIRZEXA Flow for Android, you speak naturally in your native language and send fluent replies in seconds.",
+      stepsHeading: "Set Up Your 3 Quick-Translate Slots",
+      steps: [
+        {
+          title: "1. Pick Any 3 Languages from 40 Global Languages",
+          body: "During setup or anytime in Settings, choose the 3 target languages you use most (e.g., English, Turkish, French, German, Spanish, Mandarin).",
+        },
+        {
+          title: "2. Open WhatsApp & Tap the Floating Voice Control",
+          body: "Speak freely in any language or Arabic dialect — Flow understands your speech automatically.",
+        },
+        {
+          title: "3. Tap Your Target Language & Send",
+          body: "Your spoken message is translated into natural, idiomatic phrasing directly ready to send inside WhatsApp or any chat app.",
+        },
+      ],
+      proTipsHeading: "Ideal Everyday Scenarios",
+      proTips: [
+        "Cross-border trade and supplier coordination across MENA, Turkey, Europe, and Asia.",
+        "Multilingual teams collaborating over WhatsApp, Slack, and Telegram.",
+        "Fast, natural replies while traveling or working on mobile.",
+      ],
+      faqs: [
+        {
+          q: "Can I swap my 3 pinned languages anytime?",
+          a: "Yes — pick any 3 languages from the 40-language catalog anytime in Android Settings.",
+        },
+      ],
+      keywords: [
+        "WhatsApp voice translator Android 40 languages",
+        "speak Arabic type English WhatsApp",
+        "multilingual voice keyboard Android",
+      ],
+    },
+  },
+  {
+    slug: "connect-meetings-claude-chatgpt-mcp",
+    publishedAt: "2026-12-25",
+    relatedPath: "/docs/mcp",
+    relatedLabelAr: "دليل الإعداد التقني لـ HIRZEXA Knowledge MCP",
+    relatedLabelEn: "Technical HIRZEXA Knowledge MCP Docs",
+    ar: {
+      eyebrow: "دليل الذكاء الاصطناعي · KNOWLEDGE MCP",
+      title: "كيف تربط ملخصات اجتماعاتك مع Claude وChatGPT عبر موصّل HIRZEXA MCP؟",
+      seoTitle: "ربط ملخصات الاجتماعات مع Claude وChatGPT وCursor عبر HIRZEXA MCP | HIRZEXA Flow",
+      description:
+        "اربط قرارات ومهام اجتماعاتك مباشرة مع Claude (المعتمد في دليل موصّلات Anthropic الرسمي) وChatGPT وCursor بأمان عبر OAuth 2.1 للقراءة فقط.",
+      readTime: "3 دقائق قراءة",
+      intro:
+        "بدل نسخ ملخصات الاجتماعات يدويًا ولصقها داخل Claude أو ChatGPT، يتيح لك موصّل HIRZEXA Knowledge MCP (المعتمد في دليل موصّلات Claude الرسمي) سؤال مساعدك الذكي مباشرة عن قراراتك ومهامك ومشاريعك من اجتماعاتك السابقة.",
+      stepsHeading: "خطوات الربط الآمن (للقراءة فقط)",
+      steps: [
+        {
+          title: "1. افتح إعدادات الموصّلات في Claude أو ChatGPT أو Cursor",
+          body: "في Claude يمكنك البحث مباشرة عن «HIRZEXA Flow» في دليل الموصّلات، أو إضافة رابط الخادم الرسمي https://mcp.hirzexa.com/mcp في ChatGPT وCursor.",
+        },
+        {
+          title: "2. سجّل الدخول عبر OAuth 2.1 PKCE بحسابك في HIRZEXA",
+          body: "تمنحك شاشة الموافقة صلاحية «للقراءة فقط» (Read-Only) لملخصات ومهام اجتماعاتك — لا يستطيع أي مساعد ذكي حذف أو تعديل بياناتك.",
+        },
+        {
+          title: "3. ابدأ بطرح أسئلة ذكية عبر كل اجتماعاتك",
+          body: "جرّب مثلًا: «ما القرارات التي اتفقنا عليها مع فريق المبيعات هذا الشهر؟» أو «اكتب لي إيميل متابعة بناءً على اجتماع أمس».",
+        },
+        {
+          title: "4. تحكّم كامل وإلغاء فوري متى شئت",
+          body: "من إعدادات MCP داخل تطبيق HIRZEXA Flow يمكنك رؤية الجلسات المتصلة وإلغاء أي اتصال بضغطة زر واحدة.",
+        },
+      ],
+      proTipsHeading: "أمان وخصوصية MCP في هيرزيكسا فلو",
+      proTips: [
+        "نصوص الإملاء الصوتي العادية (Dictation) لا تصل أبدًا لـ MCP لأنها محفوظة محليًا فقط على جهازك.",
+        "يتوفر MCP بتجربة مجانية 7 أيام على الباقة المجانية، وبشكل كامل ومستمر على باقات Pro وTeam.",
+        "جميع النتائج مبنية على بيانات اجتماعاتك الفعلية مع التوقيت الزمني (بدون اختلاق).",
+      ],
+      faqs: [
+        {
+          q: "هل يستطيع Claude أو ChatGPT قراءة نصوص إملائي الشخصي في واتساب أو الإيميل؟",
+          a: "لا أبدًا. نصوص الإملاء الصوتي تُحفظ محليًا فقط على جهازك ولا تُرفع للسحابة؛ موصّل MCP يقرأ فقط ملاحظات الاجتماعات المخوّلة منك.",
+        },
+      ],
+      keywords: [
+        "ربط الاجتماعات مع Claude MCP",
+        "ربط الاجتماعات مع ChatGPT",
+        "HIRZEXA Flow Claude connector",
+        "Knowledge MCP عربي",
+      ],
+    },
+    en: {
+      eyebrow: "AI WORKFLOWS · KNOWLEDGE MCP",
+      title: "How to Connect Your Meeting Notes to Claude, ChatGPT & Cursor via Knowledge MCP",
+      seoTitle: "Connect Meeting Notes to Claude, ChatGPT & Cursor via MCP | HIRZEXA Flow",
+      description:
+        "Connect your authorized HIRZEXA Flow meeting summaries, decisions, and action items to Claude (approved in Anthropic's Connector Directory), ChatGPT, and Cursor via read-only OAuth 2.1.",
+      readTime: "3 min read",
+      intro:
+        "Stop copy-pasting meeting notes into AI chats. HIRZEXA Knowledge MCP — approved for Anthropic's official Claude Connector Directory — lets Claude, ChatGPT, and Cursor query your authorized meeting decisions and tasks directly.",
+      stepsHeading: "Connect in 4 Quick Steps",
+      steps: [
+        {
+          title: "1. Add HIRZEXA Flow in Claude, ChatGPT, or Cursor",
+          body: "Find HIRZEXA Flow in Claude Connectors or add https://mcp.hirzexa.com/mcp in ChatGPT or Cursor MCP settings.",
+        },
+        {
+          title: "2. Authorize Read-Only OAuth 2.1 Access",
+          body: "Sign in with your HIRZEXA account. All 7 MCP tools are strictly read-only — external AI clients cannot delete or overwrite your notes.",
+        },
+        {
+          title: "3. Ask Cross-Meeting Questions",
+          body: "Ask prompts like “Summarize all Q1 action items assigned to engineering” or “Draft a follow-up email from yesterday's client call.”",
+        },
+        {
+          title: "4. Revoke Access Anytime in One Click",
+          body: "Review connected sessions and revoke MCP tokens instantly inside HIRZEXA Flow Settings.",
+        },
+      ],
+      proTipsHeading: "Privacy Guarantees",
+      proTips: [
+        "Everyday voice dictation history stays strictly local (DPAPI-encrypted) and is never exposed via MCP.",
+        "Includes a 7-day MCP trial on Free and full ongoing access on Pro and Team.",
+        "Every answer is grounded in your real meeting transcripts and timestamps.",
+      ],
+      faqs: [
+        {
+          q: "Can Claude or ChatGPT see my private voice dictations?",
+          a: "No. Voice dictation history stays local on your Windows PC and never enters our cloud database or MCP server.",
+        },
+      ],
+      keywords: [
+        "HIRZEXA Flow Claude connector",
+        "connect meeting notes to Claude MCP",
+        "ChatGPT meeting notes MCP",
+      ],
+    },
+  },
+];
+
+export function getFlowGuide(slug: string): FlowGuide | undefined {
+  return FLOW_GUIDES.find((g) => g.slug === slug);
+}

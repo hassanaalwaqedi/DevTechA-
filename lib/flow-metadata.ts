@@ -12,8 +12,28 @@ const titles: Record<string, [string, string]> = {
     "جميع ميزات هيرزيكسا فلو — الإملاء الفوري، AI Transforms، القاموس، تدوين الاجتماعات وMCP | HIRZEXA Flow",
   ],
   "/changelog": [
-    "Changelog & Release Notes (v0.1.4) — What’s New in HIRZEXA Flow",
-    "سجل التحديثات والإصدارات (v0.1.4) — ما الجديد في هيرزيكسا فلو (HIRZEXA Flow)",
+    "Changelog & Release Notes (v0.1.5) — What’s New in HIRZEXA Flow",
+    "سجل التحديثات والإصدارات (v0.1.5) — ما الجديد في هيرزيكسا فلو (HIRZEXA Flow)",
+  ],
+  "/meeting-minutes": [
+    "AI Arabic & Bilingual Meeting Minutes — Summarize Zoom, Teams & Meet Without a Bot | HIRZEXA Flow",
+    "كتابة محضر اجتماع بالذكاء الاصطناعي وتلخيص اجتماعات Zoom وTeams بالعربي بدون بوت | HIRZEXA Flow",
+  ],
+  "/android": [
+    "HIRZEXA Flow for Android — Voice Keyboard & 40-Language WhatsApp Translator",
+    "كيبورد الكتابة بالصوت وترجمة رسائل واتساب الفورية (40 لغة) للأندرويد | HIRZEXA Flow",
+  ],
+  "/voice-to-text": [
+    "Arabic Voice-to-Text & Dialects for Word, Outlook & Windows — Better Than Built-in Dictation | HIRZEXA Flow",
+    "تحويل الصوت إلى نص عربي باللهجات — أفضل برنامج للكتابة بالصوت في Word والكمبيوتر | HIRZEXA Flow",
+  ],
+  "/students-lectures": [
+    "AI Lecture Notetaker & PDF Summarizer for Students & Researchers | HIRZEXA Flow",
+    "تلخيص المحاضرات الجامعية وتفريغ الصوت وملفات PDF بالذكاء الاصطناعي للطلاب | HIRZEXA Flow",
+  ],
+  "/guides": [
+    "Practical Guides — Bot-Free Meeting Minutes, Arabic Voice Typing, WhatsApp Translation & MCP | HIRZEXA Flow",
+    "أدلة عملية: تلخيص Zoom بدون بوت، محضر الاجتماع، الكتابة بالصوت في Word، ترجمة واتساب وMCP | HIRZEXA Flow",
   ],
   "/docs/mcp": [
     "HIRZEXA Knowledge MCP Setup Guide — Connect Meetings to ChatGPT, Claude & Cursor",
@@ -45,8 +65,8 @@ const titles: Record<string, [string, string]> = {
   ],
   "/lab": ["HIRZEXA Lab", "مختبر هيرزيكسا"],
   "/download": [
-    "Download HIRZEXA Flow v0.1.4 for Windows — Official Microsoft Store App",
-    "تنزيل هيرزيكسا فلو v0.1.4 (HIRZEXA Flow) لويندوز — متجر مايكروسوفت الرسمي",
+    "Download HIRZEXA Flow v0.1.5 for Windows — Official Microsoft Store App",
+    "تنزيل هيرزيكسا فلو v0.1.5 (HIRZEXA Flow) لويندوز — متجر مايكروسوفت الرسمي",
   ],
   "/compare/wispr-flow": [
     "HIRZEXA Flow vs Wispr Flow — Best Windows & Arabic AI Dictation Alternative",
@@ -111,8 +131,28 @@ const descriptions: Record<string, [string, string]> = {
     "سجل التحديثات والإصدارات لتطبيق هيرزيكسا فلو لويندوز: الإصدار v0.1.4 (الإملاء الفوري بأقل من 50ms واختصار Right Ctrl والفوترة الحية والإشعارات و8 تكاملات وMCP) وإطلاق Microsoft Store.",
   ],
   "/": [
-    "HIRZEXA Flow v0.1.4 is an Arabic-first and multilingual AI voice dictation (<50ms instant Hold-to-Talk) and bot-free AI Meeting Notetaker for Windows with Ask AI, Vibe Coding, 8 connectors & MCP. Free on Microsoft Store.",
-    "هيرزيكسا فلو (HIRZEXA Flow v0.1.4) أفضل تطبيق إملاء صوتي فوري وتدوين وتلخيص اجتماعات أونلاين بالعربي واللهجات بدون بوت على ويندوز، مع Ask AI وVibe Coding و8 تكاملات وMCP. مجاني على Microsoft Store.",
+    "HIRZEXA Flow v0.1.5 is an Arabic-first and multilingual AI voice dictation (<50ms instant Hold-to-Talk) and bot-free AI Meeting Notetaker for Windows with Ask AI, Vibe Coding, 8 connectors & Claude/ChatGPT MCP. Free on Microsoft Store.",
+    "هيرزيكسا فلو (HIRZEXA Flow v0.1.5) أفضل تطبيق إملاء صوتي فوري وتدوين وتلخيص اجتماعات أونلاين بالعربي واللهجات بدون بوت على ويندوز، مع Ask AI وVibe Coding و8 تكاملات وموصّل Claude وChatGPT MCP. مجاني على Microsoft Store.",
+  ],
+  "/meeting-minutes": [
+    "Turn Zoom, Microsoft Teams, Google Meet, and in-person calls into clean Arabic & English meeting minutes — executive summary, decisions, action items & timestamped Ask AI with zero bots joining your calls.",
+    "برنامج يكتب محضر اجتماع رسمي ويلخّص اجتماعات Zoom وMicrosoft Teams وGoogle Meet بالعربية واللهجات والإنجليزية (ملخص + قرارات + مهام) بدون دخول أي بوت للمكالمة.",
+  ],
+  "/android": [
+    "Speak naturally in Arabic dialects or any language on Android and reply cleanly inside WhatsApp in 3 pinned languages chosen from 40 global languages — plus synced mobile meetings & calendar scheduling.",
+    "تكلّم بلهجتك داخل واتساب وكل تطبيقات أندرويد واكتب أو ترجم فوريًا من بين 40 لغة عالمية (إنجليزي، تركي، فرنسي...) بضغطة زر، مع مزامنة اجتماعاتك وجدولك.",
+  ],
+  "/voice-to-text": [
+    "A faster, dialect-aware alternative to Windows Dictation, Microsoft Word Dictate, and Google Docs Voice Typing — <50ms capture across Arabic dialects and 100+ languages with local DPAPI privacy.",
+    "بديل ذكي وسريع للكتابة بالصوت في Microsoft Word وGoogle Docs: تكلّم باللهجة السعودية أو المصرية أو الشامية أو اليمنية أو الفصحى ليُكتب كلامك فورًا بعلامات الترقيم الصحيحة في أي برنامج على ويندوز.",
+  ],
+  "/students-lectures": [
+    "Transcribe and summarize Arabic & English university lectures, import PDF/DOCX readings (up to 120 pages on Pro), ask timestamped Ask AI questions, and write papers faster by voice.",
+    "فرّغ ولخّص محاضرات الجامعة الأونلاين والحضورية بالعربية والإنجليزية، استورد ملفات PDF وWord الطويلة واسأل Ask AI بالتوقيت الزمني، واكتب أبحاثك بالصوت في Word.",
+  ],
+  "/guides": [
+    "Actionable step-by-step playbooks for bot-free Zoom/Teams meeting summaries, Arabic AI meeting minutes, dialect voice typing in Word, 40-language WhatsApp translation, and Knowledge MCP.",
+    "أدلة عملية قصيرة: كيف تسجّل وتلخّص Zoom وTeams بدون بوت، كيف تكتب محضر اجتماع بالذكاء الاصطناعي، الكتابة بالصوت في الوورد، الترجمة الفورية في واتساب، وربط Claude وChatGPT عبر MCP.",
   ],
   "/notetaker": [
     "Bot-free AI meeting notetaker for Zoom, Google Meet, Microsoft Teams, and in-person meetings. Capture Arabic & English transcripts, structured summaries, Ask AI with timestamps, file imports, and 1-click export to Notion, Slack, Jira & GitHub.",
@@ -182,6 +222,10 @@ const BASE_KEYWORDS = [
   "تفريغ الاجتماعات بالعربي بدون بوت",
   "تحويل الصوت إلى نص عربي",
   "إملاء صوتي عربي لويندوز",
+  "كتابة محضر اجتماع بالذكاء الاصطناعي",
+  "الكتابة بالصوت في الوورد",
+  "ترجمة رسائل الواتساب 40 لغة",
+  "تلخيص المحاضرات الصوتية",
 ];
 
 const ROUTE_KEYWORDS: Record<string, string[]> = {
@@ -235,8 +279,45 @@ const ROUTE_KEYWORDS: Record<string, string[]> = {
   ],
   "/changelog": [
     "HIRZEXA Flow changelog",
-    "HIRZEXA Flow v0.1.4 release notes",
+    "HIRZEXA Flow v0.1.5 release notes",
     "سجل تحديثات هيرزيكسا فلو",
+  ],
+  "/meeting-minutes": [
+    "كتابة محضر اجتماع بالذكاء الاصطناعي",
+    "برنامج يلخص اجتماعات زوم بالعربي",
+    "تفريغ اجتماع تيمز إلى نص",
+    "برنامج يكتب كلام الاجتماع لحاله",
+    "تسجيل اجتماع Google Meet بدون بوت",
+    "Arabic AI meeting minutes generator",
+  ],
+  "/android": [
+    "اتكلم عربي ويكتب انجليزي في الواتس",
+    "ترجمة فورية في الواتس اب بالصوت",
+    "كيبورد يكتب بالصوت ويترجم",
+    "ترجمة رسائل الواتساب 40 لغة",
+    "تطبيق HIRZEXA Flow أندرويد",
+    "WhatsApp voice translator 40 languages Android",
+  ],
+  "/voice-to-text": [
+    "تحويل الصوت إلى كتابة عربي",
+    "برنامج اتكلم وهو يكتب عربي",
+    "الكتابة بالصوت في الوورد بدون أخطاء",
+    "بديل الكتابة بالصوت في Google Docs و Word",
+    "تحويل الصوت إلى نص باللهجة السعودية والمصرية",
+    "Arabic dialect speech to text Windows",
+  ],
+  "/students-lectures": [
+    "تلخيص محاضرات الجامعة من الصوت",
+    "تفريغ محاضرة أونلاين بالعربي",
+    "تلخيص ملف PDF بالذكاء الاصطناعي وسؤاله",
+    "تحويل تسجيل المحاضرة إلى ملاحظات مذاكرة",
+    "Arabic lecture transcription AI",
+  ],
+  "/guides": [
+    "أدلة هيرزيكسا فلو العملية",
+    "كيف اسجل اجتماع زوم بدون بوت",
+    "كيف اكتب محضر اجتماع بالذكاء الاصطناعي",
+    "كيف اكتب بالصوت في الوورد",
   ],
   "/docs/mcp": [
     "HIRZEXA Knowledge MCP setup",
