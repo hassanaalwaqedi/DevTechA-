@@ -18,6 +18,7 @@ import {
 import { canonicalUrlFor } from "@/lib/flow-metadata";
 import { ConnectorsMarquee } from "./connectors-marquee";
 import { Campaign, FlowButton, VoiceCapsule, WindowsDownloadButton } from "./primitives";
+import { VibeCodingMcpStage } from "./scenario-animations";
 
 interface FaqItem {
   q: string;
@@ -1348,6 +1349,7 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
             ? "تجربة مجانية 7 أيام لـ Knowledge MCP في الباقة المجانية · كامل في Pro وTeam · OAuth 2.1 للقراءة فقط"
             : "7-day free Knowledge MCP trial on Free · Full access on Pro & Team · Read-only OAuth 2.1 PKCE"}
         </p>
+        <VibeCodingMcpStage ar={ar} />
         <ConnectorsMarquee ar={ar} compact />
       </section>
 

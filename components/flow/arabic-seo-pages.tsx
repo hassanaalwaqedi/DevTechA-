@@ -18,6 +18,12 @@ import {
 import { canonicalUrlFor } from "@/lib/flow-metadata";
 import { ConnectorsMarquee } from "./connectors-marquee";
 import { Campaign, FlowButton, WindowsDownloadButton } from "./primitives";
+import {
+  LecturePdfStage,
+  MeetingMinutesStage,
+  VoiceToTextStage,
+  WhatsAppTranslateStage,
+} from "./scenario-animations";
 
 interface FaqItem {
   q: string;
@@ -272,6 +278,7 @@ export function MeetingMinutesPage({ ar }: { ar: boolean }) {
             ? "مجاني للبدء على Windows (v0.1.5 عبر Microsoft Store) · تصدير بضغطة زر إلى Notion وSlack وJira · ربط Claude وChatGPT عبر MCP"
             : "Free to start on Windows (v0.1.5 via Microsoft Store) · 1-click export to Notion, Slack & Jira · Claude & ChatGPT MCP"}
         </p>
+        <MeetingMinutesStage ar={ar} />
       </section>
 
       <section className="flow-wrap flow-seo-section" style={{ paddingTop: 12 }}>
@@ -535,6 +542,7 @@ export function AndroidVoiceKeyboardPage({ ar }: { ar: boolean }) {
             ? "Android v0.1.5 في الاختبار المغلق على Google Play · Windows v0.1.5 متاح الآن للجميع على Microsoft Store"
             : "Android v0.1.5 in Google Play Closed Testing · Windows v0.1.5 available now on Microsoft Store"}
         </p>
+        <WhatsAppTranslateStage ar={ar} />
       </section>
 
       <section className="flow-wrap flow-seo-section" style={{ paddingTop: 12 }}>
@@ -807,6 +815,7 @@ export function VoiceToTextDialectsPage({ ar }: { ar: boolean }) {
             ? "مجاني للأبد للبدء (بدون بطاقة) · يعمل على Windows 10 و11 عبر Microsoft Store · سجل إملاء محلي مشفر"
             : "Free forever starter tier (no card required) · Official Microsoft Store app · Local DPAPI encrypted history"}
         </p>
+        <VoiceToTextStage ar={ar} />
       </section>
 
       <section className="flow-wrap flow-seo-section" style={{ paddingTop: 12 }}>
@@ -1037,6 +1046,7 @@ export function StudentsLecturesPage({ ar }: { ar: boolean }) {
             ? "باقة Free مجانية للأبد بدون بطاقة · استيراد PDF/DOCX/MD/TXT · تصدير مباشر إلى Notion وOneDrive"
             : "Free forever tier with no card required · PDF/DOCX/MD/TXT import · Export to Notion & OneDrive"}
         </p>
+        <LecturePdfStage ar={ar} />
       </section>
 
       <section className="flow-wrap flow-seo-section" style={{ paddingTop: 12 }}>
