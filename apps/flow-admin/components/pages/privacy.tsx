@@ -55,6 +55,32 @@ export default function Privacy() {
     });
   }
 
+  async function handleToggleMcpAccess(next: boolean) {
+    if (!org?.id || !canUpdatePolicy) return;
+    setSavingToggle(true);
+    setFeedback(null);
+    const res = await updateOrganizationPolicy(org.id, {
+      allow_mcp_access: next,
+    });
+    setSavingToggle(false);
+    if (!res.ok) {
+      setFeedback({ text: res.error.message, isError: true });
+      return;
+    }
+    integration.setPolicyLocal(res.data);
+    setFeedback({
+      text: next
+        ? t(
+            "MCP access enabled for team-scoped meetings across all team members.",
+            "تم تفعيل وصول MCP لاجتماعات الفريق لجميع أعضاء الفريق.",
+          )
+        : t(
+            "MCP access disabled for team-scoped meetings across all team members.",
+            "تم تعطيل وصول MCP لاجتماعات الفريق لجميع أعضاء الفريق.",
+          ),
+    });
+  }
+
   return (
     <>
       <PageHeading
@@ -139,6 +165,46 @@ export default function Privacy() {
                   variant={policy.allowExternalMeetingSharing ? "success" : "warning"}
                 >
                   {policy.allowExternalMeetingSharing
+                    ? t("Allowed", "مسموح")
+                    : t("Restricted", "مقيّد")}
+                </Badge>
+              )
+            ) : (
+              <Badge>{t("Sign in to view", "سجّل الدخول للعرض")}</Badge>
+            )}
+          </div>
+
+          <div className="setting-row">
+            <div>
+              <h3>
+                {t(
+                  "AI app access (MCP) for team meetings",
+                  "وصول تطبيقات الذكاء الاصطناعي (MCP) لاجتماعات الفريق",
+                )}
+              </h3>
+              <p>
+                {t(
+                  "Applies to all team members. Allows each member's connected AI apps (ChatGPT, Claude, Gemini, Cursor) to read only the team-scoped meetings that member owns — never other members' meetings. Requires external meeting note sharing to also be enabled.",
+                  "ينطبق على جميع أعضاء الفريق. يتيح لتطبيقات الذكاء الاصطناعي المرتبطة لكل عضو (ChatGPT وClaude وGemini وCursor) قراءة اجتماعات الفريق التي يملكها ذلك العضو فقط — ولا يمكنها أبدًا قراءة اجتماعات الأعضاء الآخرين. يتطلب أيضًا تفعيل المشاركة الخارجية لملاحظات الاجتماعات.",
+                )}
+              </p>
+            </div>
+            {policy ? (
+              canUpdatePolicy ? (
+                <SwitchToggle
+                  checked={policy.allowMcpAccess}
+                  disabled={savingToggle}
+                  onChange={handleToggleMcpAccess}
+                  label={t(
+                    "Allow MCP access for team meetings",
+                    "السماح بوصول MCP لاجتماعات الفريق",
+                  )}
+                />
+              ) : (
+                <Badge
+                  variant={policy.allowMcpAccess ? "success" : "warning"}
+                >
+                  {policy.allowMcpAccess
                     ? t("Allowed", "مسموح")
                     : t("Restricted", "مقيّد")}
                 </Badge>

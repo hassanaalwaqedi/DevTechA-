@@ -98,6 +98,7 @@ interface RawPolicyResponse {
   allow_member_style_edits: boolean;
   allow_member_transform_edits: boolean;
   allow_external_meeting_sharing: boolean;
+  allow_mcp_access?: boolean;
   enforce_zero_data_training: boolean;
   require_verified_email_for_invites: boolean;
   allowed_email_domains?: string[];
@@ -409,6 +410,7 @@ function mapPolicy(raw: RawPolicyResponse): FlowOrganizationPolicy {
     allowMemberStyleEdits: Boolean(raw.allow_member_style_edits),
     allowMemberTransformEdits: Boolean(raw.allow_member_transform_edits),
     allowExternalMeetingSharing: Boolean(raw.allow_external_meeting_sharing),
+    allowMcpAccess: Boolean(raw.allow_mcp_access),
     enforceZeroDataTraining: Boolean(raw.enforce_zero_data_training),
     requireVerifiedEmailForInvites: Boolean(raw.require_verified_email_for_invites),
     allowedEmailDomains: raw.allowed_email_domains || [],
@@ -857,6 +859,7 @@ export async function updateOrganizationPolicy(
     allow_member_style_edits?: boolean;
     allow_member_transform_edits?: boolean;
     allow_external_meeting_sharing?: boolean;
+    allow_mcp_access?: boolean;
     require_verified_email_for_invites?: boolean;
     allowed_email_domains?: string[];
     audit_retention_days?: number;

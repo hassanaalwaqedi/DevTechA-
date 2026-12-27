@@ -72,6 +72,7 @@ export interface FlowOrganizationPolicy {
   allowMemberStyleEdits: boolean;
   allowMemberTransformEdits: boolean;
   allowExternalMeetingSharing: boolean;
+  allowMcpAccess: boolean;
   enforceZeroDataTraining: boolean;
   requireVerifiedEmailForInvites: boolean;
   allowedEmailDomains: string[];

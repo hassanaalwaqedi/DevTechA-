@@ -53,6 +53,7 @@ export default function Settings() {
   const [allowStyles, setAllowStyles] = useState(true);
   const [allowTransforms, setAllowTransforms] = useState(true);
   const [allowExtSharing, setAllowExtSharing] = useState(true);
+  const [allowMcpAccess, setAllowMcpAccess] = useState(false);
   const [requireVerified, setRequireVerified] = useState(true);
   const [domains, setDomains] = useState<string[]>([]);
   const [newDomain, setNewDomain] = useState("");
@@ -88,6 +89,7 @@ export default function Settings() {
     setAllowStyles(policy.allowMemberStyleEdits);
     setAllowTransforms(policy.allowMemberTransformEdits);
     setAllowExtSharing(policy.allowExternalMeetingSharing);
+    setAllowMcpAccess(policy.allowMcpAccess);
     setRequireVerified(policy.requireVerifiedEmailForInvites);
     setDomains(policy.allowedEmailDomains || []);
     setRetentionDays(policy.auditRetentionDays || 365);
@@ -146,6 +148,7 @@ export default function Settings() {
       allow_member_style_edits: allowStyles,
       allow_member_transform_edits: allowTransforms,
       allow_external_meeting_sharing: allowExtSharing,
+      allow_mcp_access: allowMcpAccess,
       require_verified_email_for_invites: requireVerified,
       allowed_email_domains: domains,
       audit_retention_days: retentionDays,
@@ -576,6 +579,32 @@ export default function Settings() {
                       label={t(
                         "Allow external meeting sharing",
                         "السماح بالمشاركة الخارجية للاجتماعات",
+                      )}
+                    />
+                  </div>
+
+                  <div className="setting-row">
+                    <div>
+                      <h3>
+                        {t(
+                          "Allow AI app access (MCP) for team meetings",
+                          "السماح بوصول تطبيقات الذكاء الاصطناعي (MCP) لاجتماعات الفريق",
+                        )}
+                      </h3>
+                      <p>
+                        {t(
+                          "Applies to all team members. Each member's connected AI apps can read only the team-scoped meetings that member owns — never other members' meetings. Requires external meeting note sharing to also be enabled.",
+                          "ينطبق على جميع أعضاء الفريق. يمكن لتطبيقات الذكاء الاصطناعي المرتبطة لكل عضو قراءة اجتماعات الفريق التي يملكها ذلك العضو فقط — ولا يمكنها أبدًا قراءة اجتماعات الأعضاء الآخرين. يتطلب أيضًا تفعيل المشاركة الخارجية لملاحظات الاجتماعات.",
+                        )}
+                      </p>
+                    </div>
+                    <SwitchToggle
+                      checked={allowMcpAccess}
+                      disabled={!canUpdatePolicy}
+                      onChange={setAllowMcpAccess}
+                      label={t(
+                        "Allow MCP access for team meetings",
+                        "السماح بوصول MCP لاجتماعات الفريق",
                       )}
                     />
                   </div>

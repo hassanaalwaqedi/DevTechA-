@@ -121,6 +121,7 @@ export async function PATCH(
     "allow_member_style_edits",
     "allow_member_transform_edits",
     "allow_external_meeting_sharing",
+    "allow_mcp_access",
     "require_verified_email_for_invites",
   ] as const;
 
