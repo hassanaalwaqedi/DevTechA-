@@ -140,7 +140,7 @@ export function DownloadPage({ ar }: { ar: boolean }) {
               <input type="checkbox" required />
               <span>
                 {ar ? "أوافق على التواصل معي بشأن إتاحة فلو وفق " : "I agree to be contacted about Flow availability under the "}
-                <Link href="/privacy">{ar ? "بيان الخصوصية." : "privacy notice."}</Link>
+                <Link href={ar ? "/ar/privacy" : "/privacy"}>{ar ? "بيان الخصوصية." : "privacy notice."}</Link>
               </span>
             </label>
             <button className="flow-button" disabled={status === "sending" || status === "success"} type="submit">
@@ -454,9 +454,9 @@ export function PricingPage({ ar }: { ar: boolean }) {
                   <span>{ar ? "تنزيل مجاني لويندوز" : "Download Free for Windows"}</span>
                 </a>
               ) : isTeam ? (
-                <FlowButton href="/download">{ar ? "ابدأ تجربة 7 أيام مجانًا في التطبيق" : "Start 7-Day Team Trial in App"}</FlowButton>
+                <FlowButton href={ar ? "/ar/download" : "/download"}>{ar ? "ابدأ تجربة 7 أيام مجانًا في التطبيق" : "Start 7-Day Team Trial in App"}</FlowButton>
               ) : (
-                <FlowButton href="/download">{ar ? "ابدأ وقم بالترقية من التطبيق" : "Start & Upgrade in App"}</FlowButton>
+                <FlowButton href={ar ? "/ar/download" : "/download"}>{ar ? "ابدأ وقم بالترقية من التطبيق" : "Start & Upgrade in App"}</FlowButton>
               )}
             </article>
           );
@@ -529,14 +529,14 @@ export function PricingPage({ ar }: { ar: boolean }) {
               ? "ناقش احتياجات مؤسستك وعدد المقاعد المخصص واتفاقيات مستوى الخدمة مباشرة معنا."
               : "Talk to us about custom seat counts, enterprise security reviews, and dedicated onboarding."}
           </p>
-          <Link className="flow-text-link" href="/book">{ar ? "احجز محادثة" : "Book a conversation"}</Link>
+          <Link className="flow-text-link" href={ar ? "/ar/book" : "/book"}>{ar ? "احجز محادثة" : "Book a conversation"}</Link>
         </div>
         <p className="flow-small">
           {ar ? (
             <>
               تُعالج الاشتراكات المدفوعة والضرائب عبر Polar.sh بصفتها التاجر المسجّل. راجع{" "}
-              <Link href="/terms#billing">شروط الفوترة</Link> و<Link href="/terms#cancellation">سياسة الإلغاء والاسترداد (14 يومًا)</Link>{" "}
-              و<Link href="/privacy">سياسة الخصوصية</Link>.
+              <Link href="/ar/terms#billing">شروط الفوترة</Link> و<Link href="/ar/terms#cancellation">سياسة الإلغاء والاسترداد (14 يومًا)</Link>{" "}
+              و<Link href="/ar/privacy">سياسة الخصوصية</Link>.
             </>
           ) : (
             <>

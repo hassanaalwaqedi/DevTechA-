@@ -461,7 +461,7 @@ export function ArabicVoiceDictationPage({ ar }: { ar: boolean }) {
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
-          <FlowButton href="/compare/wispr-flow" secondary>
+          <FlowButton href={ar ? "/ar/compare/wispr-flow" : "/compare/wispr-flow"} secondary>
             {ar ? "قارن مع Wispr Flow" : "Compare with Wispr Flow"}
           </FlowButton>
         </div>

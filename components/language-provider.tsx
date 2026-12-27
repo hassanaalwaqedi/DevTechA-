@@ -1,13 +1,24 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { Globe } from "lucide-react";
 import type { Locale } from "@/lib/locale";
 
 const LanguageContext = createContext<Locale>("en");
 
 export function LanguageProvider({ locale, children }: { locale: Locale; children: React.ReactNode }) {
-  return <LanguageContext.Provider value={locale}>{children}</LanguageContext.Provider>;
+  const pathname = usePathname() || "/";
+  const effectiveLocale: Locale =
+    pathname === "/ar" || pathname.startsWith("/ar/") ? "ar" : "en";
+  const resolved = pathname ? effectiveLocale : locale;
+
+  useEffect(() => {
+    document.documentElement.lang = resolved;
+    document.documentElement.dir = resolved === "ar" ? "rtl" : "ltr";
+  }, [resolved]);
+
+  return <LanguageContext.Provider value={resolved}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {
@@ -17,8 +28,18 @@ export function useLanguage() {
 export function LanguageSwitch() {
   const locale = useLanguage();
   function changeLanguage() {
-    document.cookie = `devtech_locale=${locale === "ar" ? "en" : "ar"}; Path=/; Max-Age=31536000; SameSite=Lax`;
-    window.location.reload();
+    const nextLocale: Locale = locale === "ar" ? "en" : "ar";
+    document.cookie = `devtech_locale=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("lang");
+    const current =
+      url.pathname === "/ar"
+        ? "/"
+        : url.pathname.startsWith("/ar/")
+          ? url.pathname.slice(3)
+          : url.pathname;
+    url.pathname = nextLocale === "ar" ? (current === "/" ? "/ar" : `/ar${current}`) : current;
+    window.location.assign(url);
   }
   return (
     <button

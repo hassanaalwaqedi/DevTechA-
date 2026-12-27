@@ -4,6 +4,7 @@ import { privacyDocument, termsDocument, type LegalDocument } from "@/lib/flow-l
 import { accountDeletionDocument } from "@/lib/flow-account-deletion-content";
 
 export function LegalLayout({ document, ar, dated = true }: { document: LegalDocument; ar: boolean; dated?: boolean }) {
+  const loc = (href: string) => (ar && href.startsWith("/") && !href.startsWith("/ar") ? `/ar${href}` : href);
   const date = (value: string) => new Intl.DateTimeFormat(ar ? "ar" : "en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
   const contents = <ol>{document.sections.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}</ol>;
   return <main id="flow-main" className="flow-page flow-legal" dir={ar ? "rtl" : "ltr"}>
@@ -14,7 +15,7 @@ export function LegalLayout({ document, ar, dated = true }: { document: LegalDoc
       <a className="flow-legal-deletion-cta" href={`mailto:${FLOW_LEGAL.supportEmail}?subject=Account%20Deletion%20Request`}>{ar ? "طلب حذف الحساب" : "Request account deletion"}</a>
       {dated ? <dl className="flow-legal-dates"><div><dt>{ar ? "تاريخ السريان" : "Effective"}</dt><dd><time dateTime={FLOW_LEGAL.effectiveDate}>{date(FLOW_LEGAL.effectiveDate)}</time></dd></div><div><dt>{ar ? "آخر تحديث" : "Last updated"}</dt><dd><time dateTime={FLOW_LEGAL.updatedDate}>{date(FLOW_LEGAL.updatedDate)}</time></dd></div></dl> : null}
       <nav className="flow-legal-related" aria-label={ar ? "روابط ذات صلة" : "Related information"}>
-        <Link href="/privacy">{ar ? "الخصوصية" : "Privacy"}</Link><Link href="/terms">{ar ? "الشروط" : "Terms"}</Link><Link href="/account-deletion">{ar ? "حذف الحساب" : "Account deletion"}</Link><Link href="/integrations/google">{ar ? "تكامل Google" : "Google integration"}</Link><a href={`mailto:${FLOW_LEGAL.supportEmail}`}>{ar ? "الدعم" : "Support"}</a>
+        <Link href={loc("/privacy")}>{ar ? "الخصوصية" : "Privacy"}</Link><Link href={loc("/terms")}>{ar ? "الشروط" : "Terms"}</Link><Link href={loc("/account-deletion")}>{ar ? "حذف الحساب" : "Account deletion"}</Link><Link href={loc("/integrations/google")}>{ar ? "تكامل Google" : "Google integration"}</Link><a href={`mailto:${FLOW_LEGAL.supportEmail}`}>{ar ? "الدعم" : "Support"}</a>
       </nav>
     </header>
     <div className="flow-legal-grid">
@@ -24,7 +25,7 @@ export function LegalLayout({ document, ar, dated = true }: { document: LegalDoc
         <h2 id={`${section.id}-heading`}>{section.title}</h2>
         {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         {section.table ? <div className="flow-legal-table"><table><caption className="sr-only">{section.title}</caption><thead><tr>{section.table.headers.map(heading => <th key={heading} scope="col">{heading}</th>)}</tr></thead><tbody>{section.table.rows.map(([category, description]) => <tr key={category}><th scope="row">{category}</th><td>{description}</td></tr>)}</tbody></table></div> : null}
-        {section.links ? <ul className="flow-legal-section-links">{section.links.map(link => <li key={link.href}>{link.href.startsWith("/") ? <Link href={link.href}>{link.label}</Link> : <a href={link.href}>{link.label}</a>}</li>)}</ul> : null}
+        {section.links ? <ul className="flow-legal-section-links">{section.links.map(link => <li key={link.href}>{link.href.startsWith("/") ? <Link href={loc(link.href)}>{link.label}</Link> : <a href={link.href}>{link.label}</a>}</li>)}</ul> : null}
       </section>)}<a className="flow-legal-back" href="#flow-main">{ar ? "العودة إلى بداية الصفحة" : "Back to top"} ↑</a></article>
     </div>
   </main>;

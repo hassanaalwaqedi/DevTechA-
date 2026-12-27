@@ -35,8 +35,19 @@ export function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const isArabicPrefix = pathname === "/ar" || pathname.startsWith("/ar/");
+  const requested = request.nextUrl.searchParams.get("lang");
+
   if (isArabicPrefix) {
     const strippedPath = pathname === "/ar" ? "/" : pathname.slice(3);
+    if (requested === "en") {
+      const redirectUrl = new URL(strippedPath, request.url);
+      request.nextUrl.searchParams.forEach((val, key) => {
+        if (key !== "lang") redirectUrl.searchParams.set(key, val);
+      });
+      const response = NextResponse.redirect(redirectUrl, 307);
+      response.cookies.set("devtech_locale", "en", { path: "/", sameSite: "lax", maxAge: 31536000 });
+      return response;
+    }
     if (!isFlowAdminPath(strippedPath) && !isCorporateAdminPath(strippedPath) && !strippedPath.startsWith("/api/") && !strippedPath.startsWith("/intern/")) {
       const requestHeaders = new Headers(request.headers);
       requestHeaders.set("x-flow-locale", "ar");
@@ -49,12 +60,25 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  const requested = request.nextUrl.searchParams.get("lang");
-  const locale = requested === "ar" || requested === "en" ? requested : request.cookies.get("devtech_locale")?.value === "ar" ? "ar" : "en";
+  // Canonical URL rule: non-/ar URLs are ALWAYS English so a prior Arabic cookie
+  // never renders Arabic copy inside an English URL or LTR layout.
+  if (requested === "ar" && !isFlowAdminPath(pathname) && !isCorporateAdminPath(pathname)) {
+    const redirectPath = pathname === "/" ? "/ar" : `/ar${pathname}`;
+    const redirectUrl = new URL(redirectPath, request.url);
+    request.nextUrl.searchParams.forEach((val, key) => {
+      if (key !== "lang") redirectUrl.searchParams.set(key, val);
+    });
+    const response = NextResponse.redirect(redirectUrl, 307);
+    response.cookies.set("devtech_locale", "ar", { path: "/", sameSite: "lax", maxAge: 31536000 });
+    return response;
+  }
+
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-flow-locale", locale);
+  requestHeaders.set("x-flow-locale", "en");
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  if (requested === "en" || requested === "ar") response.cookies.set("devtech_locale", locale, { path: "/", sameSite: "lax", maxAge: 31536000 });
+  if (request.cookies.get("devtech_locale")?.value !== "en") {
+    response.cookies.set("devtech_locale", "en", { path: "/", sameSite: "lax", maxAge: 31536000 });
+  }
   return response;
 }
 
