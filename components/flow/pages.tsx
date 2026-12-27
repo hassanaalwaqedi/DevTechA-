@@ -32,6 +32,13 @@ export function DictationPage({ ar }: { ar: boolean }) {
           cta: "استكشف Vibe Coding و MCP ←",
         },
         {
+          icon: AudioLines,
+          title: "رد صوتي مترجم بصوتك الشخصي (40+ لغة) داخل واتساب",
+          body: "ميزة عالمية لأندرويد: تكلّم بأي من 70+ لغة مع كتابة مباشرة (Live)، وأرسل ردًا صوتيًا مترجمًا بنفس نبرة صوتك الحقيقية إلى أكثر من 40 لغة في واتساب وتيليجرام دون مغادرة المحادثة.",
+          href: loc("/voice-reply"),
+          cta: "اكتشف الرد الصوتي بصوتك (40+ لغة) ←",
+        },
+        {
           icon: ShieldCheck,
           title: "خصوصية حقيقية: إملاؤك يبقى على جهازك",
           body: "لا ندرّب أي نموذج ذكاء اصطناعي على بياناتك. سجل الإملاء الصوتي يُحفظ محليًا فقط بتشفير Windows DPAPI ولا يُخزّن في السحابة، مع حذف كامل لاجتماعاتك متى شئت.",
@@ -60,6 +67,13 @@ export function DictationPage({ ar }: { ar: boolean }) {
           body: "Dictate directly into Cursor, VS Code, Windsurf & JetBrains with live @file mentions and code symbols, and connect your meeting notes to ChatGPT, Claude & Cursor via OAuth 2.1 MCP.",
           href: loc("/vibe-coding-mcp"),
           cta: "Explore Vibe Coding & MCP →",
+        },
+        {
+          icon: AudioLines,
+          title: "Translated Voice Replies in Your Own Voice (40+ Languages)",
+          body: "Speak naturally in any of 70+ auto-detected languages on Android with live captions and send a translated WhatsApp voice note that sounds like you across 40+ global languages.",
+          href: loc("/voice-reply"),
+          cta: "Explore Personal Voice Reply (40+ Languages) →",
         },
         {
           icon: ShieldCheck,
@@ -98,6 +112,7 @@ export function DictationPage({ ar }: { ar: boolean }) {
       <div className="flow-roadmap" style={{ marginTop: 28 }}>
         <h3>{ar ? "اكتشف الحلول اليومية والأدلة العملية" : "Explore everyday workflows & practical guides"}</h3>
         <div className="flow-company-links" style={{ marginTop: 14 }}>
+          <Link href={loc("/voice-reply")}>{ar ? "الرد الصوتي المترجم بصوتك الشخصي (40+ لغة) ←" : "Translated Voice Replies in Your Own Voice (40+ Languages) →"}</Link>
           <Link href={loc("/meeting-minutes")}>{ar ? "كتابة محضر اجتماع بالذكاء الاصطناعي ←" : "AI Arabic Meeting Minutes →"}</Link>
           <Link href={loc("/android")}>{ar ? "أندرويد: الكتابة بالصوت وترجمة واتساب (40 لغة) ←" : "Android: 40-Language WhatsApp Voice Translator →"}</Link>
           <Link href={loc("/voice-to-text")}>{ar ? "تحويل الصوت إلى نص في Word باللهجات ←" : "Voice-to-Text in Word & Dialects →"}</Link>

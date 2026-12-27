@@ -20,7 +20,7 @@ export const FLOW_RELEASE = {
     (process.env.NEXT_PUBLIC_FLOW_API_BASE_URL?.replace(/\/+$/, "") ||
       "https://api.hirzexa.com") + "/api/v1/billing/plans",
   windows: "available",
-  android: "development",
+  android: "beta",
   macos: "planned",
   ios: "planned",
 } as const;
@@ -71,6 +71,7 @@ export const flowRoutes = [
   "/notetaker",
   "/arabic-meeting-notetaker",
   "/meeting-minutes",
+  "/voice-reply",
   "/android",
   "/voice-to-text",
   "/students-lectures",

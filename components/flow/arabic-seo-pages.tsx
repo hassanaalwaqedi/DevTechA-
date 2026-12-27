@@ -520,30 +520,33 @@ export function AndroidVoiceKeyboardPage({ ar }: { ar: boolean }) {
       <section className="flow-hero flow-short-hero">
         <p className="flow-eyebrow">
           {ar
-            ? "أندرويد (v0.1.5 اختبار مغلق على GOOGLE PLAY) · ترجمة صوتية لـ 40 لغة"
-            : "ANDROID (v0.1.5 GOOGLE PLAY CLOSED BETA) · 40-LANGUAGE VOICE TRANSLATION"}
+            ? "أندرويد (v0.1.6 GOOGLE PLAY BETA) · رد صوتي بصوتك الشخصي بـ 40+ لغة"
+            : "ANDROID (v0.1.6 GOOGLE PLAY BETA) · PERSONAL VOICE REPLIES IN 40+ LANGUAGES"}
         </p>
         <h1>
-          {ar ? "تكلّم بلهجتك في واتساب،" : "Speak naturally on Android,"}
+          {ar ? "تكلّم بلغتك في واتساب،" : "Speak in your language,"}
           <br />
-          <em>{ar ? "واكتب أو ترجم بـ 40 لغة." : "reply cleanly in 40 languages."}</em>
+          <em>{ar ? "وردّ بصوتك بـ 40+ لغة." : "reply in your voice across 40+."}</em>
         </h1>
         <p className="flow-hero-copy">
           {ar
-            ? "مساعد صوتي عائم للكتابة بالصوت والترجمة الفورية داخل واتساب وكل تطبيقات أندرويد: يستمع لأي لغة في العالم، ويمنحك 3 أزرار ترجمة سريعة تختارها من بين 40 لغة، مع مزامنة اجتماعاتك وجدولك."
-            : "Voice dictation and instant 40-language translation built for WhatsApp, Slack, and every Android app — pin your top 3 languages for one-tap voice replies, with synced mobile meetings and calendar scheduling."}
+            ? "مساعد صوتي عائم فوق واتساب وكل تطبيقات أندرويد: يستمع للرسائل الصوتية الواردة ويترجمها، ويحول كلامك إلى كتابة فورية أو رد صوتي مترجم بنبرة صوتك الحقيقية لأكثر من 40 لغة عالمية مع كتابة مباشرة (Live)."
+            : "A floating AI voice bubble over WhatsApp, Telegram, and every Android app: translate incoming voice notes, dictate live captions, and send translated voice replies in your own personal voice across 40+ global languages."}
         </p>
         <div className="flow-seo-cta-row">
-          <FlowButton href={loc("/contact?category=Android%20Beta")}>
-            <Smartphone size={16} />
-            {ar ? "اطلب دعوة تجربة أندرويد (Google Play)" : "Join Android Closed Beta"}
+          <FlowButton href={loc("/voice-reply")}>
+            <Globe size={16} />
+            {ar ? "استكشف ميزة صوتك الشخصي (40+ لغة)" : "Explore Personal Voice Reply (40+ Languages)"}
           </FlowButton>
-          <WindowsDownloadButton ar={ar} />
+          <FlowButton href={loc("/contact?category=Android%20Beta")} secondary>
+            <Smartphone size={16} />
+            {ar ? "اطلب دعوة تجربة أندرويد (v0.1.6)" : "Join Android v0.1.6 Beta"}
+          </FlowButton>
         </div>
         <p className="flow-platform-note">
           {ar
-            ? "Android v0.1.5 في الاختبار المغلق على Google Play · Windows v0.1.5 متاح الآن للجميع على Microsoft Store"
-            : "Android v0.1.5 in Google Play Closed Testing · Windows v0.1.5 available now on Microsoft Store"}
+            ? "Android v0.1.6 في الاختبار المغلق على Google Play · Windows متاح الآن للجميع على Microsoft Store"
+            : "Android v0.1.6 in Google Play Closed Testing · Windows available now on Microsoft Store"}
         </p>
         <WhatsAppTranslateStage ar={ar} />
       </section>
@@ -613,6 +616,12 @@ export function AndroidVoiceKeyboardPage({ ar }: { ar: boolean }) {
         <div className="flow-roadmap">
           <h3>{ar ? "اكتشف المزيد عن الإملاء والترجمة" : "Explore related guides"}</h3>
           <div className="flow-company-links" style={{ marginTop: 14 }}>
+            <Link href={loc("/voice-reply")}>
+              {ar ? "الرد الصوتي المترجم بصوتك الشخصي (40+ لغة) ←" : "Personal Voice Reply Translator (40+ Languages) →"}
+            </Link>
+            <Link href={loc("/guides/send-translated-voice-notes-in-your-own-voice")}>
+              {ar ? "دليل: كيف ترسل رسالة صوتية مترجمة بصوتك؟ ←" : "Guide: Send Translated Voice Notes in Your Own Voice →"}
+            </Link>
             <Link href={loc("/guides/translate-whatsapp-voice-40-languages")}>
               {ar ? "دليل الترجمة الصوتية في واتساب (40 لغة) ←" : "Guide: Translate WhatsApp voice messages in 40 languages →"}
             </Link>

@@ -538,6 +538,117 @@ export const FLOW_GUIDES: FlowGuide[] = [
       ],
     },
   },
+  {
+    slug: "send-translated-voice-notes-in-your-own-voice",
+    publishedAt: "2026-12-27",
+    relatedPath: "/voice-reply",
+    relatedLabelAr: "صفحة الرد الصوتي بصوتك الشخصي (40+ لغة)",
+    relatedLabelEn: "Personal Voice Reply Translator (40+ Languages)",
+    ar: {
+      eyebrow: "الرد الصوتي بصوتك الشخصي · 40+ لغة",
+      readTime: "3 دقائق قراءة",
+      title: "كيف ترسل رسالة صوتية مترجمة بصوتك الشخصي في واتساب (40+ لغة)؟",
+      seoTitle:
+        "كيف ترسل رسالة صوتية مترجمة بصوتك الشخصي في واتساب بـ 40 لغة | HIRZEXA Flow",
+      description:
+        "تعلّم كيف تتحدث بلغتك الطبيعية مع كتابة مباشرة (Live) وترسل رسالة صوتية مترجمة بنفس نبرة صوتك الحقيقية إلى التركية أو الإنجليزية أو الإيطالية أو الإسبانية أو أي من 40+ لغة داخل واتساب.",
+      intro:
+        "بدل إرسال نص مترجم بارد أو صوت آلي غريب، يتيح لك HIRZEXA Flow على أندرويد (v0.1.6) التحدث بلغتك الأم وإرسال رسالة صوتية مترجمة بصوتك الحقيقي إلى أكثر من 40 لغة — مع معاينة كاملة قبل المشاركة.",
+      stepsHeading: "الخطوات العملية (أقل من دقيقة)",
+      steps: [
+        {
+          title: "1. أكمل إعداد «صوتك الشخصي» لمرة واحدة (25 ثانية)",
+          body: "افتح شاشة «صوتك الشخصي» داخل HIRZEXA Flow، اقرأ عبارة التحقق القصيرة وتحدّث بطبيعتك 15–20 ثانية في مكان هادئ. تُحفظ تسجيلاتك محلياً على جهازك فقط.",
+        },
+        {
+          title: "2. افتح محادثة واتساب واضغط «صوت» على الفقاعة العائمة",
+          body: "تحدّث بأي لغة (العربية بأي لهجة، الإنجليزية، التركية، الفرنسية، الإسبانية...) — يلتقط فلو كلامك مع ظهور النص مباشرة (Live) أمامك.",
+        },
+        {
+          title: "3. استمع للمعاينة وبدّل اللغة بضغطة واحدة إذا أردت",
+          body: "خلال ثوانٍ يعرض لك المقطع الصوتي بصوتك الشخصي باللغة المختارة (صيغة OGG/Opus) مع النص الأصلي والمترجم، ويمكنك التبديل إلى أي لغة أخرى من 40+ لغة دون إعادة التسجيل.",
+        },
+        {
+          title: "4. اضغط «واتساب» أو «مشاركة» للإرسال",
+          body: "اختر المحادثة وأرسل الرسالة الصوتية فوراً. لا يتم إرسال أي مقطع تلقائياً دون موافقتك.",
+        },
+      ],
+      proTipsHeading: "نصائح لأفضل جودة صوتية",
+      proTips: [
+        "ثبّت أكثر 3 لغات تستخدمها (مثلاً الإنجليزية والتركية والإيطالية) من الإعدادات لتظهر مباشرة على بطاقة المعاينة.",
+        "عند الترجمة إلى العربية يمكنك اختيار لهجتك المفضلة: سعودي، يمني، مصري، شامي، أو فصحى.",
+        "إذا انقطع الإنترنت أثناء التسجيل، يحفظ التطبيق تسجيلك محلياً لتعيد المحاولة بضغطة واحدة عند عودة الاتصال.",
+      ],
+      faqs: [
+        {
+          q: "هل تعمل الميزة بين الإنجليزية والإيطالية أو الإسبانية وليس العربية فقط؟",
+          a: "نعم، الميزة عالمية بالكامل وتكتشف تلقائياً أكثر من 70 لغة إدخال وتترجم صوتياً بصوتك الشخصي إلى أكثر من 40 لغة عالمية.",
+        },
+        {
+          q: "هل تُخزّن بصمتي الصوتية على سيرفرات خارجية؟",
+          a: "لا، يتم استخدام مفتاح صوتي مؤقت غير مخزّن (store=False) وتبقى تسجيلاتك محلياً على جهازك فقط مع إمكانية الحذف الفوري بضغطة زر.",
+        },
+      ],
+      keywords: [
+        "ترجمة رسالة صوتية بصوتي في واتساب",
+        "رد صوتي مترجم بصوتك الشخصي 40 لغة",
+        "اتكلم عربي ويطلع صوتي بالتركي او الانجليزي",
+        "translate voice message in my own voice whatsapp",
+      ],
+    },
+    en: {
+      eyebrow: "PERSONAL VOICE REPLY · 40+ LANGUAGES",
+      readTime: "3 min read",
+      title: "How to Send Translated WhatsApp Voice Notes in Your Own Voice (40+ Languages)",
+      seoTitle:
+        "How to Send Translated WhatsApp Voice Messages in Your Own Voice (40+ Languages) | HIRZEXA Flow",
+      description:
+        "Speak naturally in any language with live captions and send a translated WhatsApp voice note in your own real voice across 40+ languages — English, Spanish, Italian, Turkish, French, German, Arabic & more.",
+      intro:
+        "Instead of copying text into a translator or sending robotic TTS audio, HIRZEXA Flow for Android (v0.1.6) lets you speak in your native language and send a translated OGG/Opus voice message that genuinely sounds like you across 40+ global languages.",
+      stepsHeading: "Step-by-Step Walkthrough",
+      steps: [
+        {
+          title: "1. Complete Your One-Time 25-Second Voice Setup",
+          body: "Open Your Voice in HIRZEXA Flow, read a short verification phrase, and speak naturally for 15–20 seconds in a quiet spot. Your recordings stay privately on your device.",
+        },
+        {
+          title: "2. Open WhatsApp & Tap Voice on the Floating Bubble",
+          body: "Speak freely in any of 70+ auto-detected languages (English, Arabic dialects, Spanish, Turkish, French, German, and more) while watching live captions appear in real time.",
+        },
+        {
+          title: "3. Preview Your Voice & Switch Languages in 1 Tap",
+          body: "Listen to your translated voice clip alongside both transcripts before sharing. Want to send the exact same clip in Italian, Spanish, or Arabic too? Tap another language chip without re-recording.",
+        },
+        {
+          title: "4. Tap WhatsApp or Share",
+          body: "Send the WhatsApp-ready OGG/Opus voice clip straight into your chat. Nothing is ever sent automatically without your confirmation.",
+        },
+      ],
+      proTipsHeading: "Tips for Best Results",
+      proTips: [
+        "Pin your top 3 languages in Settings (e.g., Spanish, Italian, Turkish) for 1-tap switching on the preview card.",
+        "When translating into Arabic, pick your preferred natural dialect (Saudi/Gulf, Egyptian, Levantine, Yemeni, or MSA).",
+        "If your mobile connection drops mid-recording, your clip is preserved locally so you can retry in 1 tap once back online.",
+      ],
+      faqs: [
+        {
+          q: "Does this work for global language pairs like English to Italian or Spanish?",
+          a: "Yes. HIRZEXA Flow auto-detects 70+ spoken input languages and speaks your translated reply in your own voice across 40+ global languages.",
+        },
+        {
+          q: "Are my voice recordings stored on cloud servers or used for AI training?",
+          a: "No. Personal Voice relies on a stateless, non-stored voice key (store=False), never trains public AI models on your voice, and can be deleted permanently in 1 tap.",
+        },
+      ],
+      keywords: [
+        "translate voice message in my own voice whatsapp",
+        "send voice note in another language my voice",
+        "AI voice translator 40 languages Android",
+        "speak English send Italian Spanish voice note",
+      ],
+    },
+  },
 ];
 
 export function getFlowGuide(slug: string): FlowGuide | undefined {

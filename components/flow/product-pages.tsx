@@ -63,6 +63,11 @@ export function FeaturesPage({ ar }: { ar: boolean }) {
             },
             {
               icon: Sparkles,
+              title: "الرد الصوتي المترجم بصوتك الشخصي (40+ لغة على أندرويد)",
+              body: "تكلّم بأي من 70+ لغة مع ظهور الكلام مباشرة (Live)، وأرسل ردًا صوتيًا مترجمًا بنبرة صوتك الحقيقية إلى أكثر من 40 لغة داخل واتساب وتيليجرام — مع معاينة فورية وتبديل اللغة بضغطة زر وبصمة غير مخزّنة على السحابة.",
+            },
+            {
+              icon: Sparkles,
               title: "أساليب الكتابة حسب التطبيق (Per-App Styles)",
               body: "اضبط أسلوبًا رسميًا تلقائيًا في Outlook وGmail وWord، وأسلوبًا مختصرًا ووديًا في WhatsApp وSlack دون تبديل يدوي.",
             },
@@ -155,6 +160,11 @@ export function FeaturesPage({ ar }: { ar: boolean }) {
               icon: BookOpen,
               title: "Personal & Shared Dictionary",
               body: "Teach Flow client names, Arabic/English brand spellings, medical/legal jargon, and code acronyms (250 terms on Free, 1,000 on Pro, plus shared org dictionary on Team).",
+            },
+            {
+              icon: Sparkles,
+              title: "Translated Voice Replies in Your Own Voice (40+ Languages on Android)",
+              body: "Auto-detects 70+ spoken input languages with live captions and sends a translated WhatsApp/Telegram voice note in your own natural tone across 40+ global languages — preview first, switch languages in 1 tap, stateless voice profile.",
             },
             {
               icon: Scissors,
@@ -344,6 +354,20 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
   const releases = ar
     ? [
         {
+          version: "v0.1.6 (Android)",
+          badge: "أحدث إصدار · أندرويد (Google Play Beta)",
+          date: "ديسمبر 2026",
+          title: "الرد الصوتي المترجم بصوتك الشخصي (40+ لغة) والكتابة المباشرة (Live)",
+          summary:
+            "ميزة عالمية ثورية للتواصل عبر اللغات داخل واتساب وتيليجرام: تكلّم بلغتك الطبيعية وأرسل ردًا صوتيًا مترجمًا بنفس نبرة صوتك الحقيقية إلى أكثر من 40 لغة عالمية.",
+          highlights: [
+            "صوتك الشخصي (Personal Voice — Gemini 3.8 Flash TTS): إعداد سريع لمرة واحدة (25 ثانية) يحفظ تسجيلاتك محلياً فقط مع مفتاح صوتي مؤقت غير مخزّن (store=False).",
+            "تعرّف تلقائي على أكثر من 70 لغة إدخال وترجمة صوتية إلى أكثر من 40 لغة عالمية (بينها 5 لهجات عربية: سعودي، مصري، شامي، يمني، فصحى).",
+            "كتابة مباشرة (Live) أثناء تسجيل الرد الصوتي مع معاينة الصوت والنصين وتبديل اللغة بضغطة واحدة قبل المشاركة إلى واتساب.",
+            "تصميم فقاعة عائمة أنظف بصف واحد، وحماية الملف الصوتي 5 دقائق أثناء المشاركة، وتعريب كامل لكل الرسائل والتنبيهات.",
+          ],
+        },
+        {
           version: "v0.1.4",
           badge: "أحدث إصدار · متاح الآن",
           date: "ديسمبر 2026",
@@ -387,6 +411,20 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
         },
       ]
     : [
+        {
+          version: "v0.1.6 (Android)",
+          badge: "Latest Android Release · Google Play Beta",
+          date: "December 2026",
+          title: "Translated Voice Replies in Your Own Voice (40+ Languages) & Live Captions",
+          summary:
+            "Global voice-to-voice translation built directly into the Android floating bubble over WhatsApp and Telegram — speak naturally in your language and reply in your own voice across 40+ languages.",
+          highlights: [
+            "Personal Voice (Gemini 3.8 Flash TTS): quick 25-second one-time enrollment keeping recordings strictly on-device with a stateless non-stored voice key (store=False).",
+            "Auto-detects 70+ spoken input languages and translates into 40+ output languages — including English, Spanish, Italian, Turkish, French, German, Japanese, and 5 Arabic dialects.",
+            "Live real-time transcript preview while recording Personal Voice replies, plus 1-tap post-recording language switching and preview-first OGG/Opus sharing to WhatsApp.",
+            "Cleaner single-row floating bubble, 5-minute shared-file retention guard, and localized AR/EN/TR upgrade & fair-use notices.",
+          ],
+        },
         {
           version: "v0.1.4",
           badge: "Latest Release · Live Now",

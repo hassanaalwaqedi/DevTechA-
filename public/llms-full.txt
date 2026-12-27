@@ -18,14 +18,18 @@ HIRZEXA Flow is an AI voice productivity application built for professionals, en
    - Goes beyond literal transcription: automatically removes filler words, fixes punctuation and structure, adapts tone to context, and preserves technical terminology.
    - **Arabic-First & Multilingual Accuracy:** Built specifically for Modern Standard Arabic (MSA), major regional dialects (Saudi/Gulf, Egyptian, Levantine, Yemeni), English, and natural mixed-language code-switching (e.g., speaking Arabic while seamlessly including English software, business, or medical terms).
 
-2. **Built-In AI Meeting Notetaker**
-   - Captures microphone and system audio on Windows (with participant consent) so users can stay fully present in conversations instead of typing notes manually.
-   - Produces structured meeting summaries, key decisions, and actionable next steps grounded in what was discussed.
-   - Supports note search, note sharing, and importing reference documents (TXT, MD, DOCX, PDF).
+2. **Built-In Bot-Free AI Meeting Notetaker (Windows)**
+   - Captures microphone and system audio on Windows (with participant consent) across Zoom, Google Meet, Microsoft Teams, and in-person meetings without joining calls as a bot.
+   - Produces structured meeting summaries, key decisions, action items, timestamped Ask AI answers, and 1-click export to Notion, Slack, Jira, GitHub & OneDrive, plus read-only OAuth 2.1 Knowledge MCP (`https://mcp.hirzexa.com/mcp`) for ChatGPT, Claude & Cursor.
+
+3. **Personal Voice Translated Replies in 40+ Languages (Android v0.1.6 — International)**
+   - Works internationally across 70+ auto-detected spoken input languages and 40+ output languages (English, Spanish, Italian, Turkish, French, German, Arabic with 5 dialects, Portuguese, Japanese, Korean, Mandarin Chinese, Hindi, Russian, and more).
+   - Floating bubble over WhatsApp, Telegram, and Slack hears & translates incoming voice notes and lets users speak in their own language (with live real-time captions) to send a translated OGG/Opus voice reply **in their own personal voice** (stateless `store=False` voice enrollment — never stored on Google servers, never used for public AI training, always previewed before sharing).
+   - Dedicated international overview: https://hirzexa.com/voice-reply
 
 ## Platform Availability & Honest Roadmap
 - **Windows 10 & Windows 11 (64-bit):** Available now, free to install directly from the official Microsoft Store (`https://apps.microsoft.com/detail/9N6NHN4CH5ST`). Signed and distributed through Microsoft Store with zero SmartScreen warning friction.
-- **Android:** Currently in active development.
+- **Android (v0.1.6):** Live in Google Play Closed Testing with Floating Bubble dictation, incoming voice-note translation, Personal Voice Translated Replies (40+ languages), Live Captions, and synced meetings.
 - **macOS & iOS:** Planned on the product roadmap.
 
 ## How HIRZEXA Flow Compares to Wispr Flow

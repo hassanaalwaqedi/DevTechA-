@@ -47,7 +47,7 @@ export function DownloadPage({ ar }: { ar: boolean }) {
           <div className="flow-platforms">
             {[
               { name: "Windows", statusEn: "Available Now · Microsoft Store", statusAr: "متاح الآن · Microsoft Store" },
-              { name: "Android", statusEn: "In Development", statusAr: "قيد التطوير" },
+              { name: "Android", statusEn: "Google Play Beta · v0.1.6 (40+ Lang Voice Reply)", statusAr: "أندرويد Beta · v0.1.6 (رد صوتي بصوتك بـ 40+ لغة)" },
               { name: "macOS", statusEn: "Planned", statusAr: "مخطط قريبًا" },
               { name: "iOS", statusEn: "Planned", statusAr: "مخطط قريبًا" },
             ].map(({ name, statusEn, statusAr }) => (

@@ -88,6 +88,7 @@ export function GuidesIndexPage({ ar }: { ar: boolean }) {
         <div className="flow-roadmap" style={{ marginTop: 32 }}>
           <h3>{ar ? "تصفح صفحات الميزات المتخصصة" : "Explore dedicated solution pages"}</h3>
           <div className="flow-company-links" style={{ marginTop: 14 }}>
+            <Link href={loc("/voice-reply")}>{ar ? "الرد الصوتي بصوتك الشخصي (40+ لغة) ←" : "Personal Voice Reply Translator (40+ Languages) →"}</Link>
             <Link href={loc("/meeting-minutes")}>{ar ? "محضر الاجتماعات بالذكاء الاصطناعي ←" : "AI Meeting Minutes →"}</Link>
             <Link href={loc("/android")}>{ar ? "تطبيق أندرويد وترجمة واتساب (40 لغة) ←" : "Android & 40-Language WhatsApp Translator →"}</Link>
             <Link href={loc("/voice-to-text")}>{ar ? "تحويل الصوت إلى نص عربي باللهجات ←" : "Arabic Voice-to-Text in Word →"}</Link>
