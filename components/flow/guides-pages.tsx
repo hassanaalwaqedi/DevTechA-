@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock } from "lucide-rea
 import { canonicalUrlFor } from "@/lib/flow-metadata";
 import { FLOW_GUIDES, type FlowGuide } from "@/lib/flow-guides";
 import { SITE_URL } from "@/lib/site";
+import { FlowFilmShowcase } from "./flow-film-showcase";
 import { Campaign, FlowButton, WindowsDownloadButton } from "./primitives";
 
 export function GuidesIndexPage({ ar }: { ar: boolean }) {
@@ -48,6 +49,14 @@ export function GuidesIndexPage({ ar }: { ar: boolean }) {
             : "Short, actionable step-by-step guides covering bot-free Zoom & Teams summaries, AI meeting minutes, Arabic dialect voice typing in Word, 40-language WhatsApp translation, and Claude/ChatGPT MCP setup."}
         </p>
       </section>
+
+      <FlowFilmShowcase
+        ar={ar}
+        defaultFilm="full"
+        eyebrow={ar ? "دليل الفيديو التفاعلي · كيف تستخدم هيرزيكسا فلو" : "VIDEO WALKTHROUGH · HOW TO USE HIRZEXA FLOW"}
+        headingTop={ar ? "تعلّم استخدام فلو" : "Learn HIRZEXA Flow"}
+        headingAccent={ar ? "في 85 ثانية." : "in 85 seconds."}
+      />
 
       <section className="flow-wrap flow-seo-section" style={{ paddingTop: 12 }}>
         <div className="flow-seo-grid flow-seo-grid-2">

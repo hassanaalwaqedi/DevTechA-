@@ -19,6 +19,7 @@ import { canonicalUrlFor } from "@/lib/flow-metadata";
 import { ConnectorsMarquee } from "./connectors-marquee";
 import { Campaign, FlowButton, VoiceCapsule, WindowsDownloadButton } from "./primitives";
 import { VibeCodingMcpStage } from "./scenario-animations";
+import { FlowSpotlightClip } from "./flow-film-showcase";
 
 interface FaqItem {
   q: string;
@@ -1352,6 +1353,8 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
         <VibeCodingMcpStage ar={ar} />
         <ConnectorsMarquee ar={ar} compact />
       </section>
+
+      <FlowSpotlightClip ar={ar} variant="dev" />
 
       <section className="flow-wrap flow-seo-section">
         <div className="flow-seo-grid flow-seo-grid-2">

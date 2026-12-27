@@ -24,6 +24,7 @@ import {
   VoiceToTextStage,
   WhatsAppTranslateStage,
 } from "./scenario-animations";
+import { FlowSpotlightClip } from "./flow-film-showcase";
 
 interface FaqItem {
   q: string;
@@ -281,6 +282,8 @@ export function MeetingMinutesPage({ ar }: { ar: boolean }) {
         <MeetingMinutesStage ar={ar} />
       </section>
 
+      <FlowSpotlightClip ar={ar} variant="notetaker" />
+
       <section className="flow-wrap flow-seo-section" style={{ paddingTop: 12 }}>
         <div className="flow-section-top">
           <div>
@@ -435,8 +438,8 @@ export function AndroidVoiceKeyboardPage({ ar }: { ar: boolean }) {
         },
         {
           icon: MessageSquare,
-          title: "مثالي للتجارة الدولية، السفر، والتواصل مع الفرق العالمية",
-          body: "بدل نسخ النص والذهاب لمترجم جوجل والعودة لواتساب، تكلّم بلغتك الأم بضغطة واحدة ليظهر الرد مترجمًا بصياغة طبيعية جاهزًا للإرسال.",
+          title: "رد صوتي مترجم بصوتك الشخصي (40+ لغة) داخل واتساب",
+          body: "تكلّم بالعربية أو أي لغة وأرسل ردًا صوتيًا مترجمًا بنبرة صوتك الحقيقية إلى التركية أو الإنجليزية أو الإيطالية أو أي من 40+ لغة — مع معاينة فورية وتبديل اللغة بضغطة زر دون مغادرة واتساب.",
         },
         {
           icon: NotebookPen,
@@ -457,8 +460,8 @@ export function AndroidVoiceKeyboardPage({ ar }: { ar: boolean }) {
         },
         {
           icon: MessageSquare,
-          title: "Zero Copy-Paste Between Translate Apps",
-          body: "Speak naturally in your native language and send a fluent translated reply directly inside WhatsApp or Slack without switching screens.",
+          title: "Translated Voice Reply in Your Own Voice (40+ Languages)",
+          body: "Speak naturally in Arabic or English and send a translated WhatsApp voice note that sounds like you across 40+ languages — preview and switch languages in 1 tap before sharing.",
         },
         {
           icon: NotebookPen,
@@ -544,6 +547,8 @@ export function AndroidVoiceKeyboardPage({ ar }: { ar: boolean }) {
         </p>
         <WhatsAppTranslateStage ar={ar} />
       </section>
+
+      <FlowSpotlightClip ar={ar} variant="android" />
 
       <section className="flow-wrap flow-seo-section" style={{ paddingTop: 12 }}>
         <div className="flow-section-top">

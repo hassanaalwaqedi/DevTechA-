@@ -319,3 +319,47 @@
 .flow-stage-code code{padding:1px 5px;border-radius:4px;background:#ffffff14;color:#fff9f5;font-size:.76rem}
 @media(max-width:860px){.flow-stage-split{grid-template-columns:1fr}.flow-stage-main,.flow-stage-side{padding:20px}.flow-short-hero{padding-top:164px}}
 @media(prefers-reduced-motion:reduce){.flow-stage-line,.flow-stage-card,.flow-stage-answer,.flow-stage-bubble.is-out,.flow-stage-cleanup-tag,.flow-stage-doc,.flow-stage-code{opacity:1!important;transform:none!important}.flow-stage-caret{animation:none!important}}
+
+/* Editorial Product Film & Focused Chapter Spotlights */
+.flow-film-section{padding-block:46px 78px}
+.flow-film-section.is-spotlight{padding-block:24px 64px}
+.flow-film-shell{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,430px);gap:52px;align-items:center;padding:42px 46px;border-radius:26px;background:linear-gradient(145deg,#fff9f5 0%,#f7eff1 55%,#f5eee9 100%);border:1px solid #18181b12;box-shadow:0 24px 70px #18181b08}
+.flow-film-shell.is-compact{gap:44px;padding:36px 42px}
+.flow-film-copy{display:flex;flex-direction:column;align-items:flex-start;text-align:start}
+.flow-film-copy .flow-eyebrow{margin-bottom:16px;color:#92516d}
+.flow-film-copy h2{font-size:clamp(34px,3.6vw,52px);line-height:1.1}
+.flow-film-copy h2 em{color:#92516d;font-style:italic}
+[dir=rtl] .flow-film-copy h2 em{font-style:normal}
+.flow-film-summary{margin-top:16px;font-size:.95rem;line-height:1.75;color:#52525b;max-width:520px}
+.flow-film-tabs{display:inline-flex;flex-wrap:wrap;gap:6px;margin-top:22px;padding:5px;border-radius:12px;background:#ece4e0;border:1px solid #18181b0e}
+.flow-film-tabs button{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border:0;border-radius:8px;background:transparent;color:#52525b;font-size:.8125rem;font-weight:500;cursor:pointer;transition:background .2s ease,color .2s ease,box-shadow .2s ease}
+.flow-film-tabs button:hover{color:#18181b}
+.flow-film-tabs button.is-active{background:#18181b;color:#fff9f5;box-shadow:0 4px 14px #18181b20}
+.flow-film-chapters{list-style:none;margin:22px 0 0;padding:0;width:100%;display:flex;flex-direction:column;gap:8px}
+.flow-film-chapter{width:100%;display:flex;align-items:flex-start;gap:14px;padding:12px 14px;border-radius:12px;border:1px solid transparent;border-inline-start:3px solid transparent;background:transparent;text-align:start;cursor:pointer;transition:background .22s ease,border-color .22s ease,transform .2s ease}
+.flow-film-chapter:hover{background:#ffffffa6;border-color:#18181b10}
+.flow-film-chapter.is-active{background:#ffffff;border-color:#18181b12;border-inline-start-color:#a84370;box-shadow:0 8px 24px #18181b0a}
+.flow-film-ch-time{flex-shrink:0;padding:3px 8px;border-radius:6px;background:#f2e7eb;color:#7a3353;font-size:.72rem;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.flow-film-chapter.is-active .flow-film-ch-time{background:#18181b;color:#fff9f5}
+.flow-film-ch-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.flow-film-ch-tag{font-size:.68rem;font-weight:600;color:#92516d;letter-spacing:.02em}
+.flow-film-ch-body strong{font-size:.9rem;font-weight:600;color:#18181b;line-height:1.35}
+.flow-film-ch-body small{font-size:.78rem;line-height:1.5;color:#68686e}
+.flow-film-bullets{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;width:100%}
+.flow-film-bullets li{position:relative;padding-inline-start:20px;font-size:.88rem;line-height:1.6;color:#3f3f46}
+.flow-film-bullets li::before{content:"";position:absolute;inset-inline-start:0;top:.6em;width:8px;height:8px;border-radius:999px;background:#a84370}
+.flow-film-stage{display:flex;flex-direction:column;align-items:center;width:100%}
+.flow-film-frame{position:relative;width:100%;max-width:430px;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:#faf4f2;border:1px solid #18181b18;box-shadow:0 28px 65px #18181b1a}
+.flow-film-video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer;background:#faf4f2}
+.flow-film-sound-nudge{position:absolute;top:14px;inset-inline-end:14px;z-index:3;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid #ffffff28;background:#18181be8;color:#fff9f5;font-size:.76rem;font-weight:600;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 8px 22px #18181b35;transition:transform .2s ease,background .2s ease}
+.flow-film-sound-nudge:hover{background:#2d2a2e;transform:translateY(-1px)}
+.flow-film-center-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:68px;height:68px;border-radius:999px;border:1px solid #ffffff35;background:#18181bd9;color:#fff9f5;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 16px 38px #18181b45;transition:transform .2s ease,background .2s ease}
+.flow-film-center-play:hover{transform:translate(-50%,-50%) scale(1.06);background:#18181b}
+.flow-film-controls{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:14px;background:#18181bd9;color:#fff9f5;backdrop-filter:blur(10px);border:1px solid #ffffff1c}
+.flow-film-ctrl-btn{width:30px;height:30px;border-radius:999px;border:0;background:#ffffff14;color:#fff9f5;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .18s ease}
+.flow-film-ctrl-btn:hover{background:#ffffff2b}
+.flow-film-progress{flex:1;height:6px;border-radius:999px;background:#ffffff2e;cursor:pointer;overflow:hidden;position:relative}
+.flow-film-progress>span{display:block;height:100%;border-radius:999px;background:#f3b8d2;transition:width .15s linear}
+.flow-film-timer{font-size:.7rem;font-variant-numeric:tabular-nums;color:#e4e4e7;white-space:nowrap}
+.flow-film-caption{margin-top:12px;font-size:.74rem;color:#68686e;text-align:center}
+@media(max-width:960px){.flow-film-shell,.flow-film-shell.is-compact{grid-template-columns:1fr;gap:30px;padding:24px 20px}.flow-film-stage{order:-1}.flow-film-frame{max-width:380px}}

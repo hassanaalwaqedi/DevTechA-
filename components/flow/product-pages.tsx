@@ -24,6 +24,7 @@ import { canonicalUrlFor } from "@/lib/flow-metadata";
 import type { LegalDocument } from "@/lib/flow-legal-content";
 import { LegalLayout } from "./legal";
 import { ConnectorsMarquee } from "./connectors-marquee";
+import { FlowFilmShowcase } from "./flow-film-showcase";
 import { Campaign, FlowButton, WindowsDownloadButton } from "./primitives";
 
 export function FeaturesPage({ ar }: { ar: boolean }) {
@@ -276,6 +277,14 @@ export function FeaturesPage({ ar }: { ar: boolean }) {
         </div>
         <ConnectorsMarquee ar={ar} compact />
       </section>
+
+      <FlowFilmShowcase
+        ar={ar}
+        defaultFilm="full"
+        eyebrow={ar ? "جولة مرئية كاملة · 1:25" : "COMPLETE VISUAL WALKTHROUGH · 1:25"}
+        headingTop={ar ? "شاهد كل ميزة" : "Watch every workflow"}
+        headingAccent={ar ? "على أرض الواقع." : "in one film."}
+      />
 
       {coreGroups.map((group, idx) => (
         <section
