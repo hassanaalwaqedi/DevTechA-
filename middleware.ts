@@ -3,6 +3,10 @@ import { refreshSupabaseSession } from "@/lib/supabase/middleware";
 import { isCorporateAdminPath, isFlowAdminPath } from "@/lib/admin-route-boundary";
 
 export function middleware(request: NextRequest) {
+  const rawPath = request.nextUrl.pathname;
+  if (rawPath.startsWith("/claim/") || rawPath.startsWith("/ar/claim/")) {
+    return NextResponse.next();
+  }
   if (isFlowAdminPath(request.nextUrl.pathname)) {
     const headers = new Headers(request.headers);
     // Strict cookie isolation: forward only Flow portal preference & BFF session cookies.
