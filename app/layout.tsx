@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "HIRZEXA Flow — AI Voice Dictation & Bot-Free Meeting Notetaker",
-    description: "HIRZEXA builds HIRZEXA Flow, an Arabic-first and multilingual AI voice dictation (<50ms Hold-to-Talk) and bot-free meeting notetaker for Windows with Ask AI, Vibe Coding, 8 workspace connectors & Knowledge MCP. Free on Microsoft Store.",
+    description: "HIRZEXA builds HIRZEXA Flow, an Arabic-first and multilingual AI voice dictation (instant Hold-to-Talk) and bot-free meeting notetaker for Windows with Ask AI, Vibe Coding, 8 workspace connectors & Knowledge MCP. Free on Microsoft Store.",
     type: "website",
     siteName: "HIRZEXA",
     images: [{ url: defaultSocialImage, width: 1200, height: 630, type: "image/png", alt: "HIRZEXA Flow — Speak naturally. Work effortlessly." }],
@@ -93,7 +93,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         applicationCategory: "ProductivityApplication",
         applicationSubCategory: "AI Voice Dictation & Meeting Notetaker",
         operatingSystem: "Windows 10, Windows 11",
-        softwareVersion: FLOW_WINDOWS_RELEASE.version,
         inLanguage: ["ar", "ar-SA", "en"],
         url: SITE_URL + "/download",
         downloadUrl: FLOW_WINDOWS_RELEASE.microsoftStoreUrl,
@@ -102,9 +101,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         description:
           locale === "ar"
             ? "هيرزيكسا فلو تطبيق إملاء صوتي فوري وتدوين وتلخيص اجتماعات أونلاين بالذكاء الاصطناعي بدون بوت لويندوز يدعم العربية الفصحى واللهجات (السعودي، المصري، الشامي، اليمني) و100+ لغة مع Ask AI وVibe Coding و8 تكاملات وKnowledge MCP."
-            : "Arabic-first and multilingual AI voice dictation (<50ms Hold-to-Talk) and bot-free AI meeting notetaker for Windows supporting Zoom, Google Meet, and Microsoft Teams with Ask AI, Vibe Coding, 8 connectors, and Knowledge MCP.",
+            : "Arabic-first and multilingual AI voice dictation (instant Hold-to-Talk) and bot-free AI meeting notetaker for Windows supporting Zoom, Google Meet, and Microsoft Teams with Ask AI, Vibe Coding, 8 connectors, and Knowledge MCP.",
         featureList: [
-          "Instant <50ms Hold-to-Talk voice dictation with Ctrl+Win or Right Ctrl",
+          "Instant Hold-to-Talk voice dictation with Ctrl+Win or Right Ctrl",
           "Arabic dialects (MSA, Saudi/Gulf, Egyptian, Levantine, Yemeni) & 100+ languages with English code-switching",
           "Bot-free AI Meeting Notetaker for Zoom, Google Meet & Microsoft Teams",
           "Ask AI across meetings with timestamp citations and PDF/DOCX/MD/TXT imports",

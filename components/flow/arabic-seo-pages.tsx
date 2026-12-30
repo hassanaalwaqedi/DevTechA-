@@ -276,8 +276,8 @@ export function MeetingMinutesPage({ ar }: { ar: boolean }) {
         </div>
         <p className="flow-platform-note">
           {ar
-            ? "مجاني للبدء على Windows (v0.1.5 عبر Microsoft Store) · تصدير بضغطة زر إلى Notion وSlack وJira · ربط Claude وChatGPT عبر MCP"
-            : "Free to start on Windows (v0.1.5 via Microsoft Store) · 1-click export to Notion, Slack & Jira · Claude & ChatGPT MCP"}
+            ? "مجاني للبدء على Windows (عبر Microsoft Store) · تصدير بضغطة زر إلى Notion وSlack وJira · ربط Claude وChatGPT عبر MCP"
+            : "Free to start on Windows (via Microsoft Store) · 1-click export to Notion, Slack & Jira · Claude & ChatGPT MCP"}
         </p>
         <MeetingMinutesStage ar={ar} />
       </section>
@@ -478,7 +478,7 @@ export function AndroidVoiceKeyboardPage({ ar }: { ar: boolean }) {
         },
         {
           q: "هل التطبيق متاح الآن على متجر Google Play؟",
-          a: "نسخة Android v0.1.5 موجودة حاليًا في مرحلة الاختبار المغلق (Closed Testing) على Google Play تمهيدًا للإطلاق العام. يمكنك التواصل معنا للانضمام لقائمة المختبرين الأوائل وتجربتها فورًا، بينما نسخة Windows متاحة للجميع الآن على Microsoft Store.",
+          a: "نسخة Android موجودة حاليًا في مرحلة الاختبار المغلق (Closed Testing) على Google Play تمهيدًا للإطلاق العام. يمكنك التواصل معنا للانضمام لقائمة المختبرين الأوائل وتجربتها فورًا، بينما نسخة Windows متاحة للجميع الآن على Microsoft Store.",
         },
         {
           q: "هل يفهم التطبيق رسائلي باللهجة العامية (السعودية، المصرية، اليمنية، الشامية)؟",
@@ -496,7 +496,7 @@ export function AndroidVoiceKeyboardPage({ ar }: { ar: boolean }) {
         },
         {
           q: "Is HIRZEXA Flow for Android live on Google Play?",
-          a: "Android v0.1.5 is currently in Google Play Closed Testing ahead of general availability. Contact us to join early access right away, while Windows v0.1.5 is publicly live on the Microsoft Store today.",
+          a: "Android is currently in Google Play Closed Testing ahead of general availability. Contact us to join early access right away, while Windows is publicly live on the Microsoft Store today.",
         },
         {
           q: "Does one Pro subscription cover both Windows and Android?",
@@ -520,8 +520,8 @@ export function AndroidVoiceKeyboardPage({ ar }: { ar: boolean }) {
       <section className="flow-hero flow-short-hero">
         <p className="flow-eyebrow">
           {ar
-            ? "أندرويد (v0.1.6 GOOGLE PLAY BETA) · رد صوتي بصوتك الشخصي بـ 40+ لغة"
-            : "ANDROID (v0.1.6 GOOGLE PLAY BETA) · PERSONAL VOICE REPLIES IN 40+ LANGUAGES"}
+            ? "أندرويد (GOOGLE PLAY BETA) · رد صوتي بصوتك الشخصي بـ 40+ لغة"
+            : "ANDROID (GOOGLE PLAY BETA) · PERSONAL VOICE REPLIES IN 40+ LANGUAGES"}
         </p>
         <h1>
           {ar ? "تكلّم بلغتك في واتساب،" : "Speak in your language,"}
@@ -540,13 +540,13 @@ export function AndroidVoiceKeyboardPage({ ar }: { ar: boolean }) {
           </FlowButton>
           <FlowButton href={loc("/contact?category=Android%20Beta")} secondary>
             <Smartphone size={16} />
-            {ar ? "اطلب دعوة تجربة أندرويد (v0.1.6)" : "Join Android v0.1.6 Beta"}
+            {ar ? "اطلب دعوة تجربة أندرويد (Beta)" : "Join Android Beta"}
           </FlowButton>
         </div>
         <p className="flow-platform-note">
           {ar
-            ? "Android v0.1.6 في الاختبار المغلق على Google Play · Windows متاح الآن للجميع على Microsoft Store"
-            : "Android v0.1.6 in Google Play Closed Testing · Windows available now on Microsoft Store"}
+            ? "تطبيق Android في الاختبار المغلق على Google Play · تطبيق Windows متاح الآن للجميع على Microsoft Store"
+            : "Android in Google Play Closed Testing · Windows available now on Microsoft Store"}
         </p>
         <WhatsAppTranslateStage ar={ar} />
       </section>
@@ -718,7 +718,7 @@ export function VoiceToTextDialectsPage({ ar }: { ar: boolean }) {
         },
         {
           criterion: "السرعة واختصارات التشغيل",
-          flow: "استجابة محلية فورية بأقل من 50ms عبر Ctrl + Win أو مفتاح واحد (Right Ctrl / Right Alt) مع وضع Hands-Free",
+          flow: "فتح محلي فوري للميكروفون عبر Ctrl + Win أو مفتاح واحد (Right Ctrl / Right Alt) مع وضع Hands-Free",
           builtin: "يتأخر في التقاط أول كلمتين ويحتاج تفعيلًا يدويًا داخل كل برنامج",
         },
         {
@@ -745,7 +745,7 @@ export function VoiceToTextDialectsPage({ ar }: { ar: boolean }) {
         },
         {
           criterion: "Instant Capture & Hotkeys",
-          flow: "<50ms local WASAPI mic activation via Hold-to-Talk (Ctrl+Win or single-key Right Ctrl / Right Alt) + Space Hands-Free",
+          flow: "Instant local WASAPI mic activation via Hold-to-Talk (Ctrl+Win or single-key Right Ctrl / Right Alt) + Space Hands-Free",
           builtin: "Noticeable startup lag that frequently clips your first words",
         },
         {
@@ -781,7 +781,7 @@ export function VoiceToTextDialectsPage({ ar }: { ar: boolean }) {
         },
         {
           q: "Why switch from Windows Dictation or Google Docs Voice Typing?",
-          a: "Built-in tools struggle with regional Arabic dialects, bilingual English terms, and startup lag. HIRZEXA Flow starts listening in <50ms, understands 6+ Arabic dialects plus 100+ languages, and polishes punctuation automatically.",
+          a: "Built-in tools struggle with regional Arabic dialects, bilingual English terms, and startup lag. HIRZEXA Flow starts listening right away, understands 6+ Arabic dialects plus 100+ languages, and polishes punctuation automatically.",
         },
         {
           q: "Are my dictated documents stored in the cloud?",
@@ -816,7 +816,7 @@ export function VoiceToTextDialectsPage({ ar }: { ar: boolean }) {
         <p className="flow-hero-copy">
           {ar
             ? "بديل ذكي وفوري للكتابة بالصوت في Microsoft Word وGoogle Docs: اضغط زرًا واحدًا وتحدث بالفصحى أو السعودي أو المصري أو الشامي أو اليمني ليُكتب كلامك فورًا بعلامات الترقيم الصحيحة ودون أخطاء."
-            : "A faster, dialect-aware upgrade to Windows Dictation, Microsoft Word Dictate, and Google Docs Voice Typing — <50ms instant capture across every Windows app with automatic punctuation and local privacy."}
+            : "A faster, dialect-aware upgrade to Windows Dictation, Microsoft Word Dictate, and Google Docs Voice Typing — instant capture across every Windows app with automatic punctuation and local privacy."}
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
@@ -982,7 +982,7 @@ export function StudentsLecturesPage({ ar }: { ar: boolean }) {
         {
           icon: Zap,
           title: "Draft Essays & Thesis Chapters 4× Faster by Voice",
-          body: "Use built-in <50ms voice dictation in Word or Google Docs plus a personal dictionary for domain-specific scientific and academic terminology.",
+          body: "Use built-in instant voice dictation in Word or Google Docs plus a personal dictionary for domain-specific scientific and academic terminology.",
         },
       ];
 

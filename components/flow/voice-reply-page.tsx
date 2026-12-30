@@ -310,7 +310,7 @@ export function VoiceReplyLandingPage({ ar }: { ar: boolean }) {
         },
         {
           q: "على أي أجهزة تتوفر ميزة الرد الصوتي بصوتك الشخصي؟",
-          a: "متوفرة اليوم في تطبيق HIRZEXA Flow لنظام Android (v0.1.6 في الاختبار المغلق على Google Play)، كما يتزامن حسابك نفسه مع تطبيق Windows الرسمي المتاح مجاناً على Microsoft Store.",
+          a: "متوفرة اليوم في تطبيق HIRZEXA Flow لنظام Android (في الاختبار المغلق على Google Play)، كما يتزامن حسابك نفسه مع تطبيق Windows الرسمي المتاح مجاناً على Microsoft Store.",
         },
       ]
     : [
@@ -336,7 +336,7 @@ export function VoiceReplyLandingPage({ ar }: { ar: boolean }) {
         },
         {
           q: "Which platforms support Translated Voice Replies today?",
-          a: "Translated Voice Replies with Personal Voice and Live Transcript Preview are live in HIRZEXA Flow for Android (v0.1.6 on Google Play Closed Beta), synced seamlessly with your HIRZEXA Flow Windows account on the Microsoft Store.",
+          a: "Translated Voice Replies with Personal Voice and Live Transcript Preview are live in HIRZEXA Flow for Android (Google Play Closed Beta), synced seamlessly with your HIRZEXA Flow Windows account on the Microsoft Store.",
         },
       ];
 
@@ -425,7 +425,7 @@ export function VoiceReplyLandingPage({ ar }: { ar: boolean }) {
         <div className="flow-seo-cta-row">
           <FlowButton href={loc("/contact?category=Android%20Beta")}>
             <Smartphone size={16} />
-            {ar ? "جرّب أندرويد v0.1.6 (Google Play Beta)" : "Get Android v0.1.6 (Google Play Beta)"}
+            {ar ? "جرّب أندرويد (Google Play Beta)" : "Get Android (Google Play Beta)"}
           </FlowButton>
           <WindowsDownloadButton ar={ar} />
         </div>

@@ -32,7 +32,7 @@ export const FLOW_PLANS = [
     monthlyUsd: 0,
     annualMonthlyUsd: 0,
     annualTotalUsd: 0,
-    en: "Instant <50ms AI dictation in Arabic & 100+ languages plus basic Notetaker — free forever.",
+    en: "Instant AI dictation in Arabic & 100+ languages plus basic Notetaker — free forever.",
     ar: "إملاء صوتي فوري بالعربية واللهجات وأكثر من ١٠٠ لغة مع تدوين اجتماعات أساسي — مجانًا للأبد.",
     quotaEn: "10 min/day · 120 min/mo · 3 file imports/mo · 5 Ask AI/day · 7-day MCP trial",
     quotaAr: "١٠ دقائق/يوم · ١٢٠ دقيقة/شهر · ٣ ملفات/شهر · ٥ أسئلة AI/يوم · تجربة MCP ٧ أيام",

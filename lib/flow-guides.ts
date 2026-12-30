@@ -253,7 +253,7 @@ export const FLOW_GUIDES: FlowGuide[] = [
       title: "كيف تكتب بالصوت في Microsoft Word وOutlook باللهجة السعودية والمصرية؟",
       seoTitle: "الكتابة بالصوت في Word وOutlook باللهجة السعودية والمصرية بدون أخطاء | HIRZEXA Flow",
       description:
-        "تغلّب على أخطاء الكتابة بالصوت المدمجة في الوورد وويندوز: خطوات الإملاء الصوتي الفوري (<50ms) باللهجات العربية وعلامات الترقيم داخل Word وOutlook وWhatsApp Web.",
+        "تغلّب على أخطاء الكتابة بالصوت المدمجة في الوورد وويندوز: خطوات الإملاء الصوتي الفوري باللهجات العربية وعلامات الترقيم داخل Word وOutlook وWhatsApp Web.",
       readTime: "3 دقائق قراءة",
       intro:
         "إذا جربت الكتابة بالصوت المدمجة في ويندوز أو Microsoft Word، ستلاحظ أنها تتطلب نطقًا بطيئًا بالفصحى وتفشل فورًا مع اللهجة اليومية أو الكلمات الإنجليزية. إليك كيف تكتب أسرع بـ 4 مرات بصوتك الطبيعي.",
@@ -269,7 +269,7 @@ export const FLOW_GUIDES: FlowGuide[] = [
         },
         {
           title: "3. ضع المؤشر داخل Word أو Outlook وتكلّم بطبيعتك",
-          body: "يفتح الميكروفون محليًا بأقل من 50 مللي ثانية حتى لا تضيع أول كلمة. ارفع يدك ليظهر النص فورًا منسّقًا بعلامات الترقيم الصحيحة.",
+          body: "يفتح الميكروفون محليًا فورًا حتى لا تضيع أول كلمة. ارفع يدك ليظهر النص فورًا منسّقًا بعلامات الترقيم الصحيحة.",
         },
         {
           title: "4. فعّل «الأساليب حسب التطبيق» (Per-App Styles)",
@@ -300,7 +300,7 @@ export const FLOW_GUIDES: FlowGuide[] = [
       title: "How to Voice Type in Microsoft Word & Outlook Across Arabic Dialects",
       seoTitle: "Voice Typing in Microsoft Word & Outlook (Arabic Dialects & English) | HIRZEXA Flow",
       description:
-        "Fix built-in Windows and Word dictation errors: dictate at <50ms speed in Saudi, Egyptian, Levantine Arabic & English inside Word, Outlook, and Chrome.",
+        "Fix built-in Windows and Word dictation errors: dictate instantly in Saudi, Egyptian, Levantine Arabic & English inside Word, Outlook, and Chrome.",
       readTime: "3 min read",
       intro:
         "Built-in Word Dictate and Windows Voice Typing often clip your opening words and break on regional Arabic dialects or mixed English terms. Here is how to dictate cleanly everywhere on Windows.",
@@ -316,7 +316,7 @@ export const FLOW_GUIDES: FlowGuide[] = [
         },
         {
           title: "3. Click Inside Word, Outlook, or Chrome & Speak",
-          body: "Local WASAPI capture starts in under 50ms. Release the key and polished, punctuated text lands straight at your cursor.",
+          body: "Local WASAPI capture starts immediately so your first word is never clipped. Release the key and polished, punctuated text lands straight at your cursor.",
         },
         {
           title: "4. Set Per-App Writing Styles",
@@ -385,7 +385,7 @@ export const FLOW_GUIDES: FlowGuide[] = [
         },
         {
           q: "كيف أحصل على نسخة أندرويد الآن؟",
-          a: "النسخة v0.1.5 في الاختبار المغلق حاليًا على Google Play؛ تواصل معنا من صفحة أندرويد لإرسال دعوة التجربة المباشرة.",
+          a: "تطبيق أندرويد في الاختبار المغلق حاليًا على Google Play؛ تواصل معنا من صفحة أندرويد لإرسال دعوة التجربة المباشرة.",
         },
       ],
       keywords: [
@@ -553,7 +553,7 @@ export const FLOW_GUIDES: FlowGuide[] = [
       description:
         "تعلّم كيف تتحدث بلغتك الطبيعية مع كتابة مباشرة (Live) وترسل رسالة صوتية مترجمة بنفس نبرة صوتك الحقيقية إلى التركية أو الإنجليزية أو الإيطالية أو الإسبانية أو أي من 40+ لغة داخل واتساب.",
       intro:
-        "بدل إرسال نص مترجم بارد أو صوت آلي غريب، يتيح لك HIRZEXA Flow على أندرويد (v0.1.6) التحدث بلغتك الأم وإرسال رسالة صوتية مترجمة بصوتك الحقيقي إلى أكثر من 40 لغة — مع معاينة كاملة قبل المشاركة.",
+        "بدل إرسال نص مترجم بارد أو صوت آلي غريب، يتيح لك HIRZEXA Flow على أندرويد التحدث بلغتك الأم وإرسال رسالة صوتية مترجمة بصوتك الحقيقي إلى أكثر من 40 لغة — مع معاينة كاملة قبل المشاركة.",
       stepsHeading: "الخطوات العملية (أقل من دقيقة)",
       steps: [
         {
@@ -605,7 +605,7 @@ export const FLOW_GUIDES: FlowGuide[] = [
       description:
         "Speak naturally in any language with live captions and send a translated WhatsApp voice note in your own real voice across 40+ languages — English, Spanish, Italian, Turkish, French, German, Arabic & more.",
       intro:
-        "Instead of copying text into a translator or sending robotic TTS audio, HIRZEXA Flow for Android (v0.1.6) lets you speak in your native language and send a translated OGG/Opus voice message that genuinely sounds like you across 40+ global languages.",
+        "Instead of copying text into a translator or sending robotic TTS audio, HIRZEXA Flow for Android lets you speak in your native language and send a translated OGG/Opus voice message that genuinely sounds like you across 40+ global languages.",
       stepsHeading: "Step-by-Step Walkthrough",
       steps: [
         {

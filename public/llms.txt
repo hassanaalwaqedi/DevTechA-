@@ -1,13 +1,13 @@
 # HIRZEXA
 
-> HIRZEXA is an AI and Software Engineering company building HIRZEXA Flow — an international and Arabic-first AI voice productivity platform for Windows and Android combining <50ms dictation, bot-free AI Meeting Notetaker, Vibe Coding, read-only Knowledge MCP, and Personal Voice Translated Replies in 40+ languages.
+> HIRZEXA is an AI and Software Engineering company building HIRZEXA Flow — an international and Arabic-first AI voice productivity platform for Windows and Android combining instant Hold-to-Talk dictation, bot-free AI Meeting Notetaker, Vibe Coding, read-only Knowledge MCP, and Personal Voice Translated Replies in 40+ languages.
 
 HIRZEXA Flow converts natural speech — across English, Arabic (MSA + Saudi/Gulf, Egyptian, Levantine, Yemeni dialects), Turkish, Spanish, Italian, French, German, and 100+ languages — into finished work on Windows and Android. On Android, its floating bubble over WhatsApp and Telegram translates incoming voice notes and lets users send translated voice replies **in their own personal voice across 40+ global languages** with live real-time captions.
 
 ## Core Product Pages
-- [HIRZEXA Flow — Voice Dictation & Overview](https://hirzexa.com/): System-wide <50ms AI voice dictation for Windows with multilingual & Arabic dialect refinement plus interactive 45s/1:25 product films.
+- [HIRZEXA Flow — Voice Dictation & Overview](https://hirzexa.com/): System-wide instant AI voice dictation for Windows with multilingual & Arabic dialect refinement plus interactive 45s/1:25 product films.
 - [Personal Voice Translated Replies (40+ Languages)](https://hirzexa.com/voice-reply): Speak in any of 70+ languages with live captions and send translated WhatsApp voice notes in your own real voice across 40+ global languages (English, Italian, Spanish, Turkish, French, German, Arabic & more).
-- [HIRZEXA Flow for Android & WhatsApp](https://hirzexa.com/android): Floating AI voice bubble over WhatsApp, Telegram & Slack for incoming voice-note translation, Personal Voice replies, dictation, and synced meetings (v0.1.6 Google Play Beta).
+- [HIRZEXA Flow for Android & WhatsApp](https://hirzexa.com/android): Floating AI voice bubble over WhatsApp, Telegram & Slack for incoming voice-note translation, Personal Voice replies, dictation, and synced meetings (Google Play Beta).
 - [HIRZEXA Flow — Bot-Free AI Meeting Notetaker](https://hirzexa.com/notetaker): Capture Zoom, Google Meet, Microsoft Teams & in-person meetings natively on Windows without adding a bot — structured summaries, action items, Ask AI with timestamps, and 8 workspace connectors.
 - [Vibe Coding & Read-Only Knowledge MCP](https://hirzexa.com/vibe-coding-mcp): Voice coding with @file mentions in Cursor, VS Code, Windsurf & JetBrains, plus OAuth 2.1 read-only Knowledge MCP (`https://mcp.hirzexa.com/mcp`) for ChatGPT, Claude & Cursor.
 - [All Features](https://hirzexa.com/features) | [Changelog](https://hirzexa.com/changelog) | [Download for Windows](https://hirzexa.com/download) | [Plans & Pricing](https://hirzexa.com/pricing) | [For Teams](https://hirzexa.com/business)

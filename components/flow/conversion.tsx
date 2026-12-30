@@ -47,7 +47,7 @@ export function DownloadPage({ ar }: { ar: boolean }) {
           <div className="flow-platforms">
             {[
               { name: "Windows", statusEn: "Available Now · Microsoft Store", statusAr: "متاح الآن · Microsoft Store" },
-              { name: "Android", statusEn: "Google Play Beta · v0.1.6 (40+ Lang Voice Reply)", statusAr: "أندرويد Beta · v0.1.6 (رد صوتي بصوتك بـ 40+ لغة)" },
+              { name: "Android", statusEn: "Google Play Beta (40+ Lang Voice Reply)", statusAr: "أندرويد Beta (رد صوتي بصوتك بـ 40+ لغة)" },
               { name: "macOS", statusEn: "Planned", statusAr: "مخطط قريبًا" },
               { name: "iOS", statusEn: "Planned", statusAr: "مخطط قريبًا" },
             ].map(({ name, statusEn, statusAr }) => (
@@ -76,8 +76,8 @@ export function DownloadPage({ ar }: { ar: boolean }) {
           <div className="flow-interest-form">
             <p className="flow-eyebrow" style={{ margin: 0 }}>
               {ar
-                ? `إصدار رسمي · v${FLOW_WINDOWS_RELEASE.version} · MICROSOFT STORE`
-                : `OFFICIAL RELEASE · v${FLOW_WINDOWS_RELEASE.version} · MICROSOFT STORE`}
+                ? "إصدار رسمي · MICROSOFT STORE"
+                : "OFFICIAL RELEASE · MICROSOFT STORE"}
             </p>
             <h2 style={{ marginTop: 10 }}>
               {ar ? "حمّل لويندوز." : "Download for Windows."}
@@ -196,20 +196,20 @@ export function DownloadPage({ ar }: { ar: boolean }) {
         <div className="flow-seo-grid flow-seo-grid-2">
           {(ar
             ? [
-                ["متاح الآن", "إملاء صوتي فوري بأقل من 50ms (Hold-to-Talk)", "اضغط مع الاستمرار على Ctrl + Win أو مفتاح واحد مثل Right Ctrl أو Right Alt ليفتح الميكروفون محليًا فورًا دون أي تأخير، مع وضع Hands-Free بضغط Space."],
+                ["متاح الآن", "إملاء صوتي فوري (Hold-to-Talk)", "اضغط مع الاستمرار على Ctrl + Win أو مفتاح واحد مثل Right Ctrl أو Right Alt ليفتح الميكروفون محليًا فورًا دون أي تأخير، مع وضع Hands-Free بضغط Space."],
                 ["متاح الآن", "العربية والفصحى واللهجات + 100 لغة والمزج بالإنجليزية", "يفهم الفصحى والسعودية والخليجية والمصرية والشامية واليمنية، ويُزيل التردد ويضبط الترقيم والنبرة مع سجل إملاء محلي مشفر بـ Windows DPAPI لا يُرفع للسحابة."],
                 ["متاح الآن", "تدوين وتلخيص اجتماعات بدون بوت (Bot-Free AI Notetaker)", "يعمل مع Zoom وGoogle Meet وMicrosoft Teams والاجتماعات الحضورية بالتقاط الميكروفون وصوت النظام دون إدخال بوت، مع ملخصات وقرارات ومهام وتسمية المتحدثين وحل تداخل الاجتماعات."],
                 ["متاح الآن", "اسأل الذكاء الاصطناعي (Ask AI) + استيراد الملفات", "اسأل عبر اجتماعاتك مع إجابات مدعومة بالتوقيت الزمني (Timestamps)، واستورد ملفات PDF وDOCX وMD وTXT مباشرة إلى مساحة عملك."],
                 ["متاح الآن", "8 تكاملات عمل + Vibe Coding + Knowledge MCP", "تصدير بضغطة زر وتكاملات مع Google Calendar وOutlook وTeams وOneDrive وNotion وSlack وJira وGitHub وZoom، مع Vibe Coding (@file ورموز الكود) وربط اجتماعاتك بـ ChatGPT وClaude وCursor عبر OAuth 2.1 MCP."],
-                ["سجل الإصدارات", `الإصدار الحالي v${FLOW_WINDOWS_RELEASE.version}`, "يتضمن محرك الإملاء الفوري (<50ms)، اختصار Right Ctrl / Left Ctrl، باقات Pro وTeam عبر Polar.sh، تجربة فريق مجانية 7 أيام (حتى 5 مقاعد)، وبوابة إدارة الفرق على الويب وتحديثات Microsoft Store التلقائية."],
+                ["سجل الإصدارات", "الإصدار الحالي على Microsoft Store", "يتضمن محرك الإملاء الفوري، اختصار Right Ctrl / Left Ctrl، باقات Pro وTeam عبر Polar.sh، تجربة فريق مجانية 7 أيام (حتى 5 مقاعد)، وبوابة إدارة الفرق على الويب وتحديثات Microsoft Store التلقائية."],
               ]
             : [
-                ["Available Now", "Instant <50ms Hold-to-Talk Voice Dictation", "Hold Ctrl + Win or a single key (Right Ctrl, Left Ctrl, or Right Alt) for instant local WASAPI mic capture with zero wait, plus one-tap Space for Hands-Free mode."],
+                ["Available Now", "Instant Hold-to-Talk Voice Dictation", "Hold Ctrl + Win or a single key (Right Ctrl, Left Ctrl, or Right Alt) for instant local WASAPI mic capture with zero wait, plus one-tap Space for Hands-Free mode."],
                 ["Available Now", "Arabic Dialects, 100+ Languages & Zero-Cloud Dictation History", "Recognizes MSA, Saudi/Gulf, Egyptian, Levantine, Yemeni, English & mixed technical speech — with AI cleanup and local Windows DPAPI-encrypted dictation history that never touches our cloud."],
                 ["Available Now", "Bot-Free AI Meeting Notetaker (Zoom, Meet & Teams)", "Captures microphone + system audio at the OS level with zero awkward bots joining your calls. Generates transcripts, structured summaries, decisions, action items, speaker names & overlapping meeting resolution."],
                 ["Available Now", "Ask AI with Timestamp Citations & File Imports", "Query your meetings with timestamp-linked answers and import PDF (up to 120 pages on Pro), DOCX, Markdown, and TXT documents directly into your workspace."],
                 ["Available Now", "8 Workspace Connectors, Vibe Coding & Knowledge MCP", "Connect calendars and 1-click export across Google Calendar, Outlook, Teams, OneDrive, Notion, Slack, Jira, GitHub & Zoom — plus @file Vibe Coding and read-only OAuth 2.1 MCP for ChatGPT, Claude & Cursor."],
-                ["Release Log", `Current Release v${FLOW_WINDOWS_RELEASE.version}`, "Ships instant <50ms dictation, single-key shortcuts, live Pro & Team billing via Polar.sh, a 7-day Team free trial (up to 5 seats), Web Admin Portal, and automatic Microsoft Store updates."],
+                ["Release Log", "Current Microsoft Store Release", "Ships instant Hold-to-Talk dictation, single-key shortcuts, live Pro & Team billing via Polar.sh, a 7-day Team free trial (up to 5 seats), Web Admin Portal, and automatic Microsoft Store updates."],
               ]
           ).map(([statusLabel, title, desc]) => (
             <article key={title} className="flow-seo-card">
@@ -486,7 +486,7 @@ export function PricingPage({ ar }: { ar: boolean }) {
                 ? [
                     ["الدقائق الصوتية اليومية", "10 دقائق/يوم", "180 دقيقة/يوم", "180 دقيقة/مقعد/يوم"],
                     ["الدقائق الصوتية الشهرية", "120 دقيقة/شهر", "1,200 دقيقة/شهر (~20 ساعة)", "1,200 دقيقة/مقعد/شهر"],
-                    ["الإملاء الفوري (<50ms) · Ctrl+Win أو Right Ctrl", "مشمول (100+ لغة ولهجات)", "مشمول (أولوية معالجة)", "مشمول (أولوية معالجة)"],
+                    ["الإملاء الفوري · Ctrl+Win أو Right Ctrl", "مشمول (100+ لغة ولهجات)", "مشمول (أولوية معالجة)", "مشمول (أولوية معالجة)"],
                     ["تدوين الاجتماعات بدون بوت (Zoom / Meet / Teams)", "أساسي (ضمن الحصة)", "حتى ساعتين/اجتماع + تسمية المتحدثين", "كامل + مساحة فريق مشتركة"],
                     ["اسأل الذكاء الاصطناعي (Ask AI بالتوقيت الزمني)", "5 أسئلة / يوم", "غير محدود", "غير محدود"],
                     ["استيراد الملفات (PDF / DOCX / MD / TXT)", "3 ملفات/شهر (PDF حتى 20 صفحة)", "غير محدود (PDF حتى 120 صفحة)", "غير محدود"],
@@ -500,7 +500,7 @@ export function PricingPage({ ar }: { ar: boolean }) {
                 : [
                     ["Daily voice audio allowance", "10 min / day", "180 min / day", "180 min / seat / day"],
                     ["Monthly voice audio allowance", "120 min / month", "1,200 min / month (~20 hrs)", "1,200 min / seat / month"],
-                    ["Instant <50ms Dictation (Ctrl+Win / Right Ctrl)", "Included (Arabic + 100+ languages)", "Included (Priority)", "Included (Priority)"],
+                    ["Instant Dictation (Ctrl+Win / Right Ctrl)", "Included (Arabic + 100+ languages)", "Included (Priority)", "Included (Priority)"],
                     ["Bot-Free AI Meeting Notetaker (Zoom / Meet / Teams)", "Basic (within quota)", "Up to 2 hrs/meeting + speaker naming", "Full + shared team workspace"],
                     ["Ask AI across meetings (with timestamp citations)", "5 questions / day", "Unlimited", "Unlimited"],
                     ["Document imports (PDF / DOCX / MD / TXT)", "3 files/mo (up to 20-page PDF)", "Unlimited (up to 120-page PDF)", "Unlimited"],

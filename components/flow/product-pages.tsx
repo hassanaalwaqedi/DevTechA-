@@ -19,7 +19,6 @@ import {
   Zap,
 } from "lucide-react";
 import { FLOW_LEGAL } from "@/lib/flow-legal-config";
-import { FLOW_WINDOWS_RELEASE } from "@/lib/flow-config";
 import { canonicalUrlFor } from "@/lib/flow-metadata";
 import type { LegalDocument } from "@/lib/flow-legal-content";
 import { LegalLayout } from "./legal";
@@ -38,7 +37,7 @@ export function FeaturesPage({ ar }: { ar: boolean }) {
           items: [
             {
               icon: Zap,
-              title: "استجابة فورية بأقل من 50ms (Hold-to-Talk & Hands-Free)",
+              title: "إملاء صوتي فوري (Hold-to-Talk & Hands-Free)",
               body: "يفتح الميكروفون محليًا عبر WASAPI في أجزاء من الثانية بالتوازي مع البث السحابي حتى لا تضيع أول كلمة. اختر Ctrl + Win أو مفتاحًا واحدًا سريعًا (Right Ctrl / Left Ctrl / Right Alt) مع وضع Hands-Free بضغط Space.",
             },
             {
@@ -143,7 +142,7 @@ export function FeaturesPage({ ar }: { ar: boolean }) {
           items: [
             {
               icon: Zap,
-              title: "Instant <50ms Hold-to-Talk & Hands-Free Mode",
+              title: "Instant Hold-to-Talk & Hands-Free Mode",
               body: "Opens your local WASAPI microphone instantly in parallel with cloud streaming so your first syllable is never clipped. Hold Ctrl + Win or a single key (Right Ctrl, Left Ctrl, or Right Alt), or tap Space to lock Hands-Free.",
             },
             {
@@ -267,7 +266,7 @@ export function FeaturesPage({ ar }: { ar: boolean }) {
 
       <section className="flow-hero flow-short-hero">
         <p className="flow-eyebrow">
-          {ar ? `جميع ميزات HIRZEXA FLOW · الإصدار v${FLOW_WINDOWS_RELEASE.version}` : `COMPLETE FEATURE SUITE · HIRZEXA FLOW v${FLOW_WINDOWS_RELEASE.version}`}
+          {ar ? "جميع ميزات HIRZEXA FLOW لويندوز" : "COMPLETE FEATURE SUITE · HIRZEXA FLOW"}
         </p>
         <h1>
           {ar ? "كل ما تحتاجه" : "Everything you need"}
@@ -276,8 +275,8 @@ export function FeaturesPage({ ar }: { ar: boolean }) {
         </h1>
         <p className="flow-hero-copy">
           {ar
-            ? "استعرض المنظومة الكاملة داخل هيرزيكسا فلو: الإملاء الفوري (<50ms)، AI Transforms، القاموس والاختصارات، تدوين الاجتماعات بدون بوت، 8 تكاملات عمل، Vibe Coding، Knowledge MCP، وبوابة إدارة الفرق."
-            : "Explore every capability shipped inside HIRZEXA Flow: instant <50ms dictation, AI Transforms, Dictionary, Snippets, Styles, Bot-Free Notetaker, 8 connectors, Vibe Coding, Knowledge MCP, and Team Admin Portal."}
+            ? "استعرض المنظومة الكاملة داخل هيرزيكسا فلو: الإملاء الفوري، AI Transforms، القاموس والاختصارات، تدوين الاجتماعات بدون بوت، 8 تكاملات عمل، Vibe Coding، Knowledge MCP، وبوابة إدارة الفرق."
+            : "Explore every capability shipped inside HIRZEXA Flow: instant Hold-to-Talk dictation, AI Transforms, Dictionary, Snippets, Styles, Bot-Free Notetaker, 8 connectors, Vibe Coding, Knowledge MCP, and Team Admin Portal."}
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />
@@ -354,7 +353,7 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
   const releases = ar
     ? [
         {
-          version: "v0.1.6 (Android)",
+          version: "Android Beta",
           badge: "أحدث إصدار · أندرويد (Google Play Beta)",
           date: "ديسمبر 2026",
           title: "الرد الصوتي المترجم بصوتك الشخصي (40+ لغة) والكتابة المباشرة (Live)",
@@ -368,14 +367,14 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
           ],
         },
         {
-          version: "v0.1.4",
+          version: "Windows Release",
           badge: "أحدث إصدار · متاح الآن",
           date: "ديسمبر 2026",
-          title: "الإملاء الفوري (<50ms)، اختصار Right Ctrl، الفوترة الحية، والإشعارات الذكية",
+          title: "الإملاء الفوري، اختصار Right Ctrl، الفوترة الحية، والإشعارات الذكية",
           summary:
             "قفزة كبيرة في سرعة الاستجابة وتجربة الباقات والفرق، مع إعادة هندسة مسار التقاط الصوت على Windows وإطلاق نظام الإشعارات الذكي داخل التطبيق.",
           highlights: [
-            "التقاط صوتي محلي فوري عبر WASAPI بأقل من 50 مللي ثانية مع ربط سحابي متوازٍ وتقليص زمن بدء الخادم عبر الاستعلامات المتوازية.",
+            "التقاط صوتي محلي فوري عبر WASAPI مع ربط سحابي متوازٍ وتقليص زمن بدء الخادم عبر الاستعلامات المتوازية.",
             "اختصارات إملاء بمفتاح واحد سريع (Right Ctrl وLeft Ctrl مع مهلة ذكية لحماية Ctrl+C/V وRight Alt) إضافةً إلى Ctrl + Win الافتراضي وحارس ضد تعليق المفاتيح.",
             "تصميم جديد وانسيابي لشاشة الباقات والفوترة داخل التطبيق مع تفعيل الدفع الحي لباقتي Pro وTeam عبر Polar.sh وتجربة Team مجانية لمدة 7 أيام (حتى 5 مقاعد).",
             "نظام إشعارات داخل التطبيق (جرس، بطاقات Toast، نوافذ Modal) مع قائمة انتظار «عدم الإزعاج» التي تصمت تلقائيًا أثناء الإملاء أو تسجيل الاجتماع أو تفعيل Focus Assist في Windows.",
@@ -383,7 +382,7 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
           ],
         },
         {
-          version: "v0.1.2",
+          version: "Notetaker & MCP",
           badge: "إصدار Microsoft Store الأول",
           date: "نوفمبر 2026",
           title: "الإطلاق الرسمي على Microsoft Store و AI Meeting Notetaker",
@@ -397,7 +396,7 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
           ],
         },
         {
-          version: "v0.1.0",
+          version: "Initial Store Release",
           badge: "النسخة التأسيسية",
           date: "أكتوبر 2026",
           title: "نواة الإملاء الصوتي العربي باللهجات لنظام Windows",
@@ -412,7 +411,7 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
       ]
     : [
         {
-          version: "v0.1.6 (Android)",
+          version: "Android Beta",
           badge: "Latest Android Release · Google Play Beta",
           date: "December 2026",
           title: "Translated Voice Replies in Your Own Voice (40+ Languages) & Live Captions",
@@ -426,14 +425,14 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
           ],
         },
         {
-          version: "v0.1.4",
+          version: "Windows Release",
           badge: "Latest Release · Live Now",
           date: "December 2026",
-          title: "Instant <50ms Dictation, Single-Key Right Ctrl, Live Billing & Smart Notifications",
+          title: "Instant Dictation, Single-Key Right Ctrl, Live Billing & Smart Notifications",
           summary:
             "Major leap in dictation responsiveness, billing & team plans, workspace connectors, Knowledge MCP, and a do-not-interrupt in-app notification system.",
           highlights: [
-            "Instant <50ms local WASAPI microphone capture with parallel cloud streaming and parallelized backend context lookups so your very first word is never clipped.",
+            "Instant local WASAPI microphone capture with parallel cloud streaming and parallelized backend context lookups so your very first word is never clipped.",
             "Single-key dictation shortcuts (Right Ctrl, Right Alt, and Left Ctrl with shortcut/mouse grace guard) alongside Ctrl + Win Hold-to-Talk, Space Hands-Free, and a 150ms stuck-key watchdog.",
             "Refreshed Plans & Billing experience with live Polar.sh checkout for Pro ($7/mo annual) and Team ($12/seat/mo annual) plus a 7-day free Team trial (up to 5 seats).",
             "In-app notification center (Bell panel, Toast, Modal) with a Do-Not-Interrupt queue that automatically stays silent during active dictation, meeting recording, or Windows Focus Assist.",
@@ -441,7 +440,7 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
           ],
         },
         {
-          version: "v0.1.2",
+          version: "Notetaker & MCP",
           badge: "Official Microsoft Store Launch",
           date: "November 2026",
           title: "Official Microsoft Store Release & Bot-Free AI Meeting Notetaker",
@@ -455,7 +454,7 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
           ],
         },
         {
-          version: "v0.1.0",
+          version: "Initial Store Release",
           badge: "Foundation Release",
           date: "October 2026",
           title: "Arabic-First Multilingual AI Voice Dictation for Windows",
@@ -508,7 +507,7 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
             : "Every release, speed breakthrough, and feature milestone shipped in HIRZEXA Flow for Windows, AI Notetaker, and Teams."}
         </p>
         <div className="flow-seo-cta-row">
-          <WindowsDownloadButton ar={ar} label={ar ? `تنزيل أحدث إصدار v${FLOW_WINDOWS_RELEASE.version}` : `Download Latest v${FLOW_WINDOWS_RELEASE.version}`} />
+          <WindowsDownloadButton ar={ar} label={ar ? "تنزيل لويندوز عبر Microsoft Store" : "Download for Windows on Microsoft Store"} />
           <FlowButton href={loc("/features")} secondary>
             {ar ? "استعرض جميع الميزات" : "Explore All Features"}
           </FlowButton>

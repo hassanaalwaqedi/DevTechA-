@@ -99,7 +99,7 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
     ? [
         {
           feature: "سرعة التقاط الصوت واختصارات التشغيل",
-          hirzexa: "فتح محلي فوري للميكروفون بأقل من 50ms عبر Ctrl + Win أو مفتاح واحد (Right Ctrl / Left Ctrl / Right Alt) مع وضع Hands-Free بضغط Space",
+          hirzexa: "فتح محلي فوري للميكروفون عبر Ctrl + Win أو مفتاح واحد (Right Ctrl / Left Ctrl / Right Alt) مع وضع Hands-Free بضغط Space",
           wispr: "إملاء فوري باختصارات سطح المكتب",
         },
         {
@@ -129,14 +129,14 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
         },
         {
           feature: "تغطية المنصات الحالية",
-          hirzexa: "متاح اليوم على Windows (v0.1.4 عبر Microsoft Store) · Android قيد التطوير · macOS وiOS ضمن الخارطة",
+          hirzexa: "متاح اليوم على Windows (عبر Microsoft Store) · Android في الاختبار المغلق · macOS وiOS ضمن الخارطة",
           wispr: "متاح على macOS وWindows وiOS",
         },
       ]
     : [
         {
           feature: "Mic Response Speed & Shortcuts",
-          hirzexa: "Instant <50ms local WASAPI mic capture via Hold-to-Talk (Ctrl+Win or single-key Right Ctrl / Left Ctrl / Right Alt) + Space Hands-Free",
+          hirzexa: "Instant local WASAPI mic capture via Hold-to-Talk (Ctrl+Win or single-key Right Ctrl / Left Ctrl / Right Alt) + Space Hands-Free",
           wispr: "Fast desktop push-to-talk dictation",
         },
         {
@@ -166,7 +166,7 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
         },
         {
           feature: "Platform Availability (Transparent Roadmap)",
-          hirzexa: "Available now on Windows (v0.1.4 via Microsoft Store); Android in development; macOS & iOS planned",
+          hirzexa: "Available now on Windows (via Microsoft Store); Android in closed testing; macOS & iOS planned",
           wispr: "Available on macOS, Windows, and iOS",
         },
       ];
@@ -907,8 +907,8 @@ export function ArabicMeetingNotetakerPage({ ar }: { ar: boolean }) {
         </div>
         <p className="flow-platform-note">
           {ar
-            ? "متاح مجانًا على Microsoft Store (الإصدار v0.1.4) · Pro بـ 7$/شهر سنويًا · تجربة Team مجانية 7 أيام"
-            : "Free on Microsoft Store (v0.1.4) · Pro $7/mo annual · 7-day free Team trial"}
+            ? "متاح مجانًا على Microsoft Store · Pro بـ 7$/شهر سنويًا · تجربة Team مجانية 7 أيام"
+            : "Free on Microsoft Store · Pro $7/mo annual · 7-day free Team trial"}
         </p>
         <ConnectorsMarquee ar={ar} compact />
       </section>
@@ -1018,7 +1018,7 @@ export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
           granola: "نعم — بدون بوت (لكن تركيزه الأساسي على macOS)",
         },
         {
-          feature: "إملاء صوتي فوري (<50ms) و Vibe Coding مدمج",
+          feature: "إملاء صوتي فوري و Vibe Coding مدمج",
           hirzexa: "مدمج بالكامل في نفس التطبيق (Ctrl+Win / Right Ctrl + @file في Cursor وVS Code)",
           fireflies: "غير متوفر",
           otter: "غير متوفر",
@@ -1062,7 +1062,7 @@ export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
           granola: "Bot-free (primarily macOS-first)",
         },
         {
-          feature: "Built-In <50ms AI Dictation & Vibe Coding",
+          feature: "Built-In Instant AI Dictation & Vibe Coding",
           hirzexa: "Included natively in the same app (Ctrl+Win / Right Ctrl + @file IDE coding)",
           fireflies: "Not included",
           otter: "Not included",
@@ -1109,7 +1109,7 @@ export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
     : [
         {
           q: "What is the best Arabic & Windows alternative to Fireflies.ai, Otter.ai, and Read.ai?",
-          a: "HIRZEXA Flow combines bot-free Zoom/Meet/Teams transcription tuned for Arabic dialects and English code-switching, timestamped Ask AI, instant <50ms dictation, 8 connectors, and Knowledge MCP — starting free and $7/mo annually for Pro.",
+          a: "HIRZEXA Flow combines bot-free Zoom/Meet/Teams transcription tuned for Arabic dialects and English code-switching, timestamped Ask AI, instant Hold-to-Talk dictation, 8 connectors, and Knowledge MCP — starting free and $7/mo annually for Pro.",
         },
         {
           q: "When might another tool like Granola be a better fit today?",
@@ -1211,7 +1211,7 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
         {
           icon: Terminal,
           title: "Vibe Coding: اكتب الكود والمطالبات بصوتك في Cursor وVS Code",
-          body: "اضغط مع الاستمرار على Right Ctrl أو Ctrl + Win وتحدث بالعربية أو الإنجليزية أو كليهما ليملي عليك فلو مطالبات دقيقة داخل Cursor وVS Code وWindsurf وJetBrains وTerminal بأقل من 50ms.",
+          body: "اضغط مع الاستمرار على Right Ctrl أو Ctrl + Win وتحدث بالعربية أو الإنجليزية أو كليهما ليملي عليك فلو مطالبات دقيقة داخل Cursor وVS Code وWindsurf وJetBrains وTerminal فورًا.",
         },
         {
           icon: Code2,
@@ -1233,7 +1233,7 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
         {
           icon: Terminal,
           title: "Vibe Coding: Dictate Prompts & Specs in Cursor & VS Code",
-          body: "Hold Right Ctrl or Ctrl + Win and speak naturally in English, Arabic, or mixed speech inside Cursor, VS Code, Windsurf, JetBrains & Windows Terminal with <50ms instant mic capture.",
+          body: "Hold Right Ctrl or Ctrl + Win and speak naturally in English, Arabic, or mixed speech inside Cursor, VS Code, Windsurf, JetBrains & Windows Terminal with instant local mic capture.",
         },
         {
           icon: Code2,
@@ -1308,7 +1308,7 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
         },
         {
           q: "Which IDEs and terminals work with Vibe Coding?",
-          a: "Vibe Coding works natively on Windows across Cursor, VS Code, Windsurf, JetBrains IDEs, and Windows Terminal — triggered in <50ms with Right Ctrl or Ctrl + Win.",
+          a: "Vibe Coding works natively on Windows across Cursor, VS Code, Windsurf, JetBrains IDEs, and Windows Terminal — triggered instantly with Right Ctrl or Ctrl + Win.",
         },
         {
           q: "Can ChatGPT or Claude edit or delete my meetings over MCP?",
@@ -1336,8 +1336,8 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
         </h1>
         <p className="flow-hero-copy">
           {ar
-            ? "اكتب مطالبات البرمجة بصوتك داخل Cursor وVS Code مع @file ورموز المشروع بأقل من 50ms، واربط ملخصات وقرارات اجتماعاتك مباشرة مع ChatGPT وClaude وCursor عبر Knowledge MCP."
-            : "Speak engineering prompts with @file mentions and live code symbols inside Cursor & VS Code in <50ms, and give ChatGPT, Claude & Cursor read-only access to your meeting decisions via Knowledge MCP."}
+            ? "اكتب مطالبات البرمجة بصوتك داخل Cursor وVS Code مع @file ورموز المشروع فورًا، واربط ملخصات وقرارات اجتماعاتك مباشرة مع ChatGPT وClaude وCursor عبر Knowledge MCP."
+            : "Speak engineering prompts with @file mentions and live code symbols inside Cursor & VS Code instantly, and give ChatGPT, Claude & Cursor read-only access to your meeting decisions via Knowledge MCP."}
         </p>
         <div className="flow-seo-cta-row">
           <WindowsDownloadButton ar={ar} />

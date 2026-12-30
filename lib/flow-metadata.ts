@@ -16,8 +16,8 @@ const titles: Record<string, [string, string]> = {
     "جميع ميزات هيرزيكسا فلو — الإملاء الفوري، الرد الصوتي بصوتك (40+ لغة)، تدوين الاجتماعات وMCP | HIRZEXA Flow",
   ],
   "/changelog": [
-    "Changelog & Release Notes (v0.1.6 Android · v0.1.5 Windows) — What’s New in HIRZEXA Flow",
-    "سجل التحديثات والإصدارات (أندرويد v0.1.6 · ويندوز v0.1.5) — ما الجديد في هيرزيكسا فلو",
+    "Changelog & Release Notes — What’s New in HIRZEXA Flow",
+    "سجل التحديثات والإصدارات — ما الجديد في هيرزيكسا فلو",
   ],
   "/meeting-minutes": [
     "AI Arabic & Bilingual Meeting Minutes — Summarize Zoom, Teams & Meet Without a Bot | HIRZEXA Flow",
@@ -69,15 +69,15 @@ const titles: Record<string, [string, string]> = {
   ],
   "/lab": ["HIRZEXA Lab", "مختبر هيرزيكسا"],
   "/download": [
-    "Download HIRZEXA Flow v0.1.5 for Windows — Official Microsoft Store App",
-    "تنزيل هيرزيكسا فلو v0.1.5 (HIRZEXA Flow) لويندوز — متجر مايكروسوفت الرسمي",
+    "Download HIRZEXA Flow for Windows — Official Microsoft Store App",
+    "تنزيل هيرزيكسا فلو (HIRZEXA Flow) لويندوز — متجر مايكروسوفت الرسمي",
   ],
   "/compare/wispr-flow": [
     "HIRZEXA Flow vs Wispr Flow — Best Windows & Arabic AI Dictation Alternative",
     "مقارنة HIRZEXA Flow مقابل Wispr Flow — أفضل بديل للإملاء الصوتي وتدوين الاجتماعات على ويندوز",
   ],
   "/arabic-voice-dictation": [
-    "Arabic Voice Dictation for Windows — Dialects, Instant <50ms Hold-to-Talk & Bilingual AI | HIRZEXA Flow",
+    "Arabic Voice Dictation for Windows — Dialects, Instant Hold-to-Talk & Bilingual AI | HIRZEXA Flow",
     "أفضل برنامج تحويل الصوت إلى نص عربي لويندوز — الفصحى واللهجات والإنجليزية | HIRZEXA Flow",
   ],
   "/windows-ai-dictation": [
@@ -107,16 +107,16 @@ const descriptions: Record<string, [string, string]> = {
     "اطلب حذف حساب هيرزيكسا فلو دون إعادة تثبيت التطبيق وتعرّف على البيانات المحذوفة.",
   ],
   "/privacy": [
-    "How HIRZEXA Flow handles account, audio, Gmail, Calendar, and Knowledge MCP data, cloud AI processing, retention, disconnection and deletion requests.",
-    "كيف تعالج هيرزيكسا فلو بيانات الحساب والصوت وGmail والتقويم وKnowledge MCP، والذكاء الاصطناعي السحابي والاحتفاظ وقطع الربط وطلبات الحذف.",
+    "How HIRZEXA Flow handles account, audio, Google Calendar, and Knowledge MCP data, AWS Lightsail hosting, paid Gemini AI processing, retention, disconnection and deletion requests.",
+    "كيف تعالج هيرزيكسا فلو بيانات الحساب والصوت وتقويم Google وKnowledge MCP، والاستضافة على AWS Lightsail، والذكاء الاصطناعي والاحتفاظ وقطع الربط وطلبات الحذف.",
   ],
   "/terms": [
-    "Terms for HIRZEXA Flow: individual operator, v0.1.4 availability, Polar.sh billing, 14-day refund policy, content ownership, recording consent and your rights.",
-    "شروط هيرزيكسا فلو: المشغّل الفردي وإتاحة v0.1.4 وفوترة Polar.sh وضمان الاسترداد خلال 14 يومًا وملكية المحتوى وموافقة التسجيل وحقوقك.",
+    "Terms for HIRZEXA Flow: individual operator, Windows availability, Polar.sh billing, 14-day refund policy, content ownership, recording consent and your rights.",
+    "شروط هيرزيكسا فلو: المشغّل الفردي وإتاحة ويندوز وفوترة Polar.sh وضمان الاسترداد خلال 14 يومًا وملكية المحتوى وموافقة التسجيل وحقوقك.",
   ],
   "/integrations/google": [
-    "Understand Google Sign-In, Gmail and read-only Calendar access in HIRZEXA Flow, with connection, revocation and deletion guidance.",
-    "تعرّف على تسجيل الدخول وGmail ووصول التقويم للقراءة في فلو، وكيفية الربط وإلغاء الصلاحيات وطلب الحذف.",
+    "Understand Google Sign-In and read-only Google Calendar access in HIRZEXA Flow, with data retention, revocation and deletion guidance.",
+    "تعرّف على تسجيل الدخول بحساب Google ووصول Google Calendar للقراءة فقط في فلو، وكيفية الاحتفاظ وإلغاء الصلاحيات وحذف البيانات.",
   ],
   "/docs/zoom": [
     "Step-by-step guide to adding, using, and removing the read-only Zoom integration in HIRZEXA Flow.",
@@ -131,15 +131,15 @@ const descriptions: Record<string, [string, string]> = {
     "تكلّم بأي لغة مع كتابة مباشرة (Live) وأرسل رداً صوتياً مترجماً بنفس نبرة صوتك الحقيقية بأكثر من 40 لغة عالمية (إنجليزي، تركي، إيطالي، إسباني، فرنسي، ألماني، و5 لهجات عربية) داخل واتساب وتيليجرام بعد المعاينة.",
   ],
   "/features": [
-    "Explore every feature inside HIRZEXA Flow for Windows & Android: <50ms dictation, AI Transforms, Bot-Free Meeting Notetaker, Vibe Coding, Knowledge MCP, and Personal Voice Translated Replies in 40+ languages.",
-    "تعرّف على جميع ميزات HIRZEXA Flow لويندوز وأندرويد: الإملاء الفوري (<50ms)، الرد الصوتي المترجم بصوتك الشخصي (40+ لغة)، AI Transforms، تدوين الاجتماعات بدون بوت، 8 تكاملات، Vibe Coding وKnowledge MCP.",
+    "Explore every feature inside HIRZEXA Flow for Windows & Android: instant dictation, AI Transforms, Bot-Free Meeting Notetaker, Vibe Coding, Knowledge MCP, and Personal Voice Translated Replies in 40+ languages.",
+    "تعرّف على جميع ميزات HIRZEXA Flow لويندوز وأندرويد: الإملاء الصوتي الفوري، الرد الصوتي المترجم بصوتك الشخصي (40+ لغة)، AI Transforms، تدوين الاجتماعات بدون بوت، 8 تكاملات، Vibe Coding وKnowledge MCP.",
   ],
   "/changelog": [
-    "Release history for HIRZEXA Flow on Android (v0.1.6 Personal Voice Translated Replies in 40+ languages + Live Transcript Preview) and Windows (instant <50ms dictation, Bot-Free Notetaker, 8 connectors & Knowledge MCP).",
-    "سجل التحديثات والإصدارات لتطبيق هيرزيكسا فلو على أندرويد (v0.1.6 الرد الصوتي بصوتك الشخصي بـ 40+ لغة مع الكتابة المباشرة Live) وويندوز (الإملاء الفوري وتدوين الاجتماعات وMCP).",
+    "Release history for HIRZEXA Flow on Android (Personal Voice Translated Replies in 40+ languages + Live Transcript Preview) and Windows (instant Hold-to-Talk dictation, Bot-Free Notetaker, 8 connectors & Knowledge MCP).",
+    "سجل التحديثات والإصدارات لتطبيق هيرزيكسا فلو على أندرويد (الرد الصوتي بصوتك الشخصي بـ 40+ لغة مع الكتابة المباشرة Live) وويندوز (الإملاء الفوري وتدوين الاجتماعات وMCP).",
   ],
   "/": [
-    "HIRZEXA Flow is an international & Arabic-first AI voice platform for Windows and Android: <50ms dictation, bot-free AI Meeting Notetaker, Knowledge MCP, and Personal Voice Translated Replies in 40+ languages for WhatsApp.",
+    "HIRZEXA Flow is an international & Arabic-first AI voice platform for Windows and Android: instant dictation, bot-free AI Meeting Notetaker, Knowledge MCP, and Personal Voice Translated Replies in 40+ languages for WhatsApp.",
     "هيرزيكسا فلو (HIRZEXA Flow) منصة ذكاء اصطناعي صوتي لويندوز وأندرويد: إملاء صوتي فوري، تدوين اجتماعات بدون بوت، رد صوتي مترجم بصوتك الشخصي لأكثر من 40 لغة داخل واتساب، وVibe Coding وMCP.",
   ],
   "/meeting-minutes": [
@@ -151,7 +151,7 @@ const descriptions: Record<string, [string, string]> = {
     "تكلّم بأي لغة داخل واتساب وكل تطبيقات أندرويد: استمع للرسائل الصوتية الواردة وترجمها، وأرسل رداً صوتياً مترجماً بصوتك الشخصي بأكثر من 40 لغة مع كتابة مباشرة (Live) ومزامنة اجتماعاتك.",
   ],
   "/voice-to-text": [
-    "A faster, dialect-aware alternative to Windows Dictation, Microsoft Word Dictate, and Google Docs Voice Typing — <50ms capture across Arabic dialects and 100+ languages with local DPAPI privacy.",
+    "A faster, dialect-aware alternative to Windows Dictation, Microsoft Word Dictate, and Google Docs Voice Typing — instant voice capture across Arabic dialects and 100+ languages with local DPAPI privacy.",
     "بديل ذكي وسريع للكتابة بالصوت في Microsoft Word وGoogle Docs: تكلّم باللهجة السعودية أو المصرية أو الشامية أو اليمنية أو الفصحى ليُكتب كلامك فورًا بعلامات الترقيم الصحيحة في أي برنامج على ويندوز.",
   ],
   "/students-lectures": [
@@ -171,7 +171,7 @@ const descriptions: Record<string, [string, string]> = {
     "تبحث عن أفضل محرر ومُدوّن لقاءات واجتماعات أونلاين عربي؟ يفرّغ HIRZEXA Flow ويلخّص اجتماعات Zoom وGoogle Meet وMicrosoft Teams بالعربية والفصحى واللهجات (السعودي والمصري والشامي واليمني) بدون دخول أي بوت للمكالمة.",
   ],
   "/compare/ai-meeting-notetakers": [
-    "Honest comparison of HIRZEXA Flow vs Fireflies.ai, Otter.ai, Read.ai, Tactiq, and Granola for Arabic dialects, bot-free privacy, Ask AI, built-in <50ms dictation, 8 connectors, Knowledge MCP, and $7/mo Pro pricing.",
+    "Honest comparison of HIRZEXA Flow vs Fireflies.ai, Otter.ai, Read.ai, Tactiq, and Granola for Arabic dialects, bot-free privacy, Ask AI, built-in instant dictation, 8 connectors, Knowledge MCP, and $7/mo Pro pricing.",
     "مقارنة شاملة وصادقة بين HIRZEXA Flow وFireflies.ai وOtter.ai وRead.ai وGranola: دقة العربية واللهجات، تسجيل بدون بوت محرج، Ask AI بالتوقيت، إملاء صوتي فوري مدمج، 8 تكاملات وMCP بسعر يبدأ من 7$ شهريًا.",
   ],
   "/vibe-coding-mcp": [
@@ -187,19 +187,19 @@ const descriptions: Record<string, [string, string]> = {
     "ابدأ مجانًا للأبد مع هيرزيكسا فلو على ويندوز، أو انتقل إلى Pro (7$/شهر سنويًا) وTeam (12$/مقعد/شهر سنويًا مع تجربة مجانية 7 أيام) — فوترة شفافة عبر Polar.sh وضمان استرداد 14 يومًا.",
   ],
   "/download": [
-    "Download HIRZEXA Flow v0.1.4 for Windows 10 & 11 directly from the official Microsoft Store. Start free with instant <50ms Arabic & English dictation, bot-free AI Meeting Notetaker, Vibe Coding, and MCP.",
-    "حمّل هيرزيكسا فلو v0.1.4 لويندوز 10 و 11 مباشرة من Microsoft Store. ابدأ مجانًا مع الإملاء الصوتي الفوري وتدوين الاجتماعات بدون بوت وVibe Coding وMCP.",
+    "Download HIRZEXA Flow for Windows 10 & 11 directly from the official Microsoft Store. Start free with instant Arabic & English dictation, bot-free AI Meeting Notetaker, Vibe Coding, and MCP.",
+    "حمّل هيرزيكسا فلو لويندوز 10 و 11 مباشرة من Microsoft Store. ابدأ مجانًا مع الإملاء الصوتي الفوري وتدوين الاجتماعات بدون بوت وVibe Coding وMCP.",
   ],
   "/compare/wispr-flow": [
-    "Compare HIRZEXA Flow vs Wispr Flow on Windows: <50ms instant Hold-to-Talk, Right Ctrl single-key dictation, Arabic dialects & code-switching, built-in bot-free AI Meeting Notetaker, 8 connectors, MCP, and $7/mo Pro pricing.",
-    "قارن بين HIRZEXA Flow و Wispr Flow على ويندوز: استجابة فورية بأقل من 50ms، اختصار Right Ctrl، دعم العربية واللهجات، تدوين اجتماعات مدمج بدون بوت، 8 تكاملات وMCP، بسعر أقل.",
+    "Compare HIRZEXA Flow vs Wispr Flow on Windows: instant Hold-to-Talk, Right Ctrl single-key dictation, Arabic dialects & code-switching, built-in bot-free AI Meeting Notetaker, 8 connectors, MCP, and $7/mo Pro pricing.",
+    "قارن بين HIRZEXA Flow و Wispr Flow على ويندوز: إملاء صوتي فوري، اختصار Right Ctrl، دعم العربية واللهجات، تدوين اجتماعات مدمج بدون بوت، 8 تكاملات وMCP، بسعر أقل.",
   ],
   "/arabic-voice-dictation": [
-    "Type 4x faster in Arabic and English on Windows 10 & 11. HIRZEXA Flow starts listening in <50ms, understands MSA, Saudi/Gulf, Egyptian, Levantine, Yemeni dialects, and mixed technical speech. Free on Microsoft Store.",
-    "حوّل الصوت إلى نص عربي وإنجليزي فوريًا على ويندوز 10 و 11. يبدأ HIRZEXA Flow الالتقاط بأقل من 50 مللي ثانية ويفهم الفصحى والسعودي والمصري والشامي واليمني ويصيغ نصوصًا احترافية مجانًا على Microsoft Store.",
+    "Type 4x faster in Arabic and English on Windows 10 & 11. HIRZEXA Flow starts listening right away, understands MSA, Saudi/Gulf, Egyptian, Levantine, Yemeni dialects, and mixed technical speech. Free on Microsoft Store.",
+    "حوّل الصوت إلى نص عربي وإنجليزي فوريًا على ويندوز 10 و 11. يبدأ HIRZEXA Flow الالتقاط فورًا ويفهم الفصحى والسعودي والمصري والشامي واليمني ويصيغ نصوصًا احترافية مجانًا على Microsoft Store.",
   ],
   "/windows-ai-dictation": [
-    "System-wide AI voice dictation (<50ms Hold-to-Talk with Ctrl+Win or Right Ctrl) and bot-free meeting notetaker built natively for Windows 10 & 11. Install free from the Microsoft Store.",
+    "System-wide AI voice dictation (instant Hold-to-Talk with Ctrl+Win or Right Ctrl) and bot-free meeting notetaker built natively for Windows 10 & 11. Install free from the Microsoft Store.",
     "تطبيق إملاء صوتي فوري (باختصار Ctrl+Win أو Right Ctrl) وتدوين اجتماعات بدون بوت لنظام Windows 10 و 11. حمّله مجانًا من Microsoft Store.",
   ],
   "/integrations": [
@@ -293,7 +293,7 @@ const ROUTE_KEYWORDS: Record<string, string[]> = {
   ],
   "/changelog": [
     "HIRZEXA Flow changelog",
-    "HIRZEXA Flow v0.1.5 release notes",
+    "HIRZEXA Flow release notes",
     "سجل تحديثات هيرزيكسا فلو",
   ],
   "/meeting-minutes": [

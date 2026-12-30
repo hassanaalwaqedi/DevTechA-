@@ -482,7 +482,7 @@ export function VoiceToTextStage({ ar }: { ar: boolean }) {
             <kbd className={step === 0 ? "is-pressed" : ""}>Ctrl</kbd>
             <span>+</span>
             <kbd className={step === 0 ? "is-pressed" : ""}>Win</kbd>
-            <small>{ar ? "استجابة <50ms" : "<50ms capture"}</small>
+            <small>{ar ? "التقاط فوري" : "Instant capture"}</small>
           </div>
           <span className="flow-stage-chip">{d.app}</span>
         </div>
@@ -814,8 +814,8 @@ export function VibeCodingMcpStage({ ar }: { ar: boolean }) {
               <Check size={14} />
               <span>
                 {ar
-                  ? "1) إطلاق v0.1.5 على ويندوز وأندرويد [09:30] · 2) نشر موصّل Claude الرسمي [14:15]."
-                  : "1) Ship v0.1.5 across Windows & Android [09:30] · 2) Publish official Claude connector [14:15]."}
+                  ? "1) إطلاق التحديث الجديد على ويندوز وأندرويد [09:30] · 2) نشر موصّل Claude الرسمي [14:15]."
+                  : "1) Ship the next release across Windows & Android [09:30] · 2) Publish official Claude connector [14:15]."}
               </span>
             </p>
           </div>
