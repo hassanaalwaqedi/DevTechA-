@@ -124,7 +124,7 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
         },
         {
           feature: "السعر والتوزيع على Windows",
-          hirzexa: "مجاني للأبد للبدء · Pro بـ 7$/شهر سنويًا · Team بـ 12$/مقعد مع تجربة 7 أيام · تطبيق رسمي على Microsoft Store",
+          hirzexa: "باقة Free أسبوعية للبدء · باقة Pro (10 أضعاف Free) وTeam بأسعار Polar المباشرة مع تجربة 7 أيام · تطبيق رسمي على Microsoft Store",
           wispr: "اشتراك Pro أعلى سعرًا (~12$-15$/شهر) ومثبّت مستقل خارج متجر مايكروسوفت",
         },
         {
@@ -161,7 +161,7 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
         },
         {
           feature: "Pricing & Windows Distribution",
-          hirzexa: "Free forever tier · Pro $7/mo annual ($9 monthly) · Team $12/seat annual (7-day trial) · Official Microsoft Store app",
+          hirzexa: "Free weekly starter tier · Pro (10x Free) & Team with live Polar pricing (7-day Team trial) · Official Microsoft Store app",
           wispr: "Higher Pro pricing (~$12–$15/mo) and standalone web installer",
         },
         {
@@ -821,11 +821,11 @@ export function ArabicMeetingNotetakerPage({ ar }: { ar: boolean }) {
         },
         {
           q: "هل يمكنني تلخيص ملفات PDF أو مستندات الاجتماعات السابقة أيضًا؟",
-          a: "نعم. يدعم التطبيق استيراد ملفات PDF وDOCX وMarkdown وTXT (حتى 3 ملفات/شهر في الباقة المجانية، وبشكل غير محدود حتى 120 صفحة PDF في باقتي Pro وTeam) لتلخيصها والبحث فيها عبر Ask AI.",
+          a: "نعم. يدعم التطبيق استيراد ملفات PDF وDOCX وMarkdown وTXT ضمن رصيدك الأسبوعي (PDF حتى 20 صفحة في Free وحتى 120 صفحة في باقتي Pro وTeam) لتلخيصها والبحث فيها عبر Ask AI.",
         },
         {
           q: "هل توجد باقة مجانية لتجربة تدوين الاجتماعات بالعربي؟",
-          a: "نعم! يمكنك تنزيل HIRZEXA Flow مجانًا من Microsoft Store دون بطاقة بنكية والبدء فورًا (120 دقيقة شهريًا + 3 ملفات + 5 أسئلة Ask AI يوميًا + تجربة Knowledge MCP 7 أيام)، أو الترقية إلى Pro بـ 7$/شهر سنويًا أو تجربة Team المجانية لمدة 7 أيام (حتى 5 مقاعد).",
+          a: "نعم! يمكنك تنزيل HIRZEXA Flow مجانًا من Microsoft Store دون بطاقة بنكية والبدء برصيد أسبوعي يتجدد كل اثنين الساعة 09:00 (+ تجربة Knowledge MCP لمدة 7 أيام)، أو الترقية إلى Pro لاستخدام أكبر بـ 10 أضعاف أو تجربة Team المجانية لمدة 7 أيام (حتى 5 مقاعد).",
         },
       ]
     : [
@@ -843,11 +843,11 @@ export function ArabicMeetingNotetakerPage({ ar }: { ar: boolean }) {
         },
         {
           q: "Can I ask questions across my past meetings or import PDFs?",
-          a: "Yes. Ask AI searches across your meeting notes with timestamped citations, and you can import PDF, DOCX, Markdown, and TXT files (3/month on Free; unlimited up to 120-page PDFs on Pro and Team).",
+          a: "Yes. Ask AI searches across your meeting notes with timestamped citations, and you can import PDF, DOCX, Markdown, and TXT files within your weekly usage (up to 20-page PDFs on Free; up to 120-page PDFs on Pro and Team).",
         },
         {
           q: "How much does it cost to start?",
-          a: "Start free forever on the Microsoft Store with no credit card required (120 min/mo, 3 file imports/mo, 5 Ask AI/day, 7-day MCP trial). Upgrade anytime to Pro ($7/mo billed annually) or try Team free for 7 days (up to 5 seats).",
+          a: "Start free on the Microsoft Store with no credit card required (shared weekly usage resetting Monday 09:00, plus a 7-day MCP trial). Upgrade anytime to Pro (10x more weekly usage) or try Team free for 7 days (up to 5 seats).",
         },
       ];
 
@@ -907,8 +907,8 @@ export function ArabicMeetingNotetakerPage({ ar }: { ar: boolean }) {
         </div>
         <p className="flow-platform-note">
           {ar
-            ? "متاح مجانًا على Microsoft Store · Pro بـ 7$/شهر سنويًا · تجربة Team مجانية 7 أيام"
-            : "Free on Microsoft Store · Pro $7/mo annual · 7-day free Team trial"}
+            ? "متاح مجانًا على Microsoft Store · Pro (10 أضعاف استخدام Free) · تجربة Team مجانية 7 أيام"
+            : "Free on Microsoft Store · Pro (10x more weekly usage) · 7-day free Team trial"}
         </p>
         <ConnectorsMarquee ar={ar} compact />
       </section>
@@ -1026,7 +1026,7 @@ export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
         },
         {
           feature: "Ask AI بالتوقيت الزمني + استيراد PDF/DOCX",
-          hirzexa: "مشمول (غير محدود في Pro وTeam حتى 120 صفحة PDF)",
+          hirzexa: "مشمول ضمن الاستخدام الأسبوعي (حتى 120 صفحة PDF في Pro وTeam)",
           fireflies: "متوفر في الباقات المدفوعة الأعلى",
           otter: "Otter AI Chat (للإنجليزية أساسًا)",
           granola: "استفسارات داخل الملاحظات دون استيراد PDF ضخم",
@@ -1040,7 +1040,7 @@ export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
         },
         {
           feature: "التسعير الشفاف (للأفراد والفرق)",
-          hirzexa: "Free مجاني · Pro بـ 7$/شهر سنويًا · Team بـ 12$/مقعد (تجربة 7 أيام)",
+          hirzexa: "Free أسبوعي للبدء · Pro (10 أضعاف Free) وTeam بأسعار Polar المباشرة (تجربة 7 أيام)",
           fireflies: "يبدأ من 10$-19$/مقعد/شهر سنويًا",
           otter: "يبدأ من ~8.33$-20$/مقعد/شهر سنويًا",
           granola: "يبدأ من ~14$-18$/شهر (تركيز macOS)",
@@ -1070,7 +1070,7 @@ export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
         },
         {
           feature: "Timestamped Ask AI & PDF/DOCX Imports",
-          hirzexa: "Included (Unlimited Ask AI & up to 120-page PDFs on Pro/Team)",
+          hirzexa: "Included in weekly usage (Ask AI & up to 120-page PDFs on Pro/Team)",
           fireflies: "Higher-tier paid plans",
           otter: "English-centric Otter AI Chat",
           granola: "Note Q&A without large PDF library ingestion",
@@ -1084,7 +1084,7 @@ export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
         },
         {
           feature: "Transparent Pricing (Individual & Team)",
-          hirzexa: "Free forever · Pro $7/mo annual · Team $12/seat annual (7-day free trial)",
+          hirzexa: "Free weekly starter · Pro (10x Free) & Team with live Polar pricing (7-day free trial)",
           fireflies: "Typically $10–$19/seat/mo billed annually",
           otter: "Typically $8.33–$20/seat/mo billed annually",
           granola: "Typically $14–$18/mo (macOS-centric)",
@@ -1095,7 +1095,7 @@ export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
     ? [
         {
           q: "ما هو أفضل بديل عربي لـ Fireflies.ai و Otter.ai و Read.ai؟",
-          a: "إذا كنت تعمل على Windows وتجري اجتماعات بالعربية أو بلهجة خليجية/مصرية/شامية مختلطة بالإنجليزية ولا تريد دخول بوت محرج للمكالمة، فإن HIRZEXA Flow هو البديل المتكامل؛ كما يمنحك إملاءً صوتيًا فوريًا وKnowledge MCP بسعر أقل (7$/شهر سنويًا لباقة Pro).",
+          a: "إذا كنت تعمل على Windows وتجري اجتماعات بالعربية أو بلهجة خليجية/مصرية/شامية مختلطة بالإنجليزية ولا تريد دخول بوت محرج للمكالمة، فإن HIRZEXA Flow هو البديل المتكامل؛ كما يمنحك إملاءً صوتيًا فوريًا وKnowledge MCP برصيد أسبوعي شفاف.",
         },
         {
           q: "متى يكون خيار آخر مثل Granola أنسب؟",
@@ -1109,7 +1109,7 @@ export function CompareMeetingNotetakersPage({ ar }: { ar: boolean }) {
     : [
         {
           q: "What is the best Arabic & Windows alternative to Fireflies.ai, Otter.ai, and Read.ai?",
-          a: "HIRZEXA Flow combines bot-free Zoom/Meet/Teams transcription tuned for Arabic dialects and English code-switching, timestamped Ask AI, instant Hold-to-Talk dictation, 8 connectors, and Knowledge MCP — starting free and $7/mo annually for Pro.",
+          a: "HIRZEXA Flow combines bot-free Zoom/Meet/Teams transcription tuned for Arabic dialects and English code-switching, timestamped Ask AI, instant Hold-to-Talk dictation, 8 connectors, and Knowledge MCP — starting free with transparent weekly usage.",
         },
         {
           q: "When might another tool like Granola be a better fit today?",
@@ -1286,7 +1286,7 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
         },
         {
           q: "هل أستطيع تجربة Knowledge MCP مجانًا؟",
-          a: "نعم! تتضمن الباقة المجانية (Free) تجربة مجانية لمدة 7 أيام لـ Knowledge MCP، بينما توفر باقتا Pro (7$/شهر سنويًا) وTeam وصولًا كاملًا ومستمرًا.",
+          a: "نعم! تتضمن الباقة المجانية (Free) تجربة مجانية لمدة 7 أيام لـ Knowledge MCP، بينما توفر باقتا Pro وTeam وصولًا كاملًا ومستمرًا.",
         },
         {
           q: "كيف يعمل Vibe Coding على Windows؟",
@@ -1304,7 +1304,7 @@ export function VibeCodingMcpPage({ ar }: { ar: boolean }) {
         },
         {
           q: "Can I try Knowledge MCP on the Free plan?",
-          a: "Yes. The Free plan includes a 7-day free trial of Knowledge MCP, while Pro ($7/mo billed annually) and Team include full ongoing access.",
+          a: "Yes. The Free plan includes a 7-day free trial of Knowledge MCP, while Pro and Team include full ongoing access.",
         },
         {
           q: "Which IDEs and terminals work with Vibe Coding?",

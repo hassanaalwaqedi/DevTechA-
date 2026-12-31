@@ -248,6 +248,8 @@ type LiveBillingPlan = {
   display_monthly_price: number;
   display_annual_monthly_price: number;
   display_annual_total: number;
+  price_available?: boolean;
+  pricing_source?: string;
   prices_by_currency?: Record<string, LiveLocalizedPrice>;
   annual_savings_percent?: number;
   daily_audio_minutes?: number;
@@ -261,6 +263,7 @@ type LiveBillingCatalog = {
   selected_currency: string;
   detected_country?: string | null;
   available_currencies: string[];
+  how_usage_works_url?: string;
   plans: LiveBillingPlan[];
 };
 
@@ -326,6 +329,8 @@ export function PricingPage({ ar }: { ar: boolean }) {
   const liveByCode = new Map<string, LiveBillingPlan>(
     (liveCatalog?.plans ?? []).map((p) => [p.plan_code, p]),
   );
+  const liveProSavings = liveByCode.get("pro")?.annual_savings_percent;
+  const usageGuideHref = `${liveCatalog?.how_usage_works_url || FLOW_RELEASE.howUsageWorksUrl}?lang=${ar ? "ar" : "en"}`;
 
   return (
     <main id="flow-main" className="flow-page">
@@ -338,8 +343,8 @@ export function PricingPage({ ar }: { ar: boolean }) {
         </h1>
         <p className="flow-hero-copy">
           {ar
-            ? "ابدأ بالخطة المجانية فورًا على Windows عبر Microsoft Store دون بطاقة بنكية، أو انتقل إلى Pro وTeam بأسعار واضحة تشمل تدوين الاجتماعات وVibe Coding."
-            : "Start free today on Windows via the Microsoft Store with no credit card required, or upgrade to Pro and Team with AI Meeting Notetaker and Vibe Coding included."}
+            ? "نظام استخدام أسبوعي واضح يتجدد كل يوم اثنين الساعة 09:00. تابعه في أي وقت من الإعدادات ← الحساب مع إشعارات هادئة عند 75% و90%. ابدأ مجانًا دون بطاقة بنكية، وترقَّ إلى Pro لاستخدام أكبر بـ 10 أضعاف."
+            : "Simple weekly usage that resets every Monday at 09:00. Track usage anytime in Settings → Account with quiet notices at 75% and 90%. Start free with no card required, and upgrade to Pro for 10x more weekly usage."}
         </p>
         <div
           style={{
@@ -361,7 +366,9 @@ export function PricingPage({ ar }: { ar: boolean }) {
               {ar ? "شهري" : "Monthly"}
             </button>
             <button aria-pressed={annual} onClick={() => setAnnual(true)}>
-              {ar ? "سنوي (وفّر 22%)" : "Annual (Save 22%)"}
+              {liveProSavings && liveProSavings > 0
+                ? (ar ? `سنوي (وفّر ${liveProSavings}%)` : `Annual (Save ${liveProSavings}%)`)
+                : (ar ? "سنوي" : "Annual")}
             </button>
           </div>
           {availableCurrencies.length > 1 ? (
@@ -393,8 +400,12 @@ export function PricingPage({ ar }: { ar: boolean }) {
         </div>
         <p className="flow-small" aria-live="polite">
           {ar
-            ? `الأسعار بعملة ${currency} · إلغاء في أي وقت · ضمان استرداد خلال 14 يومًا.`
-            : `Prices in ${currency} · Cancel anytime · 14-day refund policy.`}
+            ? `تُعرض الأسعار مباشرة من Polar (${currency}) لويندوز والويب، ومن Google Play لأندرويد · إلغاء في أي وقت · ضمان استرداد خلال 14 يومًا.`
+            : `Live prices from Polar (${currency}) on Windows/Web and Google Play on Android · Cancel anytime · 14-day refund policy.`}
+          {" · "}
+          <a href={usageGuideHref} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
+            {ar ? "كيف يعمل الاستخدام" : "How usage works"}
+          </a>
         </p>
       </section>
 
@@ -407,17 +418,24 @@ export function PricingPage({ ar }: { ar: boolean }) {
             live?.prices_by_currency?.[currency] ??
             live?.prices_by_currency?.["USD"];
           const activeCurrency = localized?.currency?.toUpperCase() || live?.currency?.toUpperCase() || "USD";
-          const monthlyVal = localized ? localized.monthly_price : live ? live.display_monthly_price : plan.monthlyUsd;
+          const hasLivePrice =
+            isFree ||
+            Boolean(
+              localized
+                ? (annual ? localized.annual_monthly_price : localized.monthly_price) > 0
+                : live && live.price_available !== false && (annual ? live.display_annual_monthly_price : live.display_monthly_price) > 0,
+            );
+          const monthlyVal = localized ? localized.monthly_price : live ? live.display_monthly_price : 0;
           const annualMonthlyVal = localized
             ? localized.annual_monthly_price
             : live
               ? live.display_annual_monthly_price
-              : plan.annualMonthlyUsd;
+              : 0;
           const annualTotalVal = localized
             ? localized.annual_total
             : live
               ? live.display_annual_total
-              : plan.annualTotalUsd;
+              : 0;
           const displayPrice = annual ? annualMonthlyVal : monthlyVal;
           const unitLabel = isTeam
             ? (ar ? "/مقعد/شهر" : "/seat/mo")
@@ -426,27 +444,31 @@ export function PricingPage({ ar }: { ar: boolean }) {
             <article className={index === 1 ? "featured" : ""} key={plan.id}>
               <p className="flow-eyebrow">
                 {isFree
-                  ? (ar ? "متاح الآن · مجانًا للأبد" : "AVAILABLE NOW · FREE FOREVER")
+                  ? (ar ? "استخدام أسبوعي للبدء" : "WEEKLY USAGE TO GET STARTED")
                   : index === 1
-                    ? (ar ? "الأكثر طلبًا · أفراد" : "MOST POPULAR · INDIVIDUAL")
-                    : (ar ? "تجربة مجانية 7 أيام (حتى 5 مقاعد)" : "7-DAY FREE TRIAL · UP TO 5 SEATS")}
+                    ? (ar ? "موصى به · 10 أضعاف Free" : "RECOMMENDED · 10X FREE USAGE")
+                    : (ar ? "استخدام Pro لكل مقعد · تجربة 7 أيام" : "PRO USAGE PER SEAT · 7-DAY TRIAL")}
               </p>
               <h2>{plan.name}</h2>
               <p>{ar ? plan.ar : plan.en}</p>
               <div className="flow-price">
-                {isFree ? (ar ? "مجانًا" : formatPlanAmount(0, activeCurrency)) : formatPlanAmount(displayPrice, activeCurrency)}
-                {!isFree ? <span style={{ fontSize: "0.42em", fontWeight: 500, opacity: 0.72, marginInlineStart: 4 }}>{unitLabel}</span> : null}
+                {isFree
+                  ? (ar ? "مجانًا" : formatPlanAmount(0, activeCurrency))
+                  : hasLivePrice
+                    ? formatPlanAmount(displayPrice, activeCurrency)
+                    : (ar ? "السعر عند الدفع" : "See checkout")}
+                {!isFree && hasLivePrice ? <span style={{ fontSize: "0.42em", fontWeight: 500, opacity: 0.72, marginInlineStart: 4 }}>{unitLabel}</span> : null}
               </div>
               <p className="flow-small">
                 {isFree
                   ? (ar ? plan.quotaAr : plan.quotaEn)
-                  : annual
+                  : annual && hasLivePrice && annualTotalVal > 0
                     ? (ar
                         ? `يُفوتر سنويًا بقيمة ${formatPlanAmount(annualTotalVal, activeCurrency)}${isTeam ? "/مقعد" : ""}/سنة · ${plan.quotaAr}`
                         : `Billed annually (${formatPlanAmount(annualTotalVal, activeCurrency)}${isTeam ? "/seat" : ""}/yr) · ${plan.quotaEn}`)
                     : (ar
-                        ? `فوترة شهرية مرنة · إلغاء في أي وقت · ${plan.quotaAr}`
-                        : `Flexible monthly billing · cancel anytime · ${plan.quotaEn}`)}
+                        ? `تُعرض الأسعار مباشرة عبر Polar · إلغاء في أي وقت · ${plan.quotaAr}`
+                        : `Live pricing via Polar · cancel anytime · ${plan.quotaEn}`)}
               </p>
               {isFree ? (
                 <a className="flow-button" href={FLOW_WINDOWS_RELEASE.downloadPath} target="_blank" rel="noopener noreferrer" style={{ gap: 8 }}>
@@ -458,6 +480,13 @@ export function PricingPage({ ar }: { ar: boolean }) {
               ) : (
                 <FlowButton href={ar ? "/ar/download" : "/download"}>{ar ? "ابدأ وقم بالترقية من التطبيق" : "Start & Upgrade in App"}</FlowButton>
               )}
+              {!isFree ? (
+                <p className="flow-small" style={{ marginTop: 10 }}>
+                  <a href={usageGuideHref} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
+                    {ar ? "كيف يعمل الاستخدام" : "How usage works"}
+                  </a>
+                </p>
+              ) : null}
             </article>
           );
         })}
@@ -467,8 +496,8 @@ export function PricingPage({ ar }: { ar: boolean }) {
         <h2>{ar ? "مقارنة كاملة للباقات." : "Compare every plan."}</h2>
         <p>
           {ar
-            ? "كل باقة تتضمن دعم العربية ولهجاتها وأكثر من 100 لغة، ويمكنك أيضًا الحصول على شهر Pro مجانًا بدعوة 3 أصدقاء."
-            : "Every plan includes Arabic dialects and 100+ languages, and you can also earn a free month of Pro by referring 3 friends."}
+            ? "كل باقة تتضمن دعم العربية ولهجاتها وأكثر من 100 لغة ضمن رصيد أسبوعي واحد يتجدد كل اثنين الساعة 09:00، ويمكنك أيضًا ربح شهر Pro مجانيًا عند دعوة 3 أصدقاء يؤكدون بريدهم ويستخدمون التطبيق في 3 أيام مختلفة."
+            : "Every plan includes Arabic dialects and 100+ languages under one shared weekly allowance resetting Monday at 09:00 — plus earn 1 free month of Pro when 3 invited friends verify their email and use Flow on 3 different days."}
         </p>
         <div className="flow-table-scroll">
           <table>
@@ -484,32 +513,34 @@ export function PricingPage({ ar }: { ar: boolean }) {
             <tbody>
               {(ar
                 ? [
-                    ["الدقائق الصوتية اليومية", "10 دقائق/يوم", "180 دقيقة/يوم", "180 دقيقة/مقعد/يوم"],
-                    ["الدقائق الصوتية الشهرية", "120 دقيقة/شهر", "1,200 دقيقة/شهر (~20 ساعة)", "1,200 دقيقة/مقعد/شهر"],
-                    ["الإملاء الفوري · Ctrl+Win أو Right Ctrl", "مشمول (100+ لغة ولهجات)", "مشمول (أولوية معالجة)", "مشمول (أولوية معالجة)"],
-                    ["تدوين الاجتماعات بدون بوت (Zoom / Meet / Teams)", "أساسي (ضمن الحصة)", "حتى ساعتين/اجتماع + تسمية المتحدثين", "كامل + مساحة فريق مشتركة"],
-                    ["اسأل الذكاء الاصطناعي (Ask AI بالتوقيت الزمني)", "5 أسئلة / يوم", "غير محدود", "غير محدود"],
-                    ["استيراد الملفات (PDF / DOCX / MD / TXT)", "3 ملفات/شهر (PDF حتى 20 صفحة)", "غير محدود (PDF حتى 120 صفحة)", "غير محدود"],
+                    ["الاستخدام الأسبوعي (يتجدد كل اثنين 09:00)", "استخدام أسبوعي للبدء", "10 أضعاف استخدام Free (رصيد مشترك واحد)", "رصيد Pro الأسبوعي لكل مقعد"],
+                    ["ماذا يحدث عند الوصول إلى 100%؟", "تتوقف كل ميزات AI بما فيها الإملاء حتى الاثنين 09:00", "يستمر الإملاء ضمن الاستخدام العادل (~ساعة إضافية/أسبوع)", "يستمر الإملاء ضمن الاستخدام العادل (~ساعة إضافية/أسبوع)"],
+                    ["الإملاء الفوري · Ctrl+Win أو Right Ctrl", "مشمول ضمن الاستخدام الأسبوعي (100+ لغة ولهجات)", "مشمول + استخدام عادل مستمر بعد 100%", "مشمول + استخدام عادل مستمر بعد 100%"],
+                    ["تدوين الاجتماعات بدون بوت (Zoom / Meet / Teams)", "مشمول ضمن الاستخدام الأسبوعي (حتى ساعتين/اجتماع)", "مشمول (حتى ساعتين/اجتماع + تسمية المتحدثين)", "كامل (حتى ساعتين/اجتماع) + مساحة فريق مشتركة"],
+                    ["اسأل الذكاء الاصطناعي (Ask AI بالتوقيت الزمني)", "مشمول ضمن الاستخدام الأسبوعي", "مشمول ضمن الاستخدام الأسبوعي (أكبر بـ 10 أضعاف)", "مشمول ضمن رصيد كل مقعد"],
+                    ["استيراد الملفات (PDF / DOCX / MD / TXT)", "مشمول ضمن الاستخدام الأسبوعي (PDF حتى 20 صفحة)", "مشمول ضمن الاستخدام الأسبوعي (PDF حتى 120 صفحة)", "مشمول ضمن رصيد كل مقعد (PDF حتى 120 صفحة)"],
+                    ["الترجمة الصوتية والرد الصوتي بصوتك (أندرويد)", "مشمول ضمن الاستخدام الأسبوعي", "مشمول ضمن الاستخدام الأسبوعي (أكبر بـ 10 أضعاف)", "مشمول ضمن رصيد كل مقعد"],
                     ["التكاملات الـ 8 (التقاويم + Notion/Slack/Jira/GitHub)", "تقويم واحد + تطبيق واحد (تبديل كل 30 يومًا)", "كل الـ 8 تكاملات + تصدير بضغطة زر", "كل الـ 8 تكاملات + ضوابط الفريق"],
                     ["Knowledge MCP (ChatGPT / Claude / Cursor)", "تجربة مجانية 7 أيام", "كامل (OAuth 2.1 للقراءة فقط)", "كامل + سياسة المؤسسة"],
                     ["Vibe Coding (@file + رموز الكود) و AI Transforms", "أساسي", "مشمول بالكامل", "مشمول بالكامل"],
                     ["القاموس الشخصي والاختصارات", "250 مصطلحًا", "1,000 مصطلح", "1,000 + قاموس واختصارات الفريق"],
                     ["بوابة إدارة الفرق (hirzexa.com/admin.flow)", "—", "—", "تجربة 7 أيام (حتى 5 مقاعد) · أقسام · لوحة صدارة · تقارير PDF/CSV"],
-                    ["مكافأة الإحالة والإلغاء والاسترداد", "ادعُ 3 أصدقاء = شهر Pro مجاني (حتى 12 شهرًا)", "إلغاء بأي وقت · استرداد 14 يومًا", "إلغاء بأي وقت · استرداد 14 يومًا"],
+                    ["مكافأة الإحالة والإلغاء والاسترداد", "ادعُ 3 أصدقاء (تأكيد البريد + 3 أيام استخدام) = شهر Pro مجاني", "إلغاء بأي وقت · استرداد 14 يومًا", "إلغاء بأي وقت · استرداد 14 يومًا"],
                   ]
                 : [
-                    ["Daily voice audio allowance", "10 min / day", "180 min / day", "180 min / seat / day"],
-                    ["Monthly voice audio allowance", "120 min / month", "1,200 min / month (~20 hrs)", "1,200 min / seat / month"],
-                    ["Instant Dictation (Ctrl+Win / Right Ctrl)", "Included (Arabic + 100+ languages)", "Included (Priority)", "Included (Priority)"],
-                    ["Bot-Free AI Meeting Notetaker (Zoom / Meet / Teams)", "Basic (within quota)", "Up to 2 hrs/meeting + speaker naming", "Full + shared team workspace"],
-                    ["Ask AI across meetings (with timestamp citations)", "5 questions / day", "Unlimited", "Unlimited"],
-                    ["Document imports (PDF / DOCX / MD / TXT)", "3 files/mo (up to 20-page PDF)", "Unlimited (up to 120-page PDF)", "Unlimited"],
+                    ["Weekly usage allowance (resets Monday 09:00)", "Weekly usage to get started", "10x more usage than Free (one combined week)", "Pro usage for every seat"],
+                    ["What happens at 100%?", "All AI features (incl. dictation) pause until Monday 09:00", "Dictation continues within fair use (~1 extra hr/wk)", "Dictation continues within fair use (~1 extra hr/wk)"],
+                    ["Instant Dictation (Ctrl+Win / Right Ctrl)", "Included in weekly usage (Arabic + 100+ languages)", "Included + fair-use dictation after 100%", "Included + fair-use dictation after 100%"],
+                    ["Bot-Free AI Meeting Notetaker (Zoom / Meet / Teams)", "Included in weekly usage (up to 2 hrs/meeting)", "Up to 2 hrs/meeting + speaker naming", "Up to 2 hrs/meeting + shared team workspace"],
+                    ["Ask AI across meetings (with timestamp citations)", "Included in weekly usage", "Included in weekly usage (10x Free)", "Included in every seat's weekly usage"],
+                    ["Document imports (PDF / DOCX / MD / TXT)", "Included in weekly usage (up to 20-page PDF)", "Included in weekly usage (up to 120-page PDF)", "Included per seat (up to 120-page PDF)"],
+                    ["Voice translation & Personal Voice reply (Android)", "Included in weekly usage", "Included in weekly usage (10x Free)", "Included in every seat's weekly usage"],
                     ["8 Calendar & Workspace Connectors", "1 calendar + 1 app (30-day swap)", "All 8 connectors + 1-click export", "All 8 + org controls"],
                     ["Knowledge MCP (ChatGPT, Claude & Cursor)", "7-day free trial", "Full read-only OAuth 2.1 MCP", "Full MCP + org policy"],
                     ["Vibe Coding (@file & symbols) & AI Transforms", "Basic", "Full access", "Full access"],
                     ["Personal & shared dictionary", "250 terms", "1,000 terms", "1,000 + shared org dictionary & snippets"],
                     ["Web Admin Portal (hirzexa.com/admin.flow)", "—", "—", "7-day trial (up to 5 seats), departments, leaderboard, PDF/CSV audit logs"],
-                    ["Referrals, cancellation & refund policy", "Invite 3 friends = 1 free mo Pro (up to 12 mos)", "Cancel anytime · 14-day refund", "Cancel anytime · 14-day refund"],
+                    ["Referrals, cancellation & refund policy", "Invite 3 friends (verified email + 3 active days) = 1 free mo Pro", "Cancel anytime · 14-day refund", "Cancel anytime · 14-day refund"],
                   ]
               ).map(([feature, freeVal, proVal, teamVal]) => (
                 <tr key={feature}>

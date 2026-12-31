@@ -771,7 +771,7 @@ export function VoiceToTextDialectsPage({ ar }: { ar: boolean }) {
         },
         {
           q: "هل البرنامج مجاني لتحويل الصوت إلى كتابة؟",
-          a: "نعم، توجد باقة Free مجانية للأبد بدون بطاقة بنكية (10 دقائق يوميًا / 120 دقيقة شهريًا)، ويمكن الترقية لباقة Pro عند الحاجة لاستخدام يومي مكثّف (180 دقيقة يوميًا).",
+          a: "نعم، توجد باقة Free مجانية بدون بطاقة بنكية برصيد استخدام أسبوعي يتجدد كل اثنين الساعة 09:00، ويمكن الترقية إلى باقة Pro لاستخدام أسبوعي أكبر بـ 10 أضعاف مع استمرار الإملاء ضمن الاستخدام العادل.",
         },
       ]
     : [
@@ -950,7 +950,7 @@ export function StudentsLecturesPage({ ar }: { ar: boolean }) {
         {
           icon: BookOpen,
           title: "استيراد ملفات PDF وDOCX وتلخيصها (حتى 120 صفحة في Pro)",
-          body: "لديك مذكرة جامعية أو بحث طويل بصيغة PDF أو Word؟ استورده مباشرة إلى HIRZEXA Flow لتحصل على ملخص مركز وأهم الأفكار، مع 3 ملفات مجانية شهريًا في الباقة المجانية.",
+          body: "لديك مذكرة جامعية أو بحث طويل بصيغة PDF أو Word؟ استورده مباشرة إلى HIRZEXA Flow لتحصل على ملخص مركز وأهم الأفكار ضمن رصيدك الأسبوعي (PDF حتى 20 صفحة في Free وحتى 120 صفحة في Pro).",
         },
         {
           icon: Sparkles,
@@ -972,7 +972,7 @@ export function StudentsLecturesPage({ ar }: { ar: boolean }) {
         {
           icon: BookOpen,
           title: "Import & Summarize PDF, DOCX, MD & TXT Files",
-          body: "Drop long course slides, research papers, or study guides (up to 120 pages per PDF on Pro; 3 imports/mo free) and turn them into searchable summaries.",
+          body: "Drop long course slides, research papers, or study guides (up to 20-page PDFs on Free; up to 120 pages per PDF on Pro within your weekly usage) and turn them into searchable summaries.",
         },
         {
           icon: Sparkles,
@@ -994,7 +994,7 @@ export function StudentsLecturesPage({ ar }: { ar: boolean }) {
         },
         {
           q: "هل يقدر التطبيق يلخّص ملفات PDF جامعية طويلة ويجاوب على أسئلتي؟",
-          a: "نعم، تدعم ميزة «استيراد ملاحظة» ملفات PDF وDOCX وMD وTXT (3 ملفات مجانًا شهريًا، وغير محدود حتى 120 صفحة للملف في Pro)، ويمكنك طرح أسئلة مباشرة عبر Ask AI.",
+          a: "نعم، تدعم ميزة «استيراد ملاحظة» ملفات PDF وDOCX وMD وTXT ضمن رصيدك الأسبوعي (PDF حتى 20 صفحة في Free وحتى 120 صفحة في Pro)، ويمكنك طرح أسئلة مباشرة عبر Ask AI.",
         },
         {
           q: "هل يفهم المحاضرات التي يُشرح فيها بالعربي مع مصطلحات طبية أو برمجية بالإنجليزي؟",
@@ -1002,7 +1002,7 @@ export function StudentsLecturesPage({ ar }: { ar: boolean }) {
         },
         {
           q: "هل توجد باقة مجانية للطلاب؟",
-          a: "نعم، الباقة المجانية (Free) متاحة للأبد بدون بطاقة: 10 دقائق يوميًا (120 دقيقة شهريًا)، و3 استيرادات PDF/DOCX شهريًا، و5 أسئلة Ask AI يوميًا.",
+          a: "نعم، الباقة المجانية (Free) متاحة بدون بطاقة بنكية مع رصيد استخدام أسبوعي مشترك يتجدد كل يوم اثنين الساعة 09:00 للإملاء وتدوين المحاضرات واستيراد الملفات وأسئلة Ask AI (وعند 100% تتوقف ميزات AI بما فيها الإملاء حتى التجديد).",
         },
       ]
     : [
@@ -1012,11 +1012,11 @@ export function StudentsLecturesPage({ ar }: { ar: boolean }) {
         },
         {
           q: "Can I import long PDF textbooks or papers and ask questions?",
-          a: "Yes. Import PDF, DOCX, MD, or TXT files directly into Notetaker (3 free imports/month on Free; unlimited up to 120 pages/file on Pro) and query them with Ask AI.",
+          a: "Yes. Import PDF, DOCX, MD, or TXT files directly into Notetaker within your weekly usage (up to 20-page PDFs on Free; up to 120 pages/file on Pro) and query them with Ask AI.",
         },
         {
           q: "Is there a free plan for students?",
-          a: "Yes. Our Free tier is $0 forever with no card required: 10 min/day (120 min/mo), 3 document imports/month, and 5 Ask AI queries/day.",
+          a: "Yes. Our Free plan requires no card and includes a shared weekly usage allowance resetting every Monday at 09:00 across dictation, lecture notes, file imports, and Ask AI (at 100%, all AI features including dictation pause until reset).",
         },
       ];
 
