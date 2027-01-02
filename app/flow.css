@@ -608,3 +608,32 @@
   .flow-ar-note-people-text{font-size:.71875rem}
   .flow-ar-note-footer .flow-ar-status-stack{font-size:.71875rem}
 }
+
+/* English LTR overrides for homepage & notetaker two-column heroes (Arabic RTL rules untouched) */
+.flow-site .flow-en-hero h1{font-family:var(--font-flow-serif),Georgia,serif;font-size:clamp(52px,5.8vw,84px);line-height:1.06;font-weight:400;letter-spacing:-.04em;margin:0}
+.flow-site .flow-en-hero h1 em{font-style:italic;color:#92516d}
+.flow-en-hero .flow-ar-hero-copy{line-height:1.72;font-size:1.03125rem}
+.flow-en-hero .flow-ar-hero-actions .flow-button{padding-inline:22px}
+.flow-en-scene .flow-ar-scene-label,.flow-en-note-scene .flow-ar-scene-label{color:#58555c}
+.flow-en-note-scene .flow-ar-note-speaker{color:#5c4e55}
+.flow-en-note-scene .flow-ar-note-speaker.is-self{color:#7d3e59}
+.flow-en-spoken{font-size:1.0625rem;line-height:1.68}
+.flow-en-word-strike{transform-origin:left center}
+.flow-en-note-spoken-row{grid-template-columns:46px minmax(0,1fr)}
+.flow-en-note-row{grid-template-columns:68px minmax(0,1fr)}
+.flow-en-note-scene .flow-ar-note-utterance{font-size:.9125rem;line-height:1.62}
+.flow-en-note-scene .flow-ar-note-row-text{font-size:.9125rem;line-height:1.56}
+.flow-en-note-scene .flow-ar-note-avatar{font-size:.625rem}
+@media(max-width:900px){
+  .flow-en-note-spoken-row{grid-template-columns:42px minmax(0,1fr)}
+  .flow-en-note-row{grid-template-columns:64px minmax(0,1fr)}
+}
+@media(max-width:700px){
+  .flow-site .flow-en-hero h1{font-size:clamp(42px,10.8vw,58px);line-height:1.08}
+  .flow-en-spoken{font-size:.9375rem;line-height:1.62}
+  .flow-en-note-spoken-row{grid-template-columns:38px minmax(0,1fr)}
+  .flow-en-note-row{grid-template-columns:58px minmax(0,1fr)}
+  .flow-en-note-scene .flow-ar-note-utterance{font-size:.8125rem;line-height:1.58}
+  .flow-en-note-scene .flow-ar-note-row-text{font-size:.8125rem;line-height:1.52}
+  .flow-en-note-scene .flow-ar-note-avatar{font-size:.5625rem}
+}
