@@ -510,14 +510,14 @@ export const FLOW_GUIDES: FlowGuide[] = [
       ],
       proTipsHeading: "أمان وخصوصية MCP في هيرزيكسا فلو",
       proTips: [
-        "نصوص الإملاء الصوتي العادية (Dictation) لا تصل أبدًا لـ MCP لأنها محفوظة محليًا فقط على جهازك.",
+        "نصوص الإملاء الصوتي العادية (Dictation) لا تُحفظ في قاعدة بياناتنا ولا تصل أبدًا إلى MCP؛ سجل الإملاء اختياري، ومشفر على جهازك.",
         "يتوفر MCP بتجربة مجانية 7 أيام على الباقة المجانية، وبشكل كامل ومستمر على باقات Pro وTeam.",
         "جميع النتائج مبنية على بيانات اجتماعاتك الفعلية مع التوقيت الزمني (بدون اختلاق).",
       ],
       faqs: [
         {
           q: "هل يستطيع Claude أو ChatGPT قراءة نصوص إملائي الشخصي في واتساب أو الإيميل؟",
-          a: "لا أبدًا. نصوص الإملاء الصوتي تُحفظ محليًا فقط على جهازك ولا تُرفع للسحابة؛ موصّل MCP يقرأ فقط ملاحظات الاجتماعات المخوّلة منك.",
+          a: "لا أبدًا. يُرسل صوتك عبر اتصال مشفر إلى خادم HIRZEXA وGoogle Gemini لتحويله إلى نص وترتيبه. لا نحفظ صوت الإملاء ولا نصه في قاعدة بياناتنا، بل بيانات الاستخدام فقط، مثل المدة وعدد الكلمات. وسجل الإملاء اختياري، ويُحفظ مشفرًا على جهازك، وموصّل MCP يقرأ فقط ملاحظات الاجتماعات المخوّلة منك.",
         },
       ],
       keywords: [
@@ -557,14 +557,14 @@ export const FLOW_GUIDES: FlowGuide[] = [
       ],
       proTipsHeading: "Privacy Guarantees",
       proTips: [
-        "Everyday voice dictation history stays strictly local (DPAPI-encrypted) and is never exposed via MCP.",
+        "Dictation audio and text are not stored in our database and are never exposed via MCP; optional dictation history stays encrypted on your PC.",
         "Includes a 7-day MCP trial on Free and full ongoing access on Pro and Team.",
         "Every answer is grounded in your real meeting transcripts and timestamps.",
       ],
       faqs: [
         {
           q: "Can Claude or ChatGPT see my private voice dictations?",
-          a: "No. Voice dictation history stays local on your Windows PC and never enters our cloud database or MCP server.",
+          a: "No. Your voice is sent over an encrypted connection to HIRZEXA's server and Google Gemini to be turned into clean text. We do not store dictation audio or text in our database, only usage data such as duration and word count. Dictation history is optional and stays encrypted on your PC, and MCP reads only your authorized meeting notes.",
         },
       ],
       keywords: [

@@ -554,8 +554,8 @@ export function VoiceToTextStage({ ar }: { ar: boolean }) {
 
         <small className="flow-stage-disclaimer">
           {ar
-            ? "يحفظ سجل الإملاء محليًا فقط بتشفير Windows DPAPI · اختر لهجة لتجربة التحوّل."
-            : "Dictation history stays strictly local (DPAPI encrypted) · pick any dialect above."}
+            ? "سجل الإملاء اختياري، ومشفر على جهازك · اختر لهجة لتجربة التحوّل."
+            : "Optional dictation history, encrypted on your PC · pick any dialect above."}
         </small>
       </div>
     </div>
@@ -823,8 +823,8 @@ export function VibeCodingMcpStage({ ar }: { ar: boolean }) {
 
         <small className="flow-stage-disclaimer">
           {ar
-            ? "نصوص الإملاء اليومي تبقى محلية فقط ولا تُرسل لـ MCP · عرض توضيحي."
-            : "Private dictation history stays local and never enters MCP · illustrative demo."}
+            ? "لا نحفظ نص الإملاء في قاعدة بياناتنا ولا يصل إلى MCP؛ سجل الإملاء اختياري، ومشفر على جهازك · عرض توضيحي."
+            : "Dictation text is not stored in our database and never enters MCP; optional dictation history stays encrypted on your PC · illustrative demo."}
         </small>
       </div>
     </div>

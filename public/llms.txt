@@ -22,7 +22,7 @@ HIRZEXA Flow converts natural speech — across English, Arabic (MSA + Saudi/Gul
 - [AI Voice Dictation for Windows 10 & 11](https://hirzexa.com/windows-ai-dictation)
 
 ## Security, Privacy & Integrations
-- [Security & Privacy Overview](https://hirzexa.com/security): Zero AI model training, local Windows DPAPI dictation history, stateless non-stored Personal Voice enrollment (`store=False`), and OAuth 2.1 read-only MCP controls.
+- [Security & Privacy Overview](https://hirzexa.com/security): Dictation is processed over an encrypted connection on HIRZEXA's server and Google Gemini with zero AI model training; dictation audio and text are not stored in our database, optional dictation history stays encrypted on your PC, plus stateless Personal Voice enrollment (`store=False`) and OAuth 2.1 read-only MCP controls.
 - [Knowledge MCP Setup Guide](https://hirzexa.com/docs/mcp) | [Privacy Policy](https://hirzexa.com/privacy) | [Terms of Service](https://hirzexa.com/terms) | [Account & Data Deletion](https://hirzexa.com/account-deletion)
 
 ## Official Profiles & Distribution

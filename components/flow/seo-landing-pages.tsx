@@ -119,7 +119,7 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
         },
         {
           feature: "خصوصية نصوص الإملاء",
-          hirzexa: "لا تدريب على بياناتك؛ وسجل الإملاء محلي فقط بتشفير Windows DPAPI لا يُخزّن في قاعدة بياناتنا السحابية",
+          hirzexa: "يُرسل صوتك عبر اتصال مشفر إلى خادم HIRZEXA وGoogle Gemini لتحويله إلى نص وترتيبه. لا نحفظ صوت الإملاء ولا نصه في قاعدة بياناتنا، بل بيانات الاستخدام فقط، مثل المدة وعدد الكلمات. وسجل الإملاء اختياري، ويُحفظ مشفرًا على جهازك",
           wispr: "سحابي مع خيارات خصوصية منفصلة",
         },
         {
@@ -156,7 +156,7 @@ export function CompareWisprFlowPage({ ar }: { ar: boolean }) {
         },
         {
           feature: "Dictation Privacy Posture",
-          hirzexa: "Zero AI model training; dictation history stays strictly local with Windows DPAPI encryption (never stored in our cloud DB)",
+          hirzexa: "Your voice is sent over an encrypted connection to HIRZEXA's server and Google Gemini to be turned into clean text. We do not store dictation audio or text in our database, only usage data such as duration and word count. Dictation history is optional and stays encrypted on your PC",
           wispr: "Cloud-centric sync with separate privacy toggles",
         },
         {

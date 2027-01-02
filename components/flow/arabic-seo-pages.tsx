@@ -723,7 +723,7 @@ export function VoiceToTextDialectsPage({ ar }: { ar: boolean }) {
         },
         {
           criterion: "الخصوصية وحفظ النصوص",
-          flow: "لا تدريب على بياناتك؛ وسجل الإملاء يُحفظ محليًا فقط بتشفير Windows DPAPI على جهازك",
+          flow: "يُرسل صوتك عبر اتصال مشفر إلى خادم HIRZEXA وGoogle Gemini لتحويله إلى نص وترتيبه. لا نحفظ صوت الإملاء ولا نصه في قاعدة بياناتنا، بل بيانات الاستخدام فقط، مثل المدة وعدد الكلمات. وسجل الإملاء اختياري، ويُحفظ مشفرًا على جهازك",
           builtin: "مرتبط بحسابات سحابية دون سجل محلي مشفر موحّد لكل التطبيقات",
         },
       ]
@@ -750,7 +750,7 @@ export function VoiceToTextDialectsPage({ ar }: { ar: boolean }) {
         },
         {
           criterion: "Privacy & Local History",
-          flow: "Zero AI training on customer data; dictation history stays strictly local with Windows DPAPI encryption",
+          flow: "Your voice is sent over an encrypted connection to HIRZEXA's server and Google Gemini to be turned into clean text. We do not store dictation audio or text in our database, only usage data such as duration and word count. Dictation history is optional and stays encrypted on your PC",
           builtin: "Tied to general cloud suite settings without encrypted local dictation history",
         },
       ];
@@ -785,7 +785,7 @@ export function VoiceToTextDialectsPage({ ar }: { ar: boolean }) {
         },
         {
           q: "Are my dictated documents stored in the cloud?",
-          a: "No. Dictation history is opt-in and stored strictly locally on your Windows PC with DPAPI encryption — never saved in our cloud database and never used to train AI models.",
+          a: "Your voice is sent over an encrypted connection to HIRZEXA's server and Google Gemini to be turned into clean text. We do not store dictation audio or text in our database, only usage data such as duration and word count. Dictation history is optional and stays encrypted on your PC.",
         },
       ];
 
@@ -826,8 +826,8 @@ export function VoiceToTextDialectsPage({ ar }: { ar: boolean }) {
         </div>
         <p className="flow-platform-note">
           {ar
-            ? "مجاني للأبد للبدء (بدون بطاقة) · يعمل على Windows 10 و11 عبر Microsoft Store · سجل إملاء محلي مشفر"
-            : "Free forever starter tier (no card required) · Official Microsoft Store app · Local DPAPI encrypted history"}
+            ? "مجاني للأبد للبدء (بدون بطاقة) · يعمل على Windows 10 و11 عبر Microsoft Store · سجل الإملاء اختياري، ومشفر على جهازك"
+            : "Free forever starter tier (no card required) · Official Microsoft Store app · Optional dictation history, encrypted on your PC"}
         </p>
         <VoiceToTextStage ar={ar} />
       </section>

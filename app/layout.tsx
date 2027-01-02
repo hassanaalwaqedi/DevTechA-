@@ -110,7 +110,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           "8 calendar & workspace integrations (Google Calendar, Outlook, Teams, OneDrive, Notion, Slack, Jira, GitHub & Zoom)",
           "Vibe Coding voice dictation with @file mentions and live code symbols",
           "Read-only OAuth 2.1 Knowledge MCP for ChatGPT, Claude & Cursor",
-          "Zero AI model training & local Windows DPAPI-encrypted dictation history",
+          "Cloud-processed dictation (zero AI model training) & optional local Windows DPAPI-encrypted dictation history",
         ],
         offers: [
           {

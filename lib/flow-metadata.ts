@@ -151,7 +151,7 @@ const descriptions: Record<string, [string, string]> = {
     "تكلّم بأي لغة داخل واتساب وكل تطبيقات أندرويد: استمع للرسائل الصوتية الواردة وترجمها، وأرسل رداً صوتياً مترجماً بصوتك الشخصي بأكثر من 40 لغة مع كتابة مباشرة (Live) ومزامنة اجتماعاتك.",
   ],
   "/voice-to-text": [
-    "A faster, dialect-aware alternative to Windows Dictation, Microsoft Word Dictate, and Google Docs Voice Typing — instant voice capture across Arabic dialects and 100+ languages with local DPAPI privacy.",
+    "A faster, dialect-aware alternative to Windows Dictation, Microsoft Word Dictate, and Google Docs Voice Typing — instant voice capture across Arabic dialects and 100+ languages with optional dictation history, encrypted on your PC.",
     "بديل ذكي وسريع للكتابة بالصوت في Microsoft Word وGoogle Docs: تكلّم باللهجة السعودية أو المصرية أو الشامية أو اليمنية أو الفصحى ليُكتب كلامك فورًا بعلامات الترقيم الصحيحة في أي برنامج على ويندوز.",
   ],
   "/students-lectures": [
@@ -207,8 +207,8 @@ const descriptions: Record<string, [string, string]> = {
     "اربط هيرزيكسا فلو مع 8 أدوات تقويم وعمل — Google Calendar وOutlook وTeams وOneDrive وNotion وSlack وJira وGitHub وZoom — إضافةً إلى Vibe Coding وKnowledge MCP لـ ChatGPT وClaude وCursor.",
   ],
   "/security": [
-    "Zero AI model training on customer data, local DPAPI-encrypted dictation history that never touches our cloud database, transparent meeting retention with cascade deletion, and OAuth 2.1 read-only MCP controls.",
-    "عدم تدريب نماذج الذكاء الاصطناعي على بياناتك، سجل إملاء صوتي محلي مشفر بـ DPAPI لا يُرفع للسحابة، وتحكم كامل في حفظ وحذف الاجتماعات وصلاحيات MCP.",
+    "Dictation is processed on HIRZEXA's server and Google Gemini over an encrypted connection with zero AI training; we do not store dictation audio or text in our database, and optional dictation history stays encrypted on your PC.",
+    "تتم معالجة الإملاء الصوتي عبر خادم HIRZEXA وGoogle Gemini باتصال مشفر دون تدريب النماذج؛ لا نحفظ صوت الإملاء ولا نصه في قاعدة بياناتنا، وسجل الإملاء اختياري، ومشفر على جهازك.",
   ],
 };
 

@@ -119,8 +119,8 @@ export function FeaturesPage({ ar }: { ar: boolean }) {
             },
             {
               icon: ShieldCheck,
-              title: "عدم تدريب النماذج + حفظ إملاء محلي بـ DPAPI",
-              body: "لا ندرّب أي نموذج ذكاء اصطناعي على بياناتك. سجل الإملاء الصوتي يبقى محليًا فقط بتشفير Windows DPAPI ولا يُرفع للسحابة، مع حذف كامل لاجتماعاتك متى شئت.",
+              title: "خصوصية واضحة: تعرف أين يذهب صوتك",
+              body: "يُرسل صوتك عبر اتصال مشفر إلى خادم HIRZEXA وGoogle Gemini لتحويله إلى نص وترتيبه. لا نحفظ صوت الإملاء ولا نصه في قاعدة بياناتنا، بل بيانات الاستخدام فقط، مثل المدة وعدد الكلمات. وسجل الإملاء اختياري، ويُحفظ مشفرًا على جهازك، ولا ندرّب أي نموذج على بياناتك.",
             },
             {
               icon: Bell,
@@ -224,8 +224,8 @@ export function FeaturesPage({ ar }: { ar: boolean }) {
             },
             {
               icon: ShieldCheck,
-              title: "Zero AI Training & Local DPAPI Dictation History",
-              body: "We never train AI models on customer data. Dictation history is stored strictly locally on your PC using Windows DPAPI encryption (never uploaded to our cloud database), and meetings support full deletion anytime.",
+              title: "Clear privacy: know where your voice goes",
+              body: "Your voice is sent over an encrypted connection to HIRZEXA's server and Google Gemini to be turned into clean text. We do not store dictation audio or text in our database, only usage data such as duration and word count. Dictation history is optional and stays encrypted on your PC, and we never train AI models on your data.",
             },
             {
               icon: Bell,
@@ -450,7 +450,7 @@ export function ChangelogPage({ ar }: { ar: boolean }) {
             "Published officially on the Microsoft Store (Store ID 9N6NHN4CH5ST) with signed packaging and automatic Store updates.",
             "Launched Bot-Free AI Meeting Notetaker capturing microphone and OS system audio to produce structured summaries, decisions, and action items.",
             "Added PDF, DOCX, Markdown, and TXT imports, shareable meeting notes, personal dictionary, and snippets.",
-            "Local Windows DPAPI-encrypted dictation history and automatic password-field blocking.",
+            "Optional dictation history, encrypted on your PC with Windows DPAPI, and automatic password-field blocking.",
           ],
         },
         {
