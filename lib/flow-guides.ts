@@ -23,12 +23,26 @@ export interface GuideLocaleContent {
   keywords: string[];
 }
 
+export interface GuideExampleSlot {
+  spoken: string;
+  written: string;
+}
+
+export interface GuideVideoSlot {
+  src: string;
+  poster: string;
+  caption?: string;
+}
+
 export interface FlowGuide {
   slug: string;
   publishedAt: string;
+  modifiedAt?: string;
   relatedPath: string;
   relatedLabelAr: string;
   relatedLabelEn: string;
+  realExample?: GuideExampleSlot | null;
+  demoVideo?: GuideVideoSlot | null;
   ar: GuideLocaleContent;
   en: GuideLocaleContent;
 }
@@ -245,54 +259,76 @@ export const FLOW_GUIDES: FlowGuide[] = [
   {
     slug: "voice-typing-word-arabic-dialects",
     publishedAt: "2026-12-25",
+    modifiedAt: "2027-01-02",
     relatedPath: "/voice-to-text",
     relatedLabelAr: "صفحة تحويل الصوت إلى نص عربي باللهجات",
     relatedLabelEn: "Arabic Voice-to-Text & Dialects",
+    realExample: null,
+    demoVideo: null,
     ar: {
-      eyebrow: "دليل الإملاء الصوتي السريع",
-      title: "كيف تكتب بالصوت في Microsoft Word وOutlook باللهجة السعودية والمصرية؟",
-      seoTitle: "الكتابة بالصوت في Word وOutlook باللهجة السعودية والمصرية بدون أخطاء | HIRZEXA Flow",
+      eyebrow: "دليل الإملاء الصوتي في Word",
+      title: "الكتابة بالصوت في الوورد بالعربي",
+      seoTitle: "الكتابة بالصوت في الوورد بالعربي: الطريقة خطوة بخطوة",
       description:
-        "تغلّب على أخطاء الكتابة بالصوت المدمجة في الوورد وويندوز: خطوات الإملاء الصوتي الفوري باللهجات العربية وعلامات الترقيم داخل Word وOutlook وWhatsApp Web.",
-      readTime: "3 دقائق قراءة",
+        "كيف تكتب بصوتك في Word بالعربي؟ خطوات الأداة المدمجة، ولماذا لا يعمل Win + H بالعربي، وطريقة تفهم لهجتك.",
+      readTime: "4 دقائق قراءة",
       intro:
-        "إذا جربت الكتابة بالصوت المدمجة في ويندوز أو Microsoft Word، ستلاحظ أنها تتطلب نطقًا بطيئًا بالفصحى وتفشل فورًا مع اللهجة اليومية أو الكلمات الإنجليزية. إليك كيف تكتب أسرع بـ 4 مرات بصوتك الطبيعي.",
-      stepsHeading: "إعداد الإملاء الصوتي في دقيقة واحدة",
+        "هناك طريقتان على ويندوز: أداة Dictate داخل Word إن كان عندك اشتراك Microsoft 365، أو برنامج HIRZEXA Flow إن كنت تتكلم بلهجتك، أو تمزج العربي بالإنجليزي، أو تكتب في Outlook وبرامج أخرى.",
+      stepsHeading: "الطريقة الثانية: HIRZEXA Flow داخل Word وOutlook",
       steps: [
         {
-          title: "1. حمّل HIRZEXA Flow واختر لهجتك المفضلة",
-          body: "بعد تثبيت التطبيق من Microsoft Store، اختر لهجتك من الإعدادات (السعودية/الخليجية، المصرية، الشامية، اليمنية، الفصحى، أو متعددة اللغات).",
+          title: "1. ثبّت Flow من متجر Microsoft، وسجّل الدخول، واختر لهجتك من الإعدادات",
+          body: "اختر لهجتك من الإعدادات (الفصحى، الخليجية، المصرية، الشامية، اليمنية، أو الكشف التلقائي).",
         },
         {
-          title: "2. اختر اختصارك المريح (Ctrl + Win أو Right Ctrl)",
-          body: "استخدم وضع الضغط والتحدث (Hold-to-Talk) عبر Ctrl + Win أو مفتاح واحد مثل Right Ctrl أو Right Alt — أو اضغط Space لوضع اليدين الحرتين (Hands-Free) للفقرات الطويلة.",
+          title: "2. ضع المؤشر في المكان الذي تريد الكتابة فيه",
+          body: "افتح Word أو Outlook أو أي برنامج كتابة على ويندوز وضع المؤشر داخل الحقل.",
         },
         {
-          title: "3. ضع المؤشر داخل Word أو Outlook وتكلّم بطبيعتك",
-          body: "يفتح الميكروفون محليًا فورًا حتى لا تضيع أول كلمة. ارفع يدك ليظهر النص فورًا منسّقًا بعلامات الترقيم الصحيحة.",
+          title: "3. اضغط مع الاستمرار على Ctrl + Win، وتكلم بشكل طبيعي",
+          body: "يمكنك أيضًا اختيار مفتاح واحد مثل Right Ctrl أو Right Alt، أو الضغط على Space أثناء الضغط على الاختصار لوضع اليدين الحرتين.",
         },
         {
-          title: "4. فعّل «الأساليب حسب التطبيق» (Per-App Styles)",
-          body: "اضبط فلو ليكتب لك بأسلوب رسمي داخل Outlook وWord، وبأسلوب ودّي مختصر داخل WhatsApp Web وSlack تلقائيًا.",
+          title: "4. ارفع يدك، ويظهر النص مرتبًا مكان المؤشر",
+          body: "لا تحتاج إلى نطق علامات الترقيم؛ يُضاف الترقيم تلقائيًا ويُدرج النص مكان المؤشر.",
         },
       ],
-      proTipsHeading: "حيل توفّر ساعات أسبوعيًا",
+      proTipsHeading: "خيارات إضافية داخل HIRZEXA Flow",
       proTips: [
-        "أنشئ اختصارات صوتية (Snippets) مثل قول «توقيع الإيميل» أو «رابط الاجتماع» ليُدرج النص الكامل فورًا.",
-        "استخدم ميزة AI Transforms لتحويل أي نص محدد إلى إيميل رسمي أو ترجمته بضغطة واحدة.",
-        "سجل إملائك يبقى محليًا على جهازك بتشفير Windows DPAPI ولا يُرفع أبدًا لتدريب أي نماذج.",
+        "اختيار اللهجة والمزج مع الإنجليزية: يمكنك اختيار الفصحى أو اللهجة الخليجية أو المصرية أو الشامية أو اليمنية من الإعدادات، ومزج الكلمات الإنجليزية وسط الجملة العربية.",
+        "اختصارات بديلة ووضع اليدين الحرتين (Hands-Free): بالإضافة إلى Ctrl + Win، يدعم Flow مفتاحًا واحدًا مثل Right Ctrl أو Right Alt، أو الضغط على Space أثناء الضغط على الاختصار للكتابة الطويلة بدون استمرار الضغط.",
+        "الأساليب حسب التطبيق (Per-App Styles): يمكنك ضبط أسلوب رسمي داخل Word وOutlook، وأسلوب مختصر داخل WhatsApp وSlack.",
+        "الاختصارات الصوتية (Voice Snippets): أنشئ عبارة قصيرة محفوظة مثل توقيع البريد أو رابط اجتماع ليُدرج النص المحفوظ عند نطقها.",
+        "تحويل النص المحدد (AI Transforms): حدّد أي نص لتحويله إلى صياغة رسمية أو ترجمته من قائمة التحويلات.",
+        "الخصوصية ومسار بيانات الإملاء: يُرسل صوت الإملاء والنص عبر اتصال مشفر (TLS) إلى خادم HIRZEXA وواجهة Google Gemini API المدفوعة لتحويل الصوت إلى نص وتحسين الصياغة؛ ولا تُحفظ نصوص الإملاء في قاعدة بياناتنا السحابية (تُحفظ بيانات وصفية للجلسة فقط مثل المدة وعدد الكلمات)، بينما يُحفظ سجل الإملاء الاختياري محليًا على جهازك بتشفير Windows DPAPI.",
       ],
       faqs: [
         {
           q: "هل أحتاج تغيير لغة الكيبورد بين عربي وإنجليزي قبل الكلام؟",
           a: "لا، يمكنك التحدث بالعربية وذكر مصطلحات إنجليزية وسط الجملة دون تبديل لغة لوحة المفاتيح.",
         },
+        {
+          q: "هل أحتاج إلى Microsoft 365 لاستخدام Flow؟",
+          a: "لا. يكتب Flow في المكان الذي يقف فيه المؤشر.",
+        },
+        {
+          q: "هل تعمل الكتابة بالصوت بدون إنترنت؟",
+          a: "لا، كلتا الطريقتين تحتاجان إلى الإنترنت.",
+        },
+        {
+          q: "هل يعمل Flow على ويندوز 10؟",
+          a: "نعم، على ويندوز 10 و11.",
+        },
+        {
+          q: "زر Dictate غير موجود أو لا يعمل، ما السبب؟",
+          a: "تأكد أنك سجلت الدخول بحساب فيه اشتراك Microsoft 365، وأن Word محدّث، وأن الميكروفون مسموح به، وأن المستند ليس للقراءة فقط.",
+        },
       ],
       keywords: [
         "الكتابة بالصوت في الوورد",
-        "تحويل الصوت إلى كتابة باللهجة السعودية",
-        "برنامج اتكلم وهو يكتب عربي",
-        "بديل الكتابة بالصوت في ويندوز",
+        "الكتابة بالصوت في الوورد بالعربي",
+        "الكتابة بالصوت في Word بالعربي",
+        "إملاء صوتي عربي لويندوز",
       ],
     },
     en: {
@@ -303,7 +339,7 @@ export const FLOW_GUIDES: FlowGuide[] = [
         "Fix built-in Windows and Word dictation errors: dictate instantly in Saudi, Egyptian, Levantine Arabic & English inside Word, Outlook, and Chrome.",
       readTime: "3 min read",
       intro:
-        "Built-in Word Dictate and Windows Voice Typing often clip your opening words and break on regional Arabic dialects or mixed English terms. Here is how to dictate cleanly everywhere on Windows.",
+        "Windows Voice Typing (Win + H) does not currently list Arabic, and Microsoft Word Dictate requires Microsoft 365 with Saudi, Egyptian, and Bahraini Arabic in preview. Here is how to dictate in Arabic dialects and mixed English inside Word, Outlook, and other Windows apps.",
       stepsHeading: "Set Up Fast Voice Typing in 1 Minute",
       steps: [
         {
@@ -316,7 +352,7 @@ export const FLOW_GUIDES: FlowGuide[] = [
         },
         {
           title: "3. Click Inside Word, Outlook, or Chrome & Speak",
-          body: "Local WASAPI capture starts immediately so your first word is never clipped. Release the key and polished, punctuated text lands straight at your cursor.",
+          body: "Local WASAPI capture starts as soon as you hold the shortcut. Release the key and punctuated text is inserted at your cursor.",
         },
         {
           title: "4. Set Per-App Writing Styles",
@@ -326,8 +362,8 @@ export const FLOW_GUIDES: FlowGuide[] = [
       proTipsHeading: "Power-User Dictation Shortcuts",
       proTips: [
         "Create Voice Snippets for recurring email sign-offs, addresses, or calendar links.",
-        "Add brand and client names to your Personal Dictionary so they never get misspelled.",
-        "Your local dictation history stays DPAPI-encrypted on your PC — never stored in our cloud database.",
+        "Add brand and client names to your Personal Dictionary to improve recognition.",
+        "Dictation audio and text are sent over TLS to HIRZEXA's server and the paid Google Gemini API for transcription and refinement; dictated text is not stored in our cloud database (only session metadata such as duration and word count is recorded), while optional local dictation history stays on your Windows PC encrypted with Windows DPAPI.",
       ],
       faqs: [
         {

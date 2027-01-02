@@ -22,11 +22,14 @@ export async function generateMetadata({
   const enUrl = canonicalUrlFor(path, false);
   const arUrl = canonicalUrlFor(path, true);
   const canonical = ar ? arUrl : enUrl;
+  const isPreviewNoindex =
+    process.env.PREVIEW_NOINDEX === "1" || process.env.VERCEL_ENV === "preview";
 
   return {
     title: { absolute: c.seoTitle },
     description: c.description,
     keywords: c.keywords,
+    ...(isPreviewNoindex ? { robots: { index: false, follow: false } } : {}),
     alternates: {
       canonical,
       languages: {
@@ -45,6 +48,7 @@ export async function generateMetadata({
       alternateLocale: ar ? "en_US" : "ar_SA",
       type: "article",
       publishedTime: guide.publishedAt,
+      modifiedTime: guide.modifiedAt ?? guide.publishedAt,
       images: [
         {
           url: "/brand/v2/social-card.png",

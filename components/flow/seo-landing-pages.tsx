@@ -465,6 +465,14 @@ export function ArabicVoiceDictationPage({ ar }: { ar: boolean }) {
             {ar ? "قارن مع Wispr Flow" : "Compare with Wispr Flow"}
           </FlowButton>
         </div>
+        {ar ? (
+          <p className="flow-platform-note" style={{ marginTop: 18 }}>
+            دليل خطوة بخطوة:{" "}
+            <Link href="/ar/guides/voice-typing-word-arabic-dialects" className="flow-text-link" style={{ marginTop: 0 }}>
+              الكتابة بالصوت في الوورد بالعربي
+            </Link>
+          </p>
+        ) : null}
         <div style={{ marginTop: 28 }}>
           <VoiceCapsule ar={ar} />
         </div>
